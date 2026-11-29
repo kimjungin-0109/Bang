@@ -820,13 +820,16 @@
         </div>
       </div>
 
-      <!-- Battle Log Drawer (Fixed Overlay: Works cleanly on both PC & Mobile) -->
-      <aside id="log-drawer" class="log-drawer closed fixed right-2 bottom-3 w-80 max-w-[90vw] bg-stone-950/95 border-2 border-amber-700/90 rounded-2xl shadow-2xl z-[58] flex flex-col overflow-hidden" style="top: calc(env(safe-area-inset-top, 0px) + 54px);">
-        <div class="px-4 py-2.5 bg-amber-950/80 border-b border-amber-800/60 flex items-center justify-between">
+      <!-- Battle Log Drawer (Fixed Overlay: Easy-to-close on both PC & Mobile) -->
+      <aside id="log-drawer" class="log-drawer closed fixed right-2 bottom-4 w-80 max-w-[90vw] bg-stone-950/95 border-2 border-amber-700/90 rounded-2xl shadow-2xl z-[61] flex flex-col overflow-hidden" style="top: calc(env(safe-area-inset-top, 0px) + 64px);">
+        <div class="px-4 py-2.5 bg-amber-950/85 border-b border-amber-800/60 flex items-center justify-between flex-shrink-0">
           <span class="text-xs font-black text-amber-300">📜 서부 대결 기록</span>
-          <button onclick="toggleLogDrawer()" class="px-2 py-0.5 text-stone-300 hover:text-amber-200 text-sm font-black">✕</button>
+          <button type="button" onclick="toggleLogDrawer()" class="px-3 py-1 bg-stone-800 hover:bg-stone-700 text-amber-200 rounded-lg text-xs font-black border border-amber-600/60">닫기 ✕</button>
         </div>
         <div id="log-list" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-1.5 text-xs text-stone-300 leading-relaxed"></div>
+        <div class="p-2 border-t border-stone-800 bg-stone-950/90 flex-shrink-0">
+          <button type="button" onclick="toggleLogDrawer()" class="w-full py-2 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black rounded-xl text-xs">기록 닫기</button>
+        </div>
       </aside>
 
       <!-- Mobile Live 1-Line Battle Log Ticker (Tap to open full log drawer) -->
@@ -885,6 +888,17 @@
 
     <!-- BOTTOM MAHOGANY HAND DOCK (Mobile: 168px / PC: 212px, Zero Clipping!) -->
     <footer class="h-[168px] md:h-[212px] flex-shrink-0 bg-gradient-to-b from-[#2a1509] to-[#160a04] border-t-2 border-amber-800/75 px-2.5 md:px-4 pt-1.5 pb-1.5 flex flex-col justify-between z-30 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] relative overflow-visible">
+      <!-- Interactive Playable Tutorial Coach Banner -->
+      <div id="tutorial-coach-bar" class="hidden absolute -top-20 left-1/2 -translate-x-1/2 z-[48] w-[94vw] max-w-xl bg-sky-950/95 border-2 border-sky-400 rounded-2xl px-3.5 py-2 shadow-2xl flex items-center justify-between gap-2">
+        <div class="min-w-0 text-left">
+          <div id="tut-coach-step" class="text-[10px] font-black text-sky-300">📘 실전 튜토리얼 (1/5)</div>
+          <div id="tut-coach-msg" class="text-xs font-bold text-white leading-snug">안내 메시지</div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button type="button" onclick="advanceTutorialCoach('manual')" class="px-2.5 py-1 bg-sky-500 hover:bg-sky-400 text-stone-950 font-black rounded-lg text-[11px] whitespace-nowrap">다음 팁</button>
+          <button type="button" onclick="finishInteractiveTutorial()" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black rounded-lg text-[11px] whitespace-nowrap">부가설명 보기</button>
+        </div>
+      </div>
       <!-- Floating Quick-Action Pill for Selected Card -->
       <div id="card-action-pill" class="hidden absolute -top-11 left-1/2 -translate-x-1/2 z-[45] bg-stone-950/95 border-2 border-amber-400 px-3 py-1.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap">
         <span id="pill-card-name" class="text-xs font-black text-amber-200">카드</span>
@@ -1560,6 +1574,13 @@
         <button onclick="closeProfileCardModal(); openAuthModal();"
           class="py-2 rounded-xl bg-stone-900/90 hover:bg-stone-800 text-emerald-200 border border-emerald-500/70 font-black text-xs transition">👤 계정 관리</button>
       </div>
+      <!-- Add Friend Button (Shown when viewing another human player in the same room) -->
+      <div id="pcard-other-actions" class="hidden mt-4">
+        <button id="pcard-friend-btn" type="button" onclick="addFriendFromProfileCard()"
+          class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-stone-950 font-black text-xs transition shadow-lg">
+          👥 친구 추가
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1820,7 +1841,7 @@
       onSnapshot(collection(Net.db, APP_COL), (snap) => {
         const list = [];
         snap.forEach(d => {
-          if (d.id.startsWith('acc_') || d.id.startsWith('acc2_') || d.id.startsWith('mh_')) return;
+          if (d.id.startsWith('acc_') || d.id.startsWith('acc2_') || d.id.startsWith('mh_') || d.id.startsWith('fchat_')) return;
           const data = { id: d.id, ...d.data() };
           if (isRoomStaleOrEmpty(data)) {
             deleteDoc(doc(Net.db, APP_COL, d.id)).catch(() => {});
@@ -2102,7 +2123,11 @@
     async function unlockSuperMode() {
       const input = document.getElementById('input-super-code');
       const code = (input?.value || '').replace(/[^a-zA-Z]/g, '').toUpperCase();
-      if (input) input.value = '';
+      if (input) {
+        input.blur();
+        input.value = '';
+        setTimeout(() => { input.value = ''; }, 30);
+      }
       if (!code) { showToast('영어 대문자 코드를 입력해 주세요.'); return; }
 
       if (code === 'SUOER') {
@@ -2112,20 +2137,26 @@
         return;
       }
 
-      if (code === 'TOATOTO') {
+      const POINT_CODES = {
+        TOATOTO: 500,
+        YULE: 53,
+        BANG: 100
+      };
+      if (Object.prototype.hasOwnProperty.call(POINT_CODES, code)) {
         if (!Account.user) {
           showToast('💎 포인트 코드는 로그인한 계정에서만 사용할 수 있습니다.');
           return;
         }
         Account.user.redeemedCodes = Array.isArray(Account.user.redeemedCodes) ? Account.user.redeemedCodes : [];
-        if (Account.user.redeemedCodes.includes('TOATOTO')) {
-          showToast('이미 사용한 코드입니다. (TOATOTO)');
+        if (Account.user.redeemedCodes.includes(code)) {
+          showToast(`이미 사용한 코드입니다. (${code})`);
           return;
         }
-        Account.user.redeemedCodes.push('TOATOTO');
-        Account.user.points = (Account.user.points || 0) + 500;
+        const reward = POINT_CODES[code];
+        Account.user.redeemedCodes.push(code);
+        Account.user.points = (Account.user.points || 0) + reward;
         await saveAccountToCloud();
-        showToast('💎 코드 [TOATOTO] 적용 완료! +500P를 획득했습니다!');
+        showToast(`💎 코드 [${code}] 적용 완료! +${reward}P를 획득했습니다!`);
         return;
       }
 
@@ -4830,15 +4861,18 @@
           const hasBlue = fronts.some(f => f.type === 'blue');
           frontSlot.innerHTML = `
             <div class="bang-card ${hasBlue ? 'card-blue' : (hasGreen ? 'card-green' : 'card-blue')} w-full h-full">
-              <div class="bang-card-inner p-1 flex flex-col justify-center gap-0.5 overflow-y-auto thin-scroll">
+              <div class="bang-card-inner p-1 flex flex-col justify-start gap-0.5 overflow-y-auto thin-scroll">
                 ${fronts.map(eq => {
                   const isGreen = eq.type === 'green';
+                  const isDyn = eq.code === 'DYNAMITE';
                   const canActivateGreen = isGreen && eq.ready && idx === G.mySeatIndex && G.turnIndex === G.mySeatIndex && !G.isBusy && !isGreenDefenseCard(eq.code);
-                  const chipCls = isGreen
-                    ? (canActivateGreen
-                        ? 'text-emerald-950 bg-emerald-300 green-ready-chip'
-                        : 'text-emerald-950 bg-emerald-200/80')
-                    : 'text-blue-950 bg-blue-200/80';
+                  const chipCls = isDyn
+                    ? 'text-white bg-red-600 animate-pulse'
+                    : (isGreen
+                        ? (canActivateGreen
+                            ? 'text-emerald-950 bg-emerald-300 green-ready-chip'
+                            : 'text-emerald-950 bg-emerald-200/80')
+                        : 'text-blue-950 bg-blue-200/80');
                   const clickAttr = canActivateGreen ? `onclick="onClickGreenEquip('${eq.id}')"` : '';
                   const tag = isGreen ? (eq.ready ? '⚡' : '⏳') : '';
                   return `<div ${clickAttr} title="${eq.desc}" class="text-[8.5px] font-black ${chipCls} rounded px-1 py-0.5 truncate">${tag}${eq.icon} ${eq.name}</div>`;
@@ -5926,6 +5960,7 @@
           logBattle(card.type === 'green'
             ? `🌿 ${player.name}이(가) 초록 카드 [${card.name}]을 앞에 배치했습니다. (다음 턴부터 발동 가능)`
             : `🛡️ ${player.name}이(가) [${card.name}]을 장착했습니다.`);
+          if (G.isTutorialMatch && player.id === G.mySeatIndex) advanceTutorialCoach('equip');
           checkSuzyLafayette(player);
           return;
         }
@@ -6223,6 +6258,10 @@
           G.discardPile.push(card);
           logBattle(`🎪 ${player.name}이(가) 잡화점을 열었습니다.`);
           await executeGeneralStore(player.id);
+        }
+        if (G.isTutorialMatch && player.id === G.mySeatIndex) {
+          if (card.code === 'STAGECOACH' || card.code === 'WELLS_FARGO') advanceTutorialCoach('draw');
+          else if (isEffectiveBang) advanceTutorialCoach('bang');
         }
       } catch (err) {
         console.error('Card play error:', err);
@@ -7130,6 +7169,14 @@
         resetSuperMode();
         recordMatchResultAndRewards(title, rankings);
       }
+      if (G.isTutorialMatch) {
+        G.isTutorialMatch = false;
+        document.getElementById('tutorial-coach-bar')?.classList.add('hidden');
+        setTimeout(() => {
+          executeExitToLobby(true);
+          openTutorialModal(1);
+        }, 1200);
+      }
     }
 
     /* ===================================================================
@@ -7422,18 +7469,20 @@
           if (!curP.isAlive) { G.isBusy = false; nextTurn(); return; }
         }
 
-        // Dynamite Check (handles multiple stacked dynamites safely)
+        // Dynamite Check (handles multiple stacked dynamites safely without losing cards)
         let dynLoopGuard = 0;
         while (curP.isAlive && curP.equipment.some(e => e.code === 'DYNAMITE') && dynLoopGuard++ < 10) {
-          const dynIdx = curP.equipment.findIndex(e => e.code === 'DYNAMITE');
           const res = await performDrawCheck(curP, '다이너마이트 판정', c => !(c.suit === '♠' && ['2','3','4','5','6','7','8','9'].includes(c.rank)));
-          const dynCard = curP.equipment.splice(dynIdx, 1)[0];
-          if (!res.success) {
+          const freshDynIdx = curP.equipment.findIndex(e => e.code === 'DYNAMITE');
+          if (freshDynIdx < 0) break;
+          const dynCard = curP.equipment.splice(freshDynIdx, 1)[0];
+          const exploded = !!res.card && !res.success;
+          if (exploded) {
             SFX.playExplosion(); FX.triggerScreenShake(550);
             G.discardPile.push(dynCard);
             logBattle(`💥 다이너마이트 폭발! ${curP.name}에게 3 피해!`);
             applyDamage(curP, 3);
-            if (!curP.isAlive) { G.isBusy = false; nextTurn(); return; }
+            if (!curP.isAlive) { G.isBusy = false; broadcastGameState(true); nextTurn(); return; }
             curP.stats = curP.stats || { hits: 0, dodges: 0, heals: 0, survivedDynamite: false };
             curP.stats.survivedDynamite = true;
           } else {
@@ -7443,9 +7492,12 @@
             G.players[nxt].equipment.push(dynCard);
             await FX.flyCard(dynCard, curP.id, nxt, 400);
             logBattle(`🧨 불발! 다이너마이트가 ${G.players[nxt].name}에게 전달되었습니다.`);
+            syncAllBoards();
+            broadcastGameState(true);
             if (nxt === curP.id) break;
           }
           syncAllBoards();
+          broadcastGameState(true);
         }
 
         // Jail Check (handles multiple stacked jails; failing any skips turn)
@@ -7852,6 +7904,7 @@
         showToast(`손패가 한도(${limit})보다 많습니다. 초과분 ${me.hand.length - limit}장을 선택해 버려주세요.`);
         return;
       }
+      if (G.isTutorialMatch) advanceTutorialCoach('end_turn');
       G.isBusy = true;
       G._busySince = Date.now();
       const endBtn = document.getElementById('btn-end-turn');
@@ -8898,6 +8951,8 @@
       G.selectionMode = null;
       G.selectedHandCardId = null;
       G.generalStore = null;
+      G.isTutorialMatch = false;
+      document.getElementById('tutorial-coach-bar')?.classList.add('hidden');
       Object.keys(MyNotes).forEach(k => delete MyNotes[k]);
       stopTurnTimer();
       renderGeneralStoreModal();
@@ -9285,6 +9340,7 @@
     function buildMyProfileSnapshot() {
       const nick = Account.user?.username || document.getElementById('lobby-nickname')?.value.trim() || '게스트';
       return {
+        accId: Account.user?.id || null,
         name: nick,
         avatar: getEquippedAvatarIcon(),
         avatarImg: getEquippedAvatarImg(),
@@ -9299,8 +9355,11 @@
       };
     }
 
+    let _viewingProfileData = null;
+
     function openProfileCardModal(profile, isSelf = false) {
       const p = profile || buildMyProfileSnapshot();
+      _viewingProfileData = p;
       const box = document.getElementById('pcard-box');
       const av = document.getElementById('pcard-avatar');
       const nameEl = document.getElementById('pcard-name');
@@ -9309,6 +9368,8 @@
       const favIcon = document.getElementById('pcard-fav-icon');
       const favName = document.getElementById('pcard-fav-name');
       const selfActs = document.getElementById('pcard-self-actions');
+      const otherActs = document.getElementById('pcard-other-actions');
+      const friendBtn = document.getElementById('pcard-friend-btn');
 
       const bgCls = p.cardBg || 'bg-gradient-to-b from-amber-950 to-stone-950';
       const cfCls = p.cardFrame || 'border-amber-500 shadow-amber-500/30';
@@ -9330,7 +9391,25 @@
       if (favName) favName.innerText = favChar?.name || '윌리 더 키드';
       if (selfActs) selfActs.classList.toggle('hidden', !isSelf);
 
+      const canAddFriend = !isSelf && !!Account.user && !p.isGuest && !!p.accId && p.accId !== Account.user.id;
+      if (otherActs) otherActs.classList.toggle('hidden', !canAddFriend);
+      if (friendBtn && canAddFriend) {
+        const already = (Account.user.friends || []).some(f => f.id === p.accId);
+        friendBtn.disabled = already;
+        friendBtn.innerText = already ? '✅ 이미 친구입니다' : '👥 친구 추가';
+        friendBtn.className = already
+          ? 'w-full py-2.5 rounded-xl bg-stone-800 text-emerald-300 border border-emerald-700 font-black text-xs'
+          : 'w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-stone-950 font-black text-xs transition shadow-lg';
+      }
+
       document.getElementById('modal-profile-card')?.classList.remove('hidden');
+    }
+
+    async function addFriendFromProfileCard() {
+      const p = _viewingProfileData;
+      if (!p || !p.accId || !Account.user) return;
+      await addFriendByAcc(p.accId, p.name || '총잡이', p.avatar || '🤠');
+      openProfileCardModal(p, false);
     }
 
     function openMyProfileCard() {
@@ -10038,32 +10117,100 @@
     const FRIEND_CHATS_COL = 'bang_friend_chats_v1';
     const TUTORIAL_SLIDES = [
       {
-        title: '1. 직업과 승리 목표',
-        icon: '⭐',
-        body: '게임 시작 시 비밀 직업을 뽑습니다.\n• 보안관 & 부관: 모든 무법자와 배신자를 소탕하면 승리!\n• 무법자: 보안관을 쓰러뜨리면 승리!\n• 배신자: 최후의 1인으로 살아남으면 단독 승리!\n\n💡 팁: 상대방의 미공개 직업 카드를 클릭하면 나만 보이는 추리 메모(무법자?/부관?/배신자?)를 붙일 수 있습니다.'
+        isWelcome: true,
+        title: 'AI 교관과 직접 플레이하며 배우기',
+        icon: '🤠',
+        body: '교관 AI와 1대1 실전 연습 게임을 직접 플레이하면서 무기 장착, 카드 뽑기, 뱅! 공격, 턴 종료와 방어까지 차근차근 배워보세요!\n\n실전 튜토리얼이 끝나면 방 설정·점수·포인트·확장판 부가설명이 이어집니다.'
       },
       {
-        title: '2. 턴 진행 & 카드 사용',
-        icon: '🃏',
-        body: '내 턴이 오면 자동으로 카드 2장을 뽑습니다.\n• 갈색 카드: 즉시 효과 발동 (뱅!, 맥주, 강탈!, 잡화점 등)\n• 파란 카드: 앞에 장착해 지속 효과 (무기, 술통, 야생마, 조준경)\n• 초록 카드(닷지시티): 앞에 배치 후 다음 턴부터 발동!\n\n턴 종료 시 남은 체력보다 손패가 많으면 초과 카드를 버립니다.'
+        title: '부가설명 1. 방 설정 & 특수 룰',
+        icon: '⚙️',
+        body: '• 인원 & 체력: 2~7인 지원, 기본 체력(+0~+5) 및 보안관 추가 체력(+1~+3) 설정 가능\n• 캐릭터 다중 선택: 1~3명 동시 선택 시 선택한 모든 인물의 능력을 함께 사용!\n• 턴 제한 시간: 10초~120초 또는 무제한 설정 (시간 초과 시 잠수 방지 자동 진행)\n• 연습 모드: 점수·포인트 변동 없이 자유 연습 (AI 단독 대전 시 자동 적용)\n• 팀원 카드 선물: 같은 진영 팀원에게 게임당 1회 카드 1장 전달\n• 직업 추리 메모: 상대 미공개 직업 카드를 눌러 나만의 추리 핀 표시!'
       },
       {
-        title: '3. 사거리 & 방어 심리전',
-        icon: '🔫',
-        body: '기본 사거리는 1(양옆 플레이어)이며, 무기나 조준경으로 늘릴 수 있습니다.\n• 공격받으면 10초 안에 빗나감!/술통/초록 방어 카드로 막을 수 있습니다.\n• 체력이 1 남으면 붉은 경고가 켜지니 맥주로 회복하세요!'
-      },
-      {
-        title: '4. 잡화점 & 멀티플레이 팁',
-        icon: '🎪',
-        body: '• 잡화점을 쓰면 전원에게 카드가 공개되고, 순서대로 1장씩 찜해 가져갑니다.\n• 채팅의 😊 버튼을 누르면 이모티콘과 원터치 심리전 퀵 챗을 바로 보낼 수 있습니다.\n• 대기실의 🔗 초대 링크 복사로 친구를 바로 불러오세요!'
-      },
-      {
-        title: '5. 프로필 카드 · 미션 · 상점',
+        title: '부가설명 2. 점수 · 포인트 · 프로필 카드',
         icon: '💎',
-        body: '• 매일 갱신되는 일일 미션 3개와 업적을 달성해 포인트(P)를 모으세요.\n• 💎 상점에서 프로필 초상화, 테두리, 카드 배경, 채팅 색깔을 구매하고 ⚙️ 설정 → 꾸미기에서 장착할 수 있습니다.\n• 좌측 상단 미니 프로필을 누르면 나만의 서부 수배서 카드가 열립니다!'
+        body: '• 랭킹 점수 & 포인트: 게임 종료 등수에 따라 랭킹 점수와 포인트(P)를 획득합니다.\n• 일일 미션 & 업적: 매일 갱신되는 미션 3개와 업적 5종으로 추가 포인트를 모으세요.\n• 포인트 상점 & 꾸미기: 이모지 팩, 채팅 색깔, 일러스트 프로필 초상화, 테두리, 수배서 카드 배경/테두리(각 10종)를 구매해 설정 → 꾸미기에서 장착할 수 있습니다.\n• 친구 & 1:1 채팅: 로비 [👥 친구] 또는 같은 방 상대 프로필 카드에서 친구 추가 후 실시간 대화가 가능합니다.'
+      },
+      {
+        title: '부가설명 3. 확장판 6종 안내',
+        icon: '📦',
+        body: '• 🌵 닷지시티: 앞에 배치 후 다음 턴 발동하는 초록 카드 & 신규 인물 15인\n• ☀️ 하이눈 & 한 줌: 매 라운드 전체 룰이 바뀌는 이벤트 덱\n• 🌑 그림자 계곡: 토마호크·조준·역화·방울뱀·현상금 등 전략 카드 12종\n• 🎪 와일드 웨스트 쇼: 역마차/웰스파고 사용 시 특수 이벤트 발동\n• 🪙 골드러쉬: 피해 시 금덩이 획득 & 상점 특수 장비 구매\n• 👑 전설적인 무법자들: 기존 인물들의 강화된 전설 버전 16인!'
       }
     ];
     let _tutStep = 0;
+
+    const TUTORIAL_COACH_STEPS = [
+      { key: 'equip', title: '1단계 / 5 · 장비 장착', msg: '파란 카드 [스코필드]를 클릭(또는 드래그)해 장착하고 사거리를 2로 늘려보세요!' },
+      { key: 'draw', title: '2단계 / 5 · 카드 뽑기', msg: '잘했어요! 이제 [역마차] 카드를 사용해 카드 2장을 추가로 뽑아보세요.' },
+      { key: 'bang', title: '3단계 / 5 · 뱅! 공격', msg: '좋습니다! 이제 [뱅!] 카드를 사용해 교관 AI를 공격해 보세요.' },
+      { key: 'end_turn', title: '4단계 / 5 · 턴 종료 & 방어', msg: '오른쪽 아래 [턴 종료]를 누르세요! 교관 AI가 공격하면 [빗나감!]으로 막아보세요.' },
+      { key: 'done', title: '5단계 / 5 · 실전 완료!', msg: '🎉 핵심 조작을 모두 익혔습니다! 계속 이겨보거나 [부가설명 보기]를 눌러 마무리하세요!' }
+    ];
+    let _tutCoachIdx = 0;
+
+    function startInteractiveTutorialMatch() {
+      closeTutorialModal();
+      G.isTutorialMatch = true;
+      _tutCoachIdx = 0;
+      const myNick = Account.user?.username || document.getElementById('lobby-nickname')?.value.trim() || '신입 총잡이';
+      const willy = BASE_CHARACTERS.find(c => c.id === 'WILLY_THE_KID') || BASE_CHARACTERS[0];
+      const bart = BASE_CHARACTERS.find(c => c.id === 'BART_CASSIDY') || BASE_CHARACTERS[1];
+
+      ceremony.settings = normalizeSettings({ practiceMode: true, useRoles: false, turnTimeLimit: 0 }, 2);
+      ceremony.activeSlots = [
+        { name: myNick, isAI: false, isHost: true, clientId: Net.clientId, avatar: getEquippedAvatarIcon(), frame: getEquippedFrameClass(), profile: buildMyProfileSnapshot() },
+        { name: '🤠 교관 AI', isAI: true, isHost: false, clientId: 'ai_tutor' }
+      ];
+      ceremony.roles = [ROLES.FREE, ROLES.FREE];
+      ceremony.charOptionsBySeat = { '0': [willy], '1': [bart] };
+
+      document.getElementById('screen-lobby')?.classList.add('hidden');
+      document.getElementById('screen-waiting')?.classList.add('hidden');
+      document.getElementById('screen-ceremony')?.classList.add('hidden');
+      initGameBoardSolo([willy]);
+
+      // Give player a curated beginner hand so all 4 tutorial steps work immediately
+      const me = G.players[0];
+      if (me) {
+        me.hand = [
+          { id: 'tut_scofield', code: 'WEAPON', name: '스코필드', type: 'blue', range: 2, icon: '🔫', desc: '사거리 2 리볼버', suit: '♣', rank: 'J' },
+          { id: 'tut_stage', code: 'STAGECOACH', name: '역마차', type: 'brown', icon: '🐴', desc: '카드 2장 뽑기', suit: '♠', rank: '9' },
+          { id: 'tut_bang', code: 'BANG', name: '뱅!', type: 'brown', icon: '🎯', desc: '사거리 내 대상 1 피해', suit: '♠', rank: 'A' },
+          { id: 'tut_missed', code: 'MISSED', name: '빗나감!', type: 'brown', icon: '🛡️', desc: '뱅! 공격을 회피', suit: '♠', rank: '5' },
+          { id: 'tut_beer', code: 'BEER', name: '맥주', type: 'brown', icon: '🍺', desc: '체력 +1 회복', suit: '♥', rank: '7' }
+        ];
+        renderHand();
+        syncAllBoards();
+      }
+      updateTutorialCoachUI();
+    }
+
+    function updateTutorialCoachUI() {
+      const bar = document.getElementById('tutorial-coach-bar');
+      if (!bar) return;
+      if (!G.isTutorialMatch) { bar.classList.add('hidden'); return; }
+      const st = TUTORIAL_COACH_STEPS[_tutCoachIdx] || TUTORIAL_COACH_STEPS[TUTORIAL_COACH_STEPS.length - 1];
+      document.getElementById('tut-coach-step').innerText = `📘 ${st.title}`;
+      document.getElementById('tut-coach-msg').innerText = st.msg;
+      bar.classList.remove('hidden');
+    }
+
+    function advanceTutorialCoach(trigger) {
+      if (!G.isTutorialMatch) return;
+      const cur = TUTORIAL_COACH_STEPS[_tutCoachIdx];
+      if (trigger === 'manual' || (cur && cur.key === trigger)) {
+        _tutCoachIdx = Math.min(TUTORIAL_COACH_STEPS.length - 1, _tutCoachIdx + 1);
+        updateTutorialCoachUI();
+      }
+    }
+
+    function finishInteractiveTutorial() {
+      G.isTutorialMatch = false;
+      document.getElementById('tutorial-coach-bar')?.classList.add('hidden');
+      executeExitToLobby(true);
+      openTutorialModal(1);
+    }
 
     function openTutorialModal(step = 0) {
       _tutStep = Math.max(0, Math.min(TUTORIAL_SLIDES.length - 1, step));
@@ -10078,14 +10225,18 @@
       const prevBtn = document.getElementById('btn-tut-prev');
       const nextBtn = document.getElementById('btn-tut-next');
       if (body && s) {
+        const playBtn = s.isWelcome
+          ? `<button type="button" onclick="startInteractiveTutorialMatch()" class="w-full py-3 mt-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-black rounded-xl text-sm shadow-lg transition active:scale-95">🎮 AI 교관과 실전 튜토리얼 시작하기</button>`
+          : '';
         body.innerHTML = `
           <div class="text-center text-5xl mb-2">${s.icon}</div>
           <h4 class="text-base font-black text-amber-300 text-center">${s.title}</h4>
-          <p class="text-xs text-stone-200 leading-relaxed whitespace-pre-line bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5">${s.body}</p>`;
+          <p class="text-xs text-stone-200 leading-relaxed whitespace-pre-line bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5">${s.body}</p>
+          ${playBtn}`;
       }
       if (ind) ind.innerText = `${_tutStep + 1} / ${TUTORIAL_SLIDES.length}`;
       if (prevBtn) prevBtn.disabled = _tutStep === 0;
-      if (nextBtn) nextBtn.innerText = _tutStep === TUTORIAL_SLIDES.length - 1 ? '시작하기 ✓' : '다음 →';
+      if (nextBtn) nextBtn.innerText = _tutStep === 0 ? '부가설명 바로 보기 →' : (_tutStep === TUTORIAL_SLIDES.length - 1 ? '완료 ✓' : '다음 →');
     }
 
     function stepTutorial(delta) {
@@ -10126,6 +10277,7 @@
       if (t1) t1.className = isList ? 'py-1.5 rounded-xl text-xs font-black bg-sky-500 text-stone-950' : 'py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700';
       if (t2) t2.className = !isList ? 'py-1.5 rounded-xl text-xs font-black bg-sky-500 text-stone-950' : 'py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700';
       if (isList) renderFriendsRoster();
+      else searchFriendsByNick();
     }
 
     function renderFriendsRoster() {
@@ -10153,28 +10305,38 @@
       const q = (document.getElementById('friend-search-input')?.value || '').trim().toLowerCase();
       const resBox = document.getElementById('friend-search-results');
       if (!resBox) return;
-      if (!q) { resBox.innerHTML = '<div class="text-stone-400 text-center py-4">검색할 닉네임을 입력해 주세요.</div>'; return; }
-      resBox.innerHTML = '<div class="text-stone-400 text-center py-4">🔍 검색 중...</div>';
+      resBox.innerHTML = '<div class="text-stone-400 text-center py-4">🔍 회원 목록 불러오는 중...</div>';
       const found = [];
       const seen = new Set();
+      const pushIfMatch = (u) => {
+        if (!u || !u.id || u.id === Account.user?.id || seen.has(u.id)) return;
+        const uname = String(u.username || '').toLowerCase();
+        if (!q || uname.includes(q)) {
+          seen.add(u.id);
+          found.push(u);
+        }
+      };
       if (Net.online && Net.db) {
         try {
           const snap = await getDocs(collection(Net.db, ACCOUNTS_COL));
-          snap.forEach(d => {
-            const u = d.data();
-            if (u && u.id && u.id !== Account.user?.id && String(u.username || '').toLowerCase().includes(q) && !seen.has(u.id)) {
-              seen.add(u.id);
-              found.push(u);
-            }
+          snap.forEach(d => pushIfMatch(d.data()));
+        } catch (e) {}
+        try {
+          const snap2 = await getDocs(collection(Net.db, APP_COL));
+          snap2.forEach(d => {
+            if (d.id.startsWith('acc2_') || d.data()?._isAccount) pushIfMatch(d.data());
           });
         } catch (e) {}
       }
+      Object.values(getLocalAccountsMap()).forEach(u => pushIfMatch(u));
+
       if (found.length === 0) {
         resBox.innerHTML = '<div class="text-stone-500 text-center py-6">일치하는 회원을 찾지 못했습니다.</div>';
         return;
       }
+      found.sort((a, b) => (b.score || 0) - (a.score || 0));
       const myFriends = new Set((Account.user?.friends || []).map(f => f.id));
-      resBox.innerHTML = found.slice(0, 15).map(u => {
+      resBox.innerHTML = found.slice(0, 20).map(u => {
         const av = COSMETIC_CATALOG.avatar.find(a => a.id === u.equipped?.avatar)?.icon || '🤠';
         const added = myFriends.has(u.id);
         const safeNick = escapeHtml(u.username || '총잡이');
@@ -10196,14 +10358,16 @@
     }
 
     async function addFriendByAcc(accId, username, avatar) {
-      if (!Account.user) return;
+      if (!Account.user) { showToast('로그인 후 친구 추가할 수 있습니다.'); return; }
       Account.user.friends = Array.isArray(Account.user.friends) ? Account.user.friends : [];
       if (!Account.user.friends.some(f => f.id === accId)) {
         Account.user.friends.push({ id: accId, username, avatar: avatar || '🤠' });
         await saveAccountToCloud();
         showToast(`👥 ${username}님을 친구로 추가했습니다!`);
       }
-      searchFriendsByNick();
+      if (!document.getElementById('friends-panel-add')?.classList.contains('hidden')) {
+        searchFriendsByNick();
+      }
       renderFriendsRoster();
     }
 
@@ -10233,8 +10397,8 @@
         if (msgBox) msgBox.innerHTML = '<div class="text-stone-500 text-center py-4">온라인 연결 시 실시간 친구 채팅이 가능합니다.</div>';
         return;
       }
-      const chatId = [Account.user.id, f.id].sort().join('__');
-      FriendsState.chatUnsub = onSnapshot(doc(Net.db, FRIEND_CHATS_COL, chatId), (snap) => {
+      const chatDocId = 'fchat_' + [Account.user.id, f.id].sort().join('__');
+      FriendsState.chatUnsub = onSnapshot(doc(Net.db, APP_COL, chatDocId), (snap) => {
         const msgs = snap.exists() ? (snap.data().messages || []) : [];
         if (!msgBox) return;
         if (msgs.length === 0) {
@@ -10262,15 +10426,15 @@
       if (!text) return;
       inp.value = '';
       if (!Net.online || !Net.db) { showToast('서버에 연결되어 있지 않습니다.'); return; }
-      const chatId = [Account.user.id, FriendsState.activeFriend.id].sort().join('__');
-      const chatRef = doc(Net.db, FRIEND_CHATS_COL, chatId);
+      const chatDocId = 'fchat_' + [Account.user.id, FriendsState.activeFriend.id].sort().join('__');
+      const chatRef = doc(Net.db, APP_COL, chatDocId);
       const now = new Date();
       const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       const newMsg = { id: `fm_${Date.now()}`, fromId: Account.user.id, fromName: Account.user.username, text, time };
       try {
         const snap = await getDoc(chatRef);
         const cur = snap.exists() ? (snap.data().messages || []) : [];
-        await setDoc(chatRef, { messages: [...cur, newMsg].slice(-60), updatedAt: Date.now() }, { merge: true });
+        await setDoc(chatRef, { _isFriendChat: true, messages: [...cur, newMsg].slice(-60), updatedAt: Date.now() }, { merge: true });
       } catch (e) {
         showToast('메시지 전송에 실패했습니다.');
       }
@@ -10406,6 +10570,9 @@
       copyRoomInviteLink,
       sendQuickChat,
       openTutorialModal,
+      startInteractiveTutorialMatch,
+      advanceTutorialCoach,
+      finishInteractiveTutorial,
       stepTutorial,
       closeTutorialModal,
       openFriendsModal,
@@ -10439,6 +10606,7 @@
       openMyProfileCard,
       openWaitingSlotProfile,
       openInGamePlayerProfile,
+      addFriendFromProfileCard,
       closeProfileCardModal,
       setFavoriteCharacter,
       switchSettingsTab,

@@ -14,6 +14,15 @@
     input, textarea, select { user-select: text; -webkit-user-select: text; }
     html, body, #screen-game { height: 100vh; height: 100dvh; }
     #hand-rail { touch-action: pan-x; }
+    .felt-oval::before, .parchment-board::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
     button, .hand-card-item, .parchment-board { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
     #screen-game header { padding-top: env(safe-area-inset-top, 0px); position: relative; z-index: 50; }
     #screen-game header button { min-height: 32px; -webkit-touch-callout: none; }
@@ -455,8 +464,8 @@
           ✨ 회원가입
         </button>
         <button onclick="enterAsGuest()"
-          class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-amber-200 border border-amber-700/70 font-bold rounded-2xl text-sm transition active:scale-95">
-          🌵 게스트로 바로 입장하기
+          class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-amber-200 border border-amber-700/70 font-bold rounded-xl text-sm transition active:scale-95">
+          게스트 입장
         </button>
         <p class="text-[10px] text-stone-500 pt-1">게스트는 랭킹 점수와 포인트가 저장되지 않습니다.</p>
       </div>
@@ -559,6 +568,14 @@
             class="px-3 py-2 bg-stone-900 hover:bg-stone-800 text-fuchsia-300 border border-fuchsia-600/80 rounded-xl text-xs sm:text-sm font-black transition whitespace-nowrap">
             💎 상점
           </button>
+          <button onclick="openMissionsModal()"
+            class="px-3 py-2 bg-stone-900 hover:bg-stone-800 text-emerald-300 border border-emerald-600/80 rounded-xl text-xs sm:text-sm font-black transition whitespace-nowrap">
+            🎯 미션·업적
+          </button>
+          <button onclick="openFriendsModal()"
+            class="px-3 py-2 bg-stone-900 hover:bg-stone-800 text-sky-300 border border-sky-600/80 rounded-xl text-xs sm:text-sm font-black transition whitespace-nowrap">
+            👥 친구
+          </button>
           <button onclick="openCodexModal()"
             class="px-3 py-2 bg-amber-950/90 hover:bg-amber-900 text-amber-200 border border-amber-600/80 rounded-xl text-xs sm:text-sm font-black transition whitespace-nowrap"
             title="기본 룰 · 직업 · 인물 · 카드 도감">
@@ -607,10 +624,16 @@
           <p id="wait-role-info" class="text-xs text-stone-400 mt-1"></p>
           <div id="wait-settings-tags" class="flex flex-wrap gap-1.5 mt-2"></div>
         </div>
-        <button onclick="leaveWaitingRoom()"
-          class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 text-sm font-bold rounded-xl border border-stone-700">
-          ← 방 목록으로
-        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="copyRoomInviteLink()"
+            class="px-3.5 py-2 bg-amber-950/90 hover:bg-amber-900 text-amber-200 text-xs sm:text-sm font-black rounded-xl border border-amber-500/80 transition active:scale-95">
+            🔗 초대 링크 복사
+          </button>
+          <button onclick="leaveWaitingRoom()"
+            class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs sm:text-sm font-bold rounded-xl border border-stone-700">
+            ← 방 목록으로
+          </button>
+        </div>
       </div>
 
       <div id="wait-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
@@ -618,11 +641,11 @@
       <div id="wait-host-controls" class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-800">
         <button onclick="fillEmptySlotsWithAI()"
           class="px-4 py-2.5 bg-stone-800 hover:bg-stone-700 text-amber-300 font-bold text-sm rounded-xl border border-amber-700/60 transition">
-          🤖 빈 자리 AI 채우기
+          AI 채우기
         </button>
         <button id="btn-start-match" onclick="startOpeningCeremony()"
-          class="px-7 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-stone-950 font-black text-base rounded-xl shadow-xl transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
-          🔫 대결 시작하기
+          class="px-7 py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-base rounded-xl shadow-xl transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+          게임 시작
         </button>
       </div>
       <div id="wait-guest-notice" class="hidden pt-4 border-t border-stone-800 text-center text-sm font-bold text-amber-300">
@@ -680,6 +703,9 @@
         <div id="hud-status-group" class="flex items-center gap-1.5 md:gap-2 min-w-0">
           <div class="px-2.5 py-0.5 bg-stone-950/95 border border-amber-600/85 rounded-lg text-[11px] md:text-xs font-bold text-amber-100 whitespace-nowrap truncate">
             턴: <span id="hud-turn-player" class="text-amber-300">-</span>
+          </div>
+          <div id="hud-turn-timer" class="hidden px-2 py-0.5 bg-stone-950/95 border border-emerald-500/80 rounded-lg text-[11px] md:text-xs font-black text-emerald-300 whitespace-nowrap">
+            ⏱️ 45s
           </div>
           <button id="hud-event-pill" onclick="showCurrentEventToast()" class="hidden px-2.5 py-0.5 bg-orange-950/95 hover:bg-orange-900 border border-orange-500/85 rounded-lg text-[11px] md:text-xs font-black text-orange-200 whitespace-nowrap truncate max-w-[170px] transition" title="현재 하이눈 이벤트">
             ☀️ 이벤트
@@ -984,6 +1010,12 @@
           </div>
           <input id="settings-fast-mode" type="checkbox" onchange="onFastModeChange(this.checked)" class="accent-amber-500 w-4 h-4 flex-shrink-0" />
         </label>
+
+        <!-- Tutorial Button -->
+        <button type="button" onclick="closeSettingsModal(); openTutorialModal(0);"
+          class="w-full py-2.5 bg-stone-900 hover:bg-stone-800 border border-sky-600/70 rounded-xl text-xs font-black text-sky-300 transition">
+          📘 초보자 튜토리얼 다시 보기
+        </button>
       </div>
       <!-- Cosmetics Equip Sub-Panel inside Settings -->
       <div id="settings-panel-cosmetic" class="hidden flex-1 flex flex-col overflow-hidden mb-4 text-xs">
@@ -1377,18 +1409,24 @@
     <div class="bg-stone-950 border-4 border-amber-500 rounded-3xl p-6 max-w-xl w-full max-h-[90vh] flex flex-col text-center shadow-2xl">
       <div class="text-4xl mb-1">🏆</div>
       <h2 id="gameover-title" class="text-2xl sm:text-3xl font-black text-amber-400 mb-1">대결 종료!</h2>
-      <p id="gameover-desc" class="text-xs sm:text-sm text-stone-300 mb-4"></p>
+      <p id="gameover-desc" class="text-xs sm:text-sm text-stone-300 mb-3"></p>
+      <div id="gameover-awards" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-3 text-[11px]"></div>
       <div id="gameover-roster" class="bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5 mb-3 space-y-2 text-xs text-left overflow-y-auto thin-scroll max-h-52"></div>
       <div class="mb-4 text-left">
         <button onclick="document.getElementById('gameover-log-box').classList.toggle('hidden')" class="w-full py-2 px-3 bg-stone-900 hover:bg-stone-800 border border-amber-800/70 rounded-xl text-xs font-bold text-amber-300 flex items-center justify-between">
-          <span>📜 이번 판 전체 대결 기록 보기</span>
+          <span>대결 기록</span>
           <span>▾</span>
         </button>
         <div id="gameover-log-box" class="hidden mt-2 bg-stone-900/90 border border-stone-800 rounded-xl p-3 max-h-40 overflow-y-auto thin-scroll space-y-1 text-[11px] text-stone-300"></div>
       </div>
-      <button onclick="executeExitToLobby()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black rounded-xl text-base shadow-xl">
-        살롱 로비로 돌아가기
-      </button>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button id="btn-rematch-waiting" onclick="returnToWaitingRoomForRematch()" class="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-black rounded-xl text-sm shadow-xl transition">
+          다시하기
+        </button>
+        <button onclick="executeExitToLobby()" class="flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black rounded-xl text-sm shadow-xl transition">
+          로비로
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1501,6 +1539,89 @@
         <button onclick="closeProfileCardModal(); openAuthModal();"
           class="py-2 rounded-xl bg-stone-900/90 hover:bg-stone-800 text-emerald-200 border border-emerald-500/70 font-black text-xs transition">👤 계정 관리</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Shared Live General Store Draft Modal -->
+  <div id="modal-general-store" class="hidden fixed inset-0 z-[72] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-stone-950 border-2 border-amber-400 rounded-3xl p-4 sm:p-6 max-w-3xl w-full max-h-[90dvh] flex flex-col shadow-2xl text-center">
+      <div class="flex items-center justify-between border-b border-amber-900/60 pb-2.5 mb-3">
+        <div class="text-left">
+          <h3 class="text-lg sm:text-xl font-black text-amber-300">🎪 잡화점 — 모두 공개 & 순서대로 1장 찜하기</h3>
+          <p id="gs-turn-status" class="text-xs font-bold text-emerald-300 mt-0.5">카드 공개 중...</p>
+        </div>
+        <span class="text-[11px] font-bold text-stone-400 whitespace-nowrap">전원 공개</span>
+      </div>
+      <div id="gs-cards-grid" class="flex-1 overflow-y-auto thin-scroll flex flex-wrap justify-center gap-3 py-2"></div>
+      <div id="gs-pick-log" class="mt-3 pt-2 border-t border-stone-800 text-[11px] text-stone-300 flex flex-wrap justify-center gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- Interactive Tutorial Modal -->
+  <div id="modal-tutorial" class="hidden fixed inset-0 z-[74] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-stone-950 border-2 border-sky-400 rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[90dvh] flex flex-col shadow-2xl text-center">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-2.5 mb-3">
+        <span class="text-sm font-black text-sky-300">📘 BANG! 서부 초보자 튜토리얼</span>
+        <button onclick="closeTutorialModal()" class="text-stone-400 hover:text-white text-xs font-bold px-1">건너뛰기 ✕</button>
+      </div>
+      <div id="tutorial-slide-body" class="flex-1 overflow-y-auto thin-scroll py-2 space-y-3 text-left"></div>
+      <div class="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-stone-800">
+        <button id="btn-tut-prev" onclick="stepTutorial(-1)" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold rounded-xl text-xs">← 이전</button>
+        <span id="tutorial-step-indicator" class="text-xs font-black text-amber-300">1 / 5</span>
+        <button id="btn-tut-next" onclick="stepTutorial(1)" class="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-stone-950 font-black rounded-xl text-xs">다음 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friends & 1:1 Chat Modal -->
+  <div id="modal-friends" class="hidden fixed inset-0 z-[67] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-stone-950 border-2 border-sky-500 rounded-3xl p-4 sm:p-5 max-w-2xl w-full h-[84dvh] max-h-[640px] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-2.5 mb-3 flex-shrink-0">
+        <h3 class="text-lg font-black text-sky-300">👥 친구 목록 · 1:1 실시간 채팅</h3>
+        <button onclick="closeFriendsModal()" class="text-stone-400 hover:text-white font-bold px-1">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mb-3 flex-shrink-0">
+        <button id="friends-tab-list" onclick="switchFriendsTab('list')" class="py-1.5 rounded-xl text-xs font-black bg-sky-500 text-stone-950">👥 내 친구</button>
+        <button id="friends-tab-add" onclick="switchFriendsTab('add')" class="py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700">➕ 친구 찾기 / 추가</button>
+      </div>
+      <div id="friends-panel-list" class="flex-1 flex flex-col sm:flex-row gap-3 overflow-hidden">
+        <div id="friends-roster-list" class="sm:w-56 flex-shrink-0 overflow-y-auto thin-scroll space-y-1.5 pr-1 max-h-40 sm:max-h-none border-b sm:border-b-0 sm:border-r border-stone-800 pb-2 sm:pb-0 sm:pr-2.5"></div>
+        <div class="flex-1 flex flex-col overflow-hidden bg-stone-900/70 border border-stone-800 rounded-2xl p-3">
+          <div id="friend-chat-header" class="text-xs font-black text-amber-300 border-b border-stone-800 pb-2 mb-2">왼쪽에서 친구를 선택해 대화를 시작하세요.</div>
+          <div id="friend-chat-messages" class="flex-1 overflow-y-auto thin-scroll space-y-1.5 text-xs mb-2 pr-1"></div>
+          <form onsubmit="event.preventDefault(); sendFriendChatMessage();" class="flex gap-1.5 flex-shrink-0">
+            <input id="friend-chat-input" type="text" maxlength="120" placeholder="친구에게 메시지 입력..."
+              class="flex-1 min-w-0 bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-base sm:text-xs text-amber-100 focus:outline-none focus:border-sky-400" />
+            <button type="submit" class="px-3.5 py-2 bg-sky-500 hover:bg-sky-400 text-stone-950 font-black rounded-xl text-xs whitespace-nowrap">전송</button>
+          </form>
+        </div>
+      </div>
+      <div id="friends-panel-add" class="hidden flex-1 flex flex-col overflow-hidden gap-2.5">
+        <form onsubmit="event.preventDefault(); searchFriendsByNick();" class="flex gap-2 flex-shrink-0">
+          <input id="friend-search-input" type="text" maxlength="20" placeholder="친구 닉네임 검색..."
+            class="flex-1 min-w-0 bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-base sm:text-xs text-amber-100 focus:outline-none focus:border-sky-400" />
+          <button type="submit" class="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-stone-950 font-black rounded-xl text-xs whitespace-nowrap">검색</button>
+        </form>
+        <div id="friend-search-results" class="flex-1 overflow-y-auto thin-scroll space-y-2 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Missions & Achievements Modal -->
+  <div id="modal-missions" class="hidden fixed inset-0 z-[67] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-stone-950 border-2 border-emerald-500 rounded-3xl p-5 max-w-lg w-full max-h-[86dvh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-3 mb-3 flex-shrink-0">
+        <div>
+          <h3 class="text-lg font-black text-emerald-300">🎯 일일 미션 · 🏅 업적</h3>
+          <p class="text-[11px] text-stone-400">미션과 업적을 달성하고 포인트를 모아 상점에서 꾸미기를 구매하세요!</p>
+        </div>
+        <button onclick="closeMissionsModal()" class="text-stone-400 hover:text-white font-bold px-1">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mb-3 flex-shrink-0">
+        <button id="mis-tab-daily" onclick="switchMissionsTab('daily')" class="py-2 rounded-xl text-xs font-black bg-emerald-500 text-stone-950">📅 일일 미션 (3개)</button>
+        <button id="mis-tab-ach" onclick="switchMissionsTab('ach')" class="py-2 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700">🏅 업적</button>
+      </div>
+      <div id="missions-body" class="flex-1 overflow-y-auto thin-scroll space-y-2 text-xs pr-0.5"></div>
     </div>
   </div>
 
@@ -1622,6 +1743,14 @@
         Net.online = false;
         setNetBadge(false, `🟡 로컬 모드 (${err.code || '오류'})`);
         renderRoomList();
+      if (!Net._inviteHandled && !lobby.activeRoomId) {
+        const joinId = new URLSearchParams(location.search).get('join');
+        if (joinId && lobby.rooms.some(r => r.id === joinId)) {
+          Net._inviteHandled = true;
+          try { history.replaceState(null, '', location.pathname); } catch (e) {}
+          attemptJoinRoom(joinId);
+        }
+      }
       }
     }
 
@@ -1682,6 +1811,14 @@
         lobby.rooms = list;
         if (!document.getElementById('screen-lobby').classList.contains('hidden')) {
           renderRoomList();
+      if (!Net._inviteHandled && !lobby.activeRoomId) {
+        const joinId = new URLSearchParams(location.search).get('join');
+        if (joinId && lobby.rooms.some(r => r.id === joinId)) {
+          Net._inviteHandled = true;
+          try { history.replaceState(null, '', location.pathname); } catch (e) {}
+          attemptJoinRoom(joinId);
+        }
+      }
         }
       }, (err) => {
         console.warn('Room list error:', err);
@@ -1728,6 +1865,18 @@
         }
 
         if (room.status === 'WAITING') {
+          if (!document.getElementById('screen-game').classList.contains('hidden') || !document.getElementById('modal-game-over').classList.contains('hidden')) {
+            stopTurnTimer();
+            document.getElementById('modal-game-over')?.classList.add('hidden');
+            document.getElementById('modal-general-store')?.classList.add('hidden');
+            document.getElementById('screen-game')?.classList.add('hidden');
+            document.getElementById('screen-ceremony')?.classList.add('hidden');
+            document.getElementById('screen-waiting')?.classList.remove('hidden');
+            G.players = [];
+            G.gameOverRecorded = false;
+            Net.lastCeremonyPhase = '';
+            Net.lastStateJson = '';
+          }
           if (!document.getElementById('screen-waiting').classList.contains('hidden')) {
             renderWaitingRoom();
           }
@@ -1767,7 +1916,8 @@
           shopDisplay: G.shopDisplay,
           battleLogs: G.battleLogs.slice(-80),
           eliminationOrder: G.eliminationOrder,
-          roundNumber: G.roundNumber
+          roundNumber: G.roundNumber,
+          generalStore: G.generalStore || null
         };
         const json = JSON.stringify(snap);
         if (json === Net.lastStateJson && !immediate) return;
@@ -3510,6 +3660,14 @@
       document.getElementById('screen-waiting').classList.add('hidden');
       document.getElementById('screen-lobby').classList.remove('hidden');
       renderRoomList();
+      if (!Net._inviteHandled && !lobby.activeRoomId) {
+        const joinId = new URLSearchParams(location.search).get('join');
+        if (joinId && lobby.rooms.some(r => r.id === joinId)) {
+          Net._inviteHandled = true;
+          try { history.replaceState(null, '', location.pathname); } catch (e) {}
+          attemptJoinRoom(joinId);
+        }
+      }
     }
 
     function renderWaitingRoom() {
@@ -4017,6 +4175,7 @@
           avatar: slot.isAI ? '🤖' : (slot.avatar || '🤠'),
           frame: slot.isAI ? '' : (slot.frame || ''),
           profile: slot.profile || null,
+          stats: { hits: 0, dodges: 0, heals: 0, survivedDynamite: false },
           hasGiftedCard: false,
           copiedCharId: null,
           isAI: slot.isAI,
@@ -4094,6 +4253,7 @@
           avatar: slot.isAI ? '🤖' : (slot.avatar || '🤠'),
           frame: slot.isAI ? '' : (slot.frame || ''),
           profile: slot.profile || null,
+          stats: { hits: 0, dodges: 0, heals: 0, survivedDynamite: false },
           hasGiftedCard: false,
           copiedCharId: null,
           isAI: slot.isAI,
@@ -4208,6 +4368,11 @@
           }
           if (Array.isArray(snap.eliminationOrder)) G.eliminationOrder = snap.eliminationOrder;
           G.roundNumber = snap.roundNumber || 1;
+          G.generalStore = snap.generalStore || null;
+          renderGeneralStoreModal();
+          const curTurnP = G.players[G.turnIndex];
+          if (curTurnP && curTurnP.isAlive && !curTurnP.isAI && Net.online) startTurnTimer(45, false);
+          else stopTurnTimer();
           if (becameHost && G.drawPile.length === 0) {
             G.drawPile = buildOfficial80Deck(G.settings.expansions, G.settings.superCustomDeck, G.settings.superIncludeFinale).slice(0, Math.max(10, snap.drawCount || 40));
           }
@@ -4239,6 +4404,10 @@
         });
       }
 
+      if (Net.isHost && room.gsPick && room.gsPick.id !== Net.lastGsPickId) {
+        Net.lastGsPickId = room.gsPick.id;
+        if (_gsRemoteResolver) _gsRemoteResolver(room.gsPick.seat, room.gsPick.cardId);
+      }
       if (Net.isHost && room.guestAction && room.guestAction.id !== Net.lastActionId) {
         Net.lastActionId = room.guestAction.id;
         processGuestActionOnHost(room.guestAction);
@@ -4477,6 +4646,14 @@
       }
     }
 
+    const MyNotes = {};
+    function cycleRoleNote(seatIdx) {
+      const order = [null, '🤠 무법자?', '🛡️ 부관?', '💀 배신자?'];
+      MyNotes[seatIdx] = order[(order.indexOf(MyNotes[seatIdx] || null) + 1) % order.length];
+      G._seatCache = {};
+      syncAllBoards();
+    }
+
     function canSeeRole(viewerIdx, target) {
       if (!G.settings.useRoles) return true;
       if (G.isSpectator) return !target.isAlive || target.role.id === 'SHERIFF';
@@ -4521,12 +4698,17 @@
           : `거리 ${calculateDistance(G.mySeatIndex, idx)}`;
         const eqKey = p.equipment.map(e => `${e.id}:${e.ready ? 1 : 0}`).join(',');
         const readyMsg = isCharAbilityReady(p) || '';
-        const seatKey = `${p.isAlive}|${isActiveTurn}|${p.hp}/${p.maxHp}|${p.hand.length}|${p.gold || 0}|${distTag}|${p.abilityRevealed}|${readyMsg}|${G.isBusy}|${eqKey}`;
+        const noteTag = MyNotes[idx] || '';
+        const seatKey = `${p.isAlive}|${isActiveTurn}|${p.hp}/${p.maxHp}|${p.hand.length}|${p.gold || 0}|${distTag}|${p.abilityRevealed}|${readyMsg}|${noteTag}|${G.isBusy}|${eqKey}`;
         if (G._seatCache[idx] === seatKey) return;
         G._seatCache[idx] = seatKey;
 
         wrap.classList.toggle('is-dead', !p.isAlive);
         board.classList.toggle('active-turn', isActiveTurn);
+        const isDangerHp = p.isAlive && p.hp === 1;
+        board.classList.toggle('ring-2', isDangerHp);
+        board.classList.toggle('ring-red-500', isDangerHp);
+        board.classList.toggle('animate-pulse', isDangerHp);
         const turnTag = document.getElementById(`p-turn-tag-${idx}`);
         if (turnTag) turnTag.classList.toggle('hidden', !isActiveTurn);
 
@@ -4563,11 +4745,12 @@
               </div>
             </div>`;
         } else {
+          const note = MyNotes[idx];
           roleSlot.innerHTML = `
-            <div class="bang-card card-role-back w-full h-full">
-              <div class="bang-card-inner items-center justify-center text-center">
-                <div class="text-2xl">⭐</div>
-                <div class="text-[9px] font-bold text-amber-300/80 mt-0.5">미공개</div>
+            <div onclick="event.stopPropagation(); cycleRoleNote(${idx});" title="클릭하여 나만의 직업 추리 메모 표시" class="bang-card card-role-back w-full h-full cursor-pointer hover:brightness-110 transition">
+              <div class="bang-card-inner items-center justify-center text-center p-1">
+                <div class="text-2xl">${note ? note.split(' ')[0] : '⭐'}</div>
+                <div class="text-[8.5px] font-black mt-0.5 px-1 py-0.5 rounded ${note ? 'bg-amber-400 text-stone-950' : 'text-amber-300/80'}">${note || '미공개 (메모)'}</div>
               </div>
             </div>`;
         }
@@ -4688,9 +4871,10 @@
           ((me.role.team === 'LAW' && p.role.team === 'LAW') ||
            (me.role.team === 'OUT' && p.role.team === 'OUT'));
 
+        const noteOv = MyNotes[idx];
         const roleHtml = canSeeRole(G.mySeatIndex, p)
           ? `<div class="bang-card w-full h-full"><div class="bang-card-inner items-center justify-between text-center py-1"><div class="text-[8px] font-black text-amber-900">${p.role.en}</div><div class="flex items-center justify-center">${renderRoleArt(p.role, 'w-9 h-9')}</div><div class="text-[10px] font-black text-stone-900">${p.role.name}</div></div></div>`
-          : `<div class="bang-card card-role-back w-full h-full"><div class="bang-card-inner items-center justify-center text-center"><div class="text-2xl">⭐</div><div class="text-[9px] font-bold text-amber-300/80 mt-0.5">미공개</div></div></div>`;
+          : `<div onclick="event.stopPropagation(); cycleRoleNote(${idx});" class="bang-card card-role-back w-full h-full cursor-pointer"><div class="bang-card-inner items-center justify-center text-center p-1"><div class="text-2xl">${noteOv ? noteOv.split(' ')[0] : '⭐'}</div><div class="text-[8.5px] font-black mt-0.5 px-1 py-0.5 rounded ${noteOv ? 'bg-amber-400 text-stone-950' : 'text-amber-300/80'}">${noteOv || '미공개 (메모)'}</div></div></div>`;
 
         const showAbility = G.settings.revealCharAbilities || p.abilityRevealed || (!G.isSpectator && idx === G.mySeatIndex);
         const charHtml = `<div class="bang-card card-char w-full h-full"><div class="bang-card-inner justify-between p-1"><div class="flex items-center justify-between gap-0.5"><span class="text-[8.5px] font-black leading-none truncate" title="${getCharDisplayName(p)}">${getCharDisplayName(p)}</span><span class="text-[8px] font-black text-amber-700 flex-shrink-0">${p.maxHp}🔫</span></div><div class="flex items-center justify-center">${renderPlayerCharArt(p, 'w-9 h-9')}</div><div class="text-[8px] card-desc-text text-stone-800 line-clamp-3 text-center">${showAbility ? getCharDisplayDesc(p) : '🔒 능력 미공개'}</div></div></div>`;
@@ -4875,6 +5059,14 @@
       syncResponsiveLayout();
       refreshAccountUI();
       renderRoomList();
+      if (!Net._inviteHandled && !lobby.activeRoomId) {
+        const joinId = new URLSearchParams(location.search).get('join');
+        if (joinId && lobby.rooms.some(r => r.id === joinId)) {
+          Net._inviteHandled = true;
+          try { history.replaceState(null, '', location.pathname); } catch (e) {}
+          attemptJoinRoom(joinId);
+        }
+      }
       initRealtimeBackend();
 
       const muteBtn = document.getElementById('btn-mute');
@@ -5797,6 +5989,8 @@
           if (healAmt === 2) player.abilityRevealed = true;
           player.hp = Math.min(player.maxHp, player.hp + healAmt);
           FX.showFloatText(player.id, `+${healAmt} HP ${card.icon}`, '#4ade80');
+        player.stats = player.stats || { hits: 0, dodges: 0, heals: 0, survivedDynamite: false };
+        player.stats.heals += 1;
           logBattle(`${card.icon} ${player.name}이(가) [${card.name}]로 체력을 ${healAmt} 회복했습니다 (HP: ${player.hp}/${player.maxHp}).`);
 
           // Madame Yto (Gold Rush): draw 1 whenever anyone plays Beer
@@ -6179,6 +6373,11 @@
         G.discardPile.push(card);
         if (dodged >= neededMissed) {
           await FX.playBangBlocked(card, attacker.id, target.id);
+        target.stats = target.stats || { hits: 0, dodges: 0, heals: 0, survivedDynamite: false };
+        target.stats.dodges += 1;
+        if (target.isAI && Math.random() < 0.35) {
+          spawnChatBubble({ sender: target.name, seat: target.id, text: Math.random() < 0.5 ? '😂' : '👍', isEmote: true, clientId: 'ai' });
+        }
           FX.showFloatText(target.id, '🛡️ 빗나감!', '#38bdf8');
           logBattle(`🛡️ ${target.name}이(가) 공격을 완벽히 회피했습니다.`);
           if (triggeredBackfire && attacker.isAlive && target.isAlive) {
@@ -6349,6 +6548,8 @@
         barrelUsed = true;
         const res = await performDrawCheck(targetPlayer, '술통 판정', c => c.suit === '♥');
         if (res.success) {
+          targetPlayer.stats = targetPlayer.stats || { hits: 0, dodges: 0, heals: 0, survivedDynamite: false };
+          targetPlayer.stats.dodges += 1;
           logBattle(`✨ ${targetPlayer.name} 술통 판정 성공(♥)! 공격 회피!`);
           return { defended: true, barrelUsed, jourdonnaisUsed };
         }
@@ -6461,38 +6662,145 @@
       }
     }
 
+    let _gsLocalResolver = null;
+    let _gsRemoteResolver = null;
+
+    function renderGeneralStoreModal() {
+      const modal = document.getElementById('modal-general-store');
+      const grid = document.getElementById('gs-cards-grid');
+      const statusEl = document.getElementById('gs-turn-status');
+      const logEl = document.getElementById('gs-pick-log');
+      if (!modal || !grid) return;
+      const gs = G.generalStore;
+      if (!gs || !Array.isArray(gs.cards) || gs.cards.length === 0) {
+        modal.classList.add('hidden');
+        return;
+      }
+      modal.classList.remove('hidden');
+      const activeP = gs.activeSeat >= 0 ? G.players[gs.activeSeat] : null;
+      const isMyPick = !G.isSpectator && gs.activeSeat === G.mySeatIndex && activeP && !activeP.isAI;
+      if (statusEl) {
+        statusEl.innerText = activeP
+          ? (isMyPick ? '👉 내 차례입니다! 가져갈 카드 1장을 찜하세요!' : `⏳ ${activeP.name}이(가) 카드를 고르는 중...`)
+          : '✅ 모두가 잡화점 카드를 모두 가져갔습니다!';
+        statusEl.className = isMyPick ? 'text-xs font-black text-amber-300 mt-0.5 animate-pulse' : 'text-xs font-bold text-emerald-300 mt-0.5';
+      }
+
+      grid.innerHTML = gs.cards.map(item => {
+        const c = item.card;
+        const pickedBy = item.pickedByName;
+        const typeCls = c.type === 'mythic' ? 'card-mythic' : (c.type === 'blue' ? 'card-blue' : (c.type === 'green' ? 'card-green' : ''));
+        const canClick = isMyPick && !pickedBy;
+        return `
+          <button type="button" ${canClick ? `onclick="pickGeneralStoreCard('${c.id}')"` : 'disabled'}
+            class="bang-card ${typeCls} w-28 h-40 relative text-left transition ${canClick ? 'hover:-translate-y-2 hover:ring-4 hover:ring-amber-400 cursor-pointer' : (pickedBy ? 'opacity-55 grayscale-[0.4]' : 'opacity-90')}">
+            <div class="bang-card-inner items-center justify-between text-center p-1.5">
+              <div class="text-[11px] font-black leading-tight text-stone-950 truncate w-full">${c.name}</div>
+              <div class="flex items-center justify-center">${renderCardArt(c, 'w-11 h-11')}</div>
+              <div class="text-[9px] text-stone-800 line-clamp-2 leading-tight">${c.desc || ''}</div>
+              <div class="text-[10px] font-black ${c.suit === '♥' || c.suit === '♦' ? 'text-red-600' : 'text-stone-900'}">${c.suit}${c.rank}</div>
+            </div>
+            ${pickedBy ? `<div class="absolute inset-x-1 top-1/2 -translate-y-1/2 bg-emerald-950/95 border border-emerald-400 text-emerald-200 text-[10px] font-black rounded-lg px-1.5 py-1 shadow-lg truncate">✅ ${escapeHtml(pickedBy)}</div>` : ''}
+          </button>`;
+      }).join('');
+
+      if (logEl) {
+        const pickedList = gs.cards.filter(x => x.pickedByName);
+        logEl.innerHTML = pickedList.length > 0
+          ? pickedList.map(x => `<span class="px-2 py-0.5 rounded-full bg-stone-900 border border-stone-700 text-amber-200 font-bold">${escapeHtml(x.pickedByName)} → ${escapeHtml(x.card.name)}</span>`).join('')
+          : '<span class="text-stone-500">아직 선택된 카드가 없습니다.</span>';
+      }
+    }
+
+    async function pickGeneralStoreCard(cardId) {
+      const gs = G.generalStore;
+      if (!gs || gs.activeSeat !== G.mySeatIndex) return;
+      if (Net.online && !Net.isHost) {
+        await patchRoom(lobby.activeRoomId, {
+          gsPick: { id: `gsp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, seat: G.mySeatIndex, cardId }
+        });
+        return;
+      }
+      if (_gsLocalResolver) {
+        const r = _gsLocalResolver;
+        _gsLocalResolver = null;
+        r(cardId);
+      }
+    }
+
+    function waitForRemoteGeneralStorePick(targetSeat, validIds) {
+      return new Promise(resolve => {
+        const timer = setTimeout(() => {
+          _gsRemoteResolver = null;
+          resolve(validIds[0]);
+        }, 15000);
+        _gsRemoteResolver = (seat, cardId) => {
+          if (seat === targetSeat && validIds.includes(cardId)) {
+            clearTimeout(timer);
+            _gsRemoteResolver = null;
+            resolve(cardId);
+          }
+        };
+      });
+    }
+
     async function executeGeneralStore(starterIdx) {
       const aliveCount = G.players.filter(p => p.isAlive).length;
-      let pool = [];
+      const cards = [];
       for (let i = 0; i < aliveCount; i++) {
         if (G.drawPile.length === 0 && G.discardPile.length > 0) {
           G.drawPile = G.discardPile.sort(() => Math.random() - 0.5);
           G.discardPile = [];
         }
-        if (G.drawPile.length > 0) pool.push(G.drawPile.pop());
+        if (G.drawPile.length > 0) cards.push({ card: G.drawPile.pop(), pickedByName: null });
       }
+      if (cards.length === 0) return;
+
+      G.generalStore = { cards, activeSeat: starterIdx };
+      renderGeneralStoreModal();
+      broadcastGameState(true);
+      await sleep(350);
+
       for (let off = 0; off < G.players.length; off++) {
-        if (pool.length === 0) break;
+        const remaining = cards.filter(x => !x.pickedByName);
+        if (remaining.length === 0) break;
         const p = G.players[(starterIdx + off) % G.players.length];
         if (!p.isAlive) continue;
-        let picked;
-        if (p.isAI || p.id !== G.mySeatIndex) {
-          await sleep(340);
-          picked = pool.shift();
-          logBattle(`🎪 ${p.name}이(가) 잡화점에서 [${picked.name}]을 선택했습니다.`);
+
+        G.generalStore = { cards, activeSeat: p.id };
+        renderGeneralStoreModal();
+        broadcastGameState(true);
+
+        let chosenId = null;
+        if (p.isAI) {
+          await sleep(Prefs.fastMode ? 320 : 620);
+          chosenId = remaining[0].card.id;
+        } else if (p.id === G.mySeatIndex) {
+          chosenId = await new Promise(resolve => { _gsLocalResolver = resolve; });
+        } else if (Net.online && Net.isHost) {
+          chosenId = await waitForRemoteGeneralStorePick(p.id, remaining.map(x => x.card.id));
         } else {
-          picked = await openChoiceModal(
-            '🎪 잡화점 — 카드 1장 선택',
-            '공개된 카드 중 가져갈 1장을 클릭하세요.',
-            pool.map(c => ({ card: c, value: c }))
-          );
-          pool = pool.filter(c => c.id !== picked.id);
-          logBattle(`🎪 ${p.name}이(가) 잡화점에서 [${picked.name}]을 가져왔습니다.`);
+          chosenId = remaining[0].card.id;
         }
-        p.hand.push(picked);
-        await FX.flyCard(picked, 'center', p.id, 340);
+
+        const slot = remaining.find(x => x.card.id === chosenId) || remaining[0];
+        slot.pickedByName = p.name;
+        p.hand.push(slot.card);
+        logBattle(`🎪 ${p.name}이(가) 잡화점에서 [${slot.card.name}]을(를) 찜해 가져갔습니다!`);
+        FX.flyCard(slot.card, 'center', p.id, 340);
+        renderGeneralStoreModal();
         syncAllBoards(); renderHand();
+        broadcastGameState(true);
+        await sleep(320);
       }
+
+      G.generalStore = { cards, activeSeat: -1 };
+      renderGeneralStoreModal();
+      broadcastGameState(true);
+      await sleep(950);
+      G.generalStore = null;
+      renderGeneralStoreModal();
+      broadcastGameState(true);
     }
 
     /* ===================================================================
@@ -6553,6 +6861,14 @@
         }
       }
 
+      if (attacker && attacker.id !== player.id) {
+        attacker.stats = attacker.stats || { hits: 0, dodges: 0, heals: 0, survivedDynamite: false };
+        attacker.stats.hits += 1;
+      }
+      if (player.isAI && player.isAlive && Math.random() < 0.35) {
+        const reactEm = player.hp <= 1 ? '😱' : (Math.random() < 0.5 ? '😡' : '😱');
+        spawnChatBubble({ sender: player.name, seat: player.id, text: reactEm, isEmote: true, clientId: 'ai' });
+      }
       // Gold Rush nugget gain on damage
       if (G.settings.expansions.includes('GOLD_RUSH')) {
         if (attacker && attacker.id !== player.id && attacker.isAlive) {
@@ -6594,6 +6910,8 @@
       victim.isAlive = false;
       if (!G.eliminationOrder.includes(victim.id)) G.eliminationOrder.push(victim.id);
       logBattle(`☠️ ${victim.name} 탈락! 공개된 직업: [${victim.role.name}]`);
+      const bountyTag = (G.settings.useRoles && victim.role.id === 'OUTLAW' && killer && killer.id !== victim.id) ? ' — 처치자 +3장!' : '';
+      FX.playTurnBanner(`☠️ ${victim.name} 탈락! [${victim.role.name}]${bountyTag}`, true);
 
       // Dodge City & Legends death trigger characters
       G.players.forEach(p => {
@@ -6726,10 +7044,29 @@
     }
 
     function showGameOver(title, desc) {
+      stopTurnTimer();
       document.getElementById('gameover-title').innerText = title;
       document.getElementById('gameover-desc').innerText = G.settings.practiceMode
         ? `${desc} (🧪 연습 모드: 점수·보상 변동 없음)`
         : desc;
+
+      // 3 Match Titles (Awards)
+      const awardsEl = document.getElementById('gameover-awards');
+      if (awardsEl && G.players.length > 0) {
+        const bestHit = [...G.players].sort((a, b) => (b.stats?.hits || 0) - (a.stats?.hits || 0))[0];
+        const bestDodge = [...G.players].sort((a, b) => (b.stats?.dodges || 0) - (a.stats?.dodges || 0))[0];
+        const bestHeal = [...G.players].sort((a, b) => (b.stats?.heals || 0) - (a.stats?.heals || 0))[0];
+        const badges = [];
+        if ((bestHit?.stats?.hits || 0) > 0) badges.push(`<div class="bg-red-950/70 border border-red-600/70 rounded-xl px-2.5 py-1.5"><div class="text-[10px] text-red-300 font-black">🔥 서부의 저격수</div><div class="text-xs font-black text-white truncate">${bestHit.name} (${bestHit.stats.hits}회)</div></div>`);
+        if ((bestDodge?.stats?.dodges || 0) > 0) badges.push(`<div class="bg-blue-950/70 border border-blue-600/70 rounded-xl px-2.5 py-1.5"><div class="text-[10px] text-blue-300 font-black">🛡️ 회피 장인</div><div class="text-xs font-black text-white truncate">${bestDodge.name} (${bestDodge.stats.dodges}회)</div></div>`);
+        if ((bestHeal?.stats?.heals || 0) > 0) badges.push(`<div class="bg-amber-950/70 border border-amber-600/70 rounded-xl px-2.5 py-1.5"><div class="text-[10px] text-amber-300 font-black">🍺 살롱 단골</div><div class="text-xs font-black text-white truncate">${bestHeal.name} (${bestHeal.stats.heals}회)</div></div>`);
+        awardsEl.innerHTML = badges.join('');
+        awardsEl.classList.toggle('hidden', badges.length === 0);
+      }
+
+      const rematchBtn = document.getElementById('btn-rematch-waiting');
+      if (rematchBtn) rematchBtn.classList.toggle('hidden', Net.online && !Net.isHost);
+
       const rankings = computeFinalRankings(title);
       const roster = document.getElementById('gameover-roster');
       const practiceBanner = G.settings.practiceMode
@@ -6770,7 +7107,106 @@
     /* ===================================================================
        12. TURN LOOP, HIGH NOON EVENTS, AI & DISCARD SELECTION
        =================================================================== */
+    let _turnTimerInterval = null;
+    let _turnTimeLeft = 45;
+
+    function stopTurnTimer() {
+      if (_turnTimerInterval) { clearInterval(_turnTimerInterval); _turnTimerInterval = null; }
+      const pill = document.getElementById('hud-turn-timer');
+      if (pill) pill.classList.add('hidden');
+    }
+
+    function startTurnTimer(seconds = 45, enforceTimeoutOnHost = true) {
+      stopTurnTimer();
+      if (!Net.online) return;
+      _turnTimeLeft = seconds;
+      const capturedSeq = G.turnSeq;
+      const pill = document.getElementById('hud-turn-timer');
+      const updatePill = () => {
+        if (!pill) return;
+        pill.classList.remove('hidden');
+        pill.innerText = `⏱️ ${_turnTimeLeft}s`;
+        pill.className = _turnTimeLeft <= 10
+          ? 'px-2 py-0.5 bg-red-950/95 border border-red-400 rounded-lg text-[11px] md:text-xs font-black text-red-200 whitespace-nowrap animate-pulse'
+          : 'px-2 py-0.5 bg-stone-950/95 border border-emerald-500/80 rounded-lg text-[11px] md:text-xs font-black text-emerald-300 whitespace-nowrap';
+      };
+      updatePill();
+      _turnTimerInterval = setInterval(() => {
+        if (!document.getElementById('modal-game-over')?.classList.contains('hidden')) { stopTurnTimer(); return; }
+        _turnTimeLeft--;
+        updatePill();
+        if (_turnTimeLeft <= 0) {
+          stopTurnTimer();
+          if (enforceTimeoutOnHost && Net.isHost && G.turnSeq === capturedSeq) {
+            const curP = G.players[G.turnIndex];
+            if (curP && curP.isAlive && !curP.isAI) {
+              const limit = getHandEndTurnLimit(curP);
+              while (curP.hand.length > limit) {
+                G.discardPile.push(curP.hand.pop());
+              }
+              logBattle(`⏱️ ${curP.name} 턴 시간 초과(잠수)! 초과 손패 자동 정리 후 턴이 넘어갑니다.`);
+              G.isBusy = false;
+              G.isAdvancingTurn = false;
+              syncAllBoards(); renderHand();
+              nextTurn();
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    async function returnToWaitingRoomForRematch() {
+      stopTurnTimer();
+      document.getElementById('modal-game-over')?.classList.add('hidden');
+      document.getElementById('modal-general-store')?.classList.add('hidden');
+      document.getElementById('screen-game')?.classList.add('hidden');
+      document.getElementById('screen-ceremony')?.classList.add('hidden');
+      document.getElementById('screen-waiting')?.classList.remove('hidden');
+      Object.keys(MyNotes).forEach(k => delete MyNotes[k]);
+      G.players = [];
+      G.gameOverRecorded = false;
+      G.isBusy = false;
+      G.isAdvancingTurn = false;
+      Net.lastStateJson = '';
+      Net.lastCeremonyPhase = '';
+
+      const room = lobby.rooms.find(r => r.id === lobby.activeRoomId);
+      if (room && Net.online && Net.db && Net.isHost) {
+        const cleanSlots = (room.slots || []).map(s => (s && s.left) ? null : s);
+        await patchRoom(room.id, {
+          status: 'WAITING',
+          slots: cleanSlots,
+          stateJson: null,
+          ceremony: null,
+          charPicks: null,
+          guestAction: null,
+          gsPick: null,
+          reactionReq: null,
+          reactionResp: null,
+          fxEvents: [],
+          updatedAt: Date.now()
+        });
+      }
+      renderWaitingRoom();
+      showToast('🔄 대기실로 돌아왔습니다. 바로 다시 시작할 수 있습니다!');
+    }
+
+    function copyRoomInviteLink() {
+      if (!lobby.activeRoomId) return;
+      const url = `${location.origin}${location.pathname}?join=${encodeURIComponent(lobby.activeRoomId)}`;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('🔗 방 초대 링크가 복사되었습니다! 친구에게 바로 보내보세요.');
+        }).catch(() => {
+          prompt('아래 방 초대 링크를 복사해 친구에게 보내세요:', url);
+        });
+      } else {
+        prompt('아래 방 초대 링크를 복사해 친구에게 보내세요:', url);
+      }
+    }
+
     function nextTurn() {
+      stopTurnTimer();
       if (G.isAdvancingTurn) return;
       if (!document.getElementById('modal-game-over').classList.contains('hidden')) return;
       G.isAdvancingTurn = true;
@@ -6969,6 +7405,8 @@
             logBattle(`💥 다이너마이트 폭발! ${curP.name}에게 3 피해!`);
             applyDamage(curP, 3);
             if (!curP.isAlive) { G.isBusy = false; nextTurn(); return; }
+            curP.stats = curP.stats || { hits: 0, dodges: 0, heals: 0, survivedDynamite: false };
+            curP.stats.survivedDynamite = true;
           } else {
             let nxt = (G.turnIndex + 1) % G.players.length;
             let dynGuard = 0;
@@ -7162,6 +7600,7 @@
       }
 
       if (curP.isAI && curP.isAlive) await runAITurn(curP);
+      else if (curP.isAlive && Net.online) startTurnTimer(45, true);
     }
 
     async function runAITurn(ai) {
@@ -7261,7 +7700,7 @@
           await sleep(420);
         }
 
-        const aiWait = Prefs.fastMode ? 220 : 420;
+        const aiThink = () => Prefs.fastMode ? (180 + Math.random() * 200) : (300 + Math.random() * 550);
         // AI plays AoE & Control cards (Gatling, Indians, Saloon, Panic, Cat Balou, Jail, etc.)
         let aiCtrlGuard = 0;
         while (ai.isAlive && aiCtrlGuard++ < 4 && document.getElementById('modal-game-over').classList.contains('hidden')) {
@@ -7274,7 +7713,7 @@
             await playCardAction(ai, aoeCard);
             G.isBusy = true;
             broadcastGameState();
-            await sleep(aiWait);
+            await sleep(aiThink());
             continue;
           }
           const ctrlCard = ai.hand.find(c => ['PANIC', 'CAT_BALOU', 'JAIL', 'RATTLESNAKE', 'BOUNTY', 'PUNCH', 'TOMAHAWK'].includes(c.code));
@@ -7292,7 +7731,7 @@
               await playCardAction(ai, ctrlCard, enemyTargets[0].id);
               G.isBusy = true;
               broadcastGameState();
-              await sleep(aiWait);
+              await sleep(aiThink());
               continue;
             }
           }
@@ -7334,7 +7773,7 @@
           checkSuzyLafayette(ai);
           await executeTargetedCard(ai, target, bang, true);
           broadcastGameState();
-          await sleep(aiWait);
+          await sleep(aiThink());
         }
 
         const limit = getHandEndTurnLimit(ai);
@@ -8417,6 +8856,10 @@
       G.isAdvancingTurn = false;
       G.selectionMode = null;
       G.selectedHandCardId = null;
+      G.generalStore = null;
+      Object.keys(MyNotes).forEach(k => delete MyNotes[k]);
+      stopTurnTimer();
+      renderGeneralStoreModal();
       G.selectedCardIds.clear();
       G.glowHandCardIds.clear();
       cancelFinalePicker();
@@ -8434,6 +8877,14 @@
       document.getElementById('screen-lobby').classList.remove('hidden');
       document.getElementById('ceremony-char-choices')?.classList.remove('opacity-50', 'pointer-events-none');
       renderRoomList();
+      if (!Net._inviteHandled && !lobby.activeRoomId) {
+        const joinId = new URLSearchParams(location.search).get('join');
+        if (joinId && lobby.rooms.some(r => r.id === joinId)) {
+          Net._inviteHandled = true;
+          try { history.replaceState(null, '', location.pathname); } catch (e) {}
+          attemptJoinRoom(joinId);
+        }
+      }
     }
 
     /* ===================================================================
@@ -8915,7 +9366,16 @@
       const setId = Account.user?.equipped?.emojiSet || 'default';
       const extra = COSMETIC_CATALOG.emojiSet.find(x => x.id === setId)?.emotes || [];
       const all = [...base, ...extra];
-      picker.innerHTML = all.map(em => `<button onclick="sendEmote('${em}')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">${em}</button>`).join('');
+        const quickChats = ['나 부관임!', '저 사람 무법자다!', '살려줘요 🍺', '그걸 막네 ㅋㅋ', '결투 한 판?', '나 믿어줘 🤝'];
+        const emHtml = `<div class="grid grid-cols-6 gap-1">${all.map(em => `<button onclick="sendEmote('${em}')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">${em}</button>`).join('')}</div>`;
+        const qcHtml = `<div class="mt-2 pt-2 border-t border-amber-800/60 grid grid-cols-2 gap-1">${quickChats.map(txt => `<button onclick="sendQuickChat('${txt}')" class="px-2 py-1 bg-stone-900 hover:bg-amber-900/60 border border-amber-700/60 rounded-lg text-[10px] font-bold text-amber-100 truncate transition active:scale-95">${txt}</button>`).join('')}</div>`;
+        picker.className = 'hidden self-end bg-stone-950/95 border-2 border-amber-500/80 rounded-2xl p-2 shadow-2xl backdrop-blur-sm max-w-[260px]';
+        picker.innerHTML = emHtml + qcHtml;
+    }
+
+    function sendQuickChat(text) {
+      document.getElementById('emote-picker-popup')?.classList.add('hidden');
+      sendChatMessage(text, false);
     }
 
     function refreshAccountUI() {
@@ -9126,6 +9586,9 @@
         showToast(mode === 'register'
           ? `🎉 ${Account.user?.username || customNick}님 Google 회원가입 완료!`
           : `👋 ${Account.user?.username || '총잡이'}님 Google 로그인 완료!`);
+        if (mode === 'register' && !localStorage.getItem('bang_tutorial_seen')) {
+          openTutorialModal(0);
+        }
       } catch (err) {
         console.warn('Google popup signIn error:', err);
         if (err.code === 'auth/unauthorized-domain') {
@@ -9230,6 +9693,9 @@
         showToast(mode === 'register'
           ? `🎉 회원가입 완료! 환영합니다 ${Account.user?.username}님 (+50P 지급)`
           : `👋 ${Account.user?.username}님 로그인 완료!`);
+        if (mode === 'register' && !localStorage.getItem('bang_tutorial_seen')) {
+          openTutorialModal(0);
+        }
         return true;
       } catch (e) {
         console.warn('Firebase email/id auth error:', e);
@@ -9292,6 +9758,7 @@
           Account.user.points = (Account.user.points || 0) + myRankObj.pointsEarned;
           Account.user.games = (Account.user.games || 0) + 1;
           if (myRankObj.rank === 1) Account.user.wins = (Account.user.wins || 0) + 1;
+          updateMissionsAndAchievementsAfterMatch(title, myRankObj);
           await saveAccountToCloud();
         }
       }
@@ -9524,8 +9991,394 @@
       showToast('✨ 꾸미기 장착이 적용되었습니다!');
     }
 
+    /* ===================================================================
+       18. TUTORIAL, FRIENDS + 1:1 CHAT, DAILY MISSIONS & ACHIEVEMENTS
+       =================================================================== */
+    const FRIEND_CHATS_COL = 'bang_friend_chats_v1';
+    const TUTORIAL_SLIDES = [
+      {
+        title: '1. 직업과 승리 목표',
+        icon: '⭐',
+        body: '게임 시작 시 비밀 직업을 뽑습니다.\n• 보안관 & 부관: 모든 무법자와 배신자를 소탕하면 승리!\n• 무법자: 보안관을 쓰러뜨리면 승리!\n• 배신자: 최후의 1인으로 살아남으면 단독 승리!\n\n💡 팁: 상대방의 미공개 직업 카드를 클릭하면 나만 보이는 추리 메모(무법자?/부관?/배신자?)를 붙일 수 있습니다.'
+      },
+      {
+        title: '2. 턴 진행 & 카드 사용',
+        icon: '🃏',
+        body: '내 턴이 오면 자동으로 카드 2장을 뽑습니다.\n• 갈색 카드: 즉시 효과 발동 (뱅!, 맥주, 강탈!, 잡화점 등)\n• 파란 카드: 앞에 장착해 지속 효과 (무기, 술통, 야생마, 조준경)\n• 초록 카드(닷지시티): 앞에 배치 후 다음 턴부터 발동!\n\n턴 종료 시 남은 체력보다 손패가 많으면 초과 카드를 버립니다.'
+      },
+      {
+        title: '3. 사거리 & 방어 심리전',
+        icon: '🔫',
+        body: '기본 사거리는 1(양옆 플레이어)이며, 무기나 조준경으로 늘릴 수 있습니다.\n• 공격받으면 10초 안에 빗나감!/술통/초록 방어 카드로 막을 수 있습니다.\n• 체력이 1 남으면 붉은 경고가 켜지니 맥주로 회복하세요!'
+      },
+      {
+        title: '4. 잡화점 & 멀티플레이 팁',
+        icon: '🎪',
+        body: '• 잡화점을 쓰면 전원에게 카드가 공개되고, 순서대로 1장씩 찜해 가져갑니다.\n• 채팅의 😊 버튼을 누르면 이모티콘과 원터치 심리전 퀵 챗을 바로 보낼 수 있습니다.\n• 대기실의 🔗 초대 링크 복사로 친구를 바로 불러오세요!'
+      },
+      {
+        title: '5. 프로필 카드 · 미션 · 상점',
+        icon: '💎',
+        body: '• 매일 갱신되는 일일 미션 3개와 업적을 달성해 포인트(P)를 모으세요.\n• 💎 상점에서 프로필 초상화, 테두리, 카드 배경, 채팅 색깔을 구매하고 ⚙️ 설정 → 꾸미기에서 장착할 수 있습니다.\n• 좌측 상단 미니 프로필을 누르면 나만의 서부 수배서 카드가 열립니다!'
+      }
+    ];
+    let _tutStep = 0;
+
+    function openTutorialModal(step = 0) {
+      _tutStep = Math.max(0, Math.min(TUTORIAL_SLIDES.length - 1, step));
+      renderTutorialSlide();
+      document.getElementById('modal-tutorial')?.classList.remove('hidden');
+    }
+
+    function renderTutorialSlide() {
+      const s = TUTORIAL_SLIDES[_tutStep];
+      const body = document.getElementById('tutorial-slide-body');
+      const ind = document.getElementById('tutorial-step-indicator');
+      const prevBtn = document.getElementById('btn-tut-prev');
+      const nextBtn = document.getElementById('btn-tut-next');
+      if (body && s) {
+        body.innerHTML = `
+          <div class="text-center text-5xl mb-2">${s.icon}</div>
+          <h4 class="text-base font-black text-amber-300 text-center">${s.title}</h4>
+          <p class="text-xs text-stone-200 leading-relaxed whitespace-pre-line bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5">${s.body}</p>`;
+      }
+      if (ind) ind.innerText = `${_tutStep + 1} / ${TUTORIAL_SLIDES.length}`;
+      if (prevBtn) prevBtn.disabled = _tutStep === 0;
+      if (nextBtn) nextBtn.innerText = _tutStep === TUTORIAL_SLIDES.length - 1 ? '시작하기 ✓' : '다음 →';
+    }
+
+    function stepTutorial(delta) {
+      if (_tutStep + delta >= TUTORIAL_SLIDES.length) {
+        closeTutorialModal();
+        return;
+      }
+      _tutStep = Math.max(0, Math.min(TUTORIAL_SLIDES.length - 1, _tutStep + delta));
+      renderTutorialSlide();
+    }
+
+    function closeTutorialModal() {
+      localStorage.setItem('bang_tutorial_seen', '1');
+      document.getElementById('modal-tutorial')?.classList.add('hidden');
+    }
+
+    // --- Friends & 1:1 Realtime Chat ---
+    const FriendsState = { activeFriend: null, chatUnsub: null, tab: 'list' };
+
+    function openFriendsModal() {
+      if (!Account.user) { showToast('친구 기능은 로그인 후 이용할 수 있습니다.'); return; }
+      document.getElementById('modal-friends')?.classList.remove('hidden');
+      switchFriendsTab(FriendsState.tab || 'list');
+    }
+
+    function closeFriendsModal() {
+      if (FriendsState.chatUnsub) { FriendsState.chatUnsub(); FriendsState.chatUnsub = null; }
+      document.getElementById('modal-friends')?.classList.add('hidden');
+    }
+
+    function switchFriendsTab(tab) {
+      FriendsState.tab = tab;
+      const isList = tab === 'list';
+      document.getElementById('friends-panel-list')?.classList.toggle('hidden', !isList);
+      document.getElementById('friends-panel-add')?.classList.toggle('hidden', isList);
+      const t1 = document.getElementById('friends-tab-list');
+      const t2 = document.getElementById('friends-tab-add');
+      if (t1) t1.className = isList ? 'py-1.5 rounded-xl text-xs font-black bg-sky-500 text-stone-950' : 'py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700';
+      if (t2) t2.className = !isList ? 'py-1.5 rounded-xl text-xs font-black bg-sky-500 text-stone-950' : 'py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700';
+      if (isList) renderFriendsRoster();
+    }
+
+    function renderFriendsRoster() {
+      const box = document.getElementById('friends-roster-list');
+      if (!box) return;
+      const list = Account.user?.friends || [];
+      if (list.length === 0) {
+        box.innerHTML = '<div class="text-[11px] text-stone-500 text-center py-6">추가된 친구가 없습니다.<br>[친구 찾기]에서 닉네임으로 추가하세요!</div>';
+        return;
+      }
+      box.innerHTML = list.map(f => {
+        const active = FriendsState.activeFriend?.id === f.id;
+        return `
+          <div class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border ${active ? 'bg-sky-950/70 border-sky-400' : 'bg-stone-900 border-stone-800'}">
+            <button type="button" onclick="openFriendChat('${f.id}')" class="flex items-center gap-2 min-w-0 flex-1 text-left">
+              <span class="text-base">${f.avatar || '🤠'}</span>
+              <span class="text-xs font-bold text-amber-100 truncate">${escapeHtml(f.username)}</span>
+            </button>
+            <button type="button" onclick="removeFriendByAcc('${f.id}')" class="text-[10px] text-stone-500 hover:text-red-400 px-1" title="친구 삭제">✕</button>
+          </div>`;
+      }).join('');
+    }
+
+    async function searchFriendsByNick() {
+      const q = (document.getElementById('friend-search-input')?.value || '').trim().toLowerCase();
+      const resBox = document.getElementById('friend-search-results');
+      if (!resBox) return;
+      if (!q) { resBox.innerHTML = '<div class="text-stone-400 text-center py-4">검색할 닉네임을 입력해 주세요.</div>'; return; }
+      resBox.innerHTML = '<div class="text-stone-400 text-center py-4">🔍 검색 중...</div>';
+      const found = [];
+      const seen = new Set();
+      if (Net.online && Net.db) {
+        try {
+          const snap = await getDocs(collection(Net.db, ACCOUNTS_COL));
+          snap.forEach(d => {
+            const u = d.data();
+            if (u && u.id && u.id !== Account.user?.id && String(u.username || '').toLowerCase().includes(q) && !seen.has(u.id)) {
+              seen.add(u.id);
+              found.push(u);
+            }
+          });
+        } catch (e) {}
+      }
+      if (found.length === 0) {
+        resBox.innerHTML = '<div class="text-stone-500 text-center py-6">일치하는 회원을 찾지 못했습니다.</div>';
+        return;
+      }
+      const myFriends = new Set((Account.user?.friends || []).map(f => f.id));
+      resBox.innerHTML = found.slice(0, 15).map(u => {
+        const av = COSMETIC_CATALOG.avatar.find(a => a.id === u.equipped?.avatar)?.icon || '🤠';
+        const added = myFriends.has(u.id);
+        const safeNick = escapeHtml(u.username || '총잡이');
+        return `
+          <div class="flex items-center justify-between gap-2 bg-stone-900 border border-stone-800 rounded-xl px-3 py-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-lg">${av}</span>
+              <div class="min-w-0">
+                <div class="font-black text-amber-100 truncate">${safeNick}</div>
+                <div class="text-[10px] text-stone-400">🏆 ${u.score || 0}점 · ${u.wins || 0}승</div>
+              </div>
+            </div>
+            <button type="button" onclick="addFriendByAcc('${u.id}','${safeNick.replace(/'/g, "\\'")}','${av}')" ${added ? 'disabled' : ''}
+              class="px-3 py-1.5 rounded-lg text-xs font-black ${added ? 'bg-stone-800 text-emerald-400' : 'bg-sky-500 hover:bg-sky-400 text-stone-950'}">
+              ${added ? '친구 ✓' : '+ 추가'}
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    async function addFriendByAcc(accId, username, avatar) {
+      if (!Account.user) return;
+      Account.user.friends = Array.isArray(Account.user.friends) ? Account.user.friends : [];
+      if (!Account.user.friends.some(f => f.id === accId)) {
+        Account.user.friends.push({ id: accId, username, avatar: avatar || '🤠' });
+        await saveAccountToCloud();
+        showToast(`👥 ${username}님을 친구로 추가했습니다!`);
+      }
+      searchFriendsByNick();
+      renderFriendsRoster();
+    }
+
+    async function removeFriendByAcc(accId) {
+      if (!Account.user) return;
+      Account.user.friends = (Account.user.friends || []).filter(f => f.id !== accId);
+      if (FriendsState.activeFriend?.id === accId) {
+        FriendsState.activeFriend = null;
+        if (FriendsState.chatUnsub) { FriendsState.chatUnsub(); FriendsState.chatUnsub = null; }
+      }
+      await saveAccountToCloud();
+      renderFriendsRoster();
+    }
+
+    function openFriendChat(friendAccId) {
+      const f = (Account.user?.friends || []).find(x => x.id === friendAccId);
+      if (!f) return;
+      FriendsState.activeFriend = f;
+      renderFriendsRoster();
+      const hdr = document.getElementById('friend-chat-header');
+      const msgBox = document.getElementById('friend-chat-messages');
+      if (hdr) hdr.innerText = `💬 ${f.avatar || '🤠'} ${f.username}님과의 1:1 채팅`;
+      if (msgBox) msgBox.innerHTML = '<div class="text-stone-500 text-center py-4">대화 불러오는 중...</div>';
+
+      if (FriendsState.chatUnsub) { FriendsState.chatUnsub(); FriendsState.chatUnsub = null; }
+      if (!Net.online || !Net.db) {
+        if (msgBox) msgBox.innerHTML = '<div class="text-stone-500 text-center py-4">온라인 연결 시 실시간 친구 채팅이 가능합니다.</div>';
+        return;
+      }
+      const chatId = [Account.user.id, f.id].sort().join('__');
+      FriendsState.chatUnsub = onSnapshot(doc(Net.db, FRIEND_CHATS_COL, chatId), (snap) => {
+        const msgs = snap.exists() ? (snap.data().messages || []) : [];
+        if (!msgBox) return;
+        if (msgs.length === 0) {
+          msgBox.innerHTML = '<div class="text-stone-500 text-center py-6">첫 인사를 건네보세요!</div>';
+          return;
+        }
+        msgBox.innerHTML = msgs.slice(-50).map(m => {
+          const mine = m.fromId === Account.user.id;
+          return `
+            <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[80%] px-2.5 py-1.5 rounded-xl ${mine ? 'bg-sky-600 text-white' : 'bg-stone-800 text-amber-100'}">
+                <div class="text-[10px] opacity-75 mb-0.5">${escapeHtml(m.fromName)} · ${m.time || ''}</div>
+                <div class="break-words font-bold">${escapeHtml(m.text)}</div>
+              </div>
+            </div>`;
+        }).join('');
+        msgBox.scrollTop = msgBox.scrollHeight;
+      });
+    }
+
+    async function sendFriendChatMessage() {
+      if (!Account.user || !FriendsState.activeFriend) { showToast('먼저 대화할 친구를 선택하세요.'); return; }
+      const inp = document.getElementById('friend-chat-input');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      inp.value = '';
+      if (!Net.online || !Net.db) { showToast('서버에 연결되어 있지 않습니다.'); return; }
+      const chatId = [Account.user.id, FriendsState.activeFriend.id].sort().join('__');
+      const chatRef = doc(Net.db, FRIEND_CHATS_COL, chatId);
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const newMsg = { id: `fm_${Date.now()}`, fromId: Account.user.id, fromName: Account.user.username, text, time };
+      try {
+        const snap = await getDoc(chatRef);
+        const cur = snap.exists() ? (snap.data().messages || []) : [];
+        await setDoc(chatRef, { messages: [...cur, newMsg].slice(-60), updatedAt: Date.now() }, { merge: true });
+      } catch (e) {
+        showToast('메시지 전송에 실패했습니다.');
+      }
+    }
+
+    // --- Daily Missions (3) & Achievements (5) ---
+    const DAILY_MISSIONS_DEF = [
+      { id: 'daily_game', title: '🎮 게임 1판 완료하기', key: 'games', target: 1, reward: 30 },
+      { id: 'daily_hits', title: '🎯 공격 3회 명중시키기', key: 'hits', target: 3, reward: 30 },
+      { id: 'daily_heal', title: '🍺 체력 회복 1회 사용하기', key: 'heals', target: 1, reward: 20 }
+    ];
+    const ACHIEVEMENTS_DEF = [
+      { id: 'first_win', title: '🏆 서부의 첫 승리', desc: '게임에서 처음으로 1등 달성', reward: 50 },
+      { id: 'renegade_win', title: '💀 고독한 배신자', desc: '배신자로 단독 승리 달성', reward: 150 },
+      { id: 'dynamite_survivor', title: '🧨 불사신', desc: '다이너마이트 폭발에서 살아남기', reward: 100 },
+      { id: 'sharpshooter_5', title: '🔥 서부의 저격수', desc: '한 판에 공격 5회 이상 명중', reward: 80 },
+      { id: 'dodge_master_4', title: '🛡️ 회피 장인', desc: '한 판에 방어/회피 4회 이상 성공', reward: 80 }
+    ];
+
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function ensureDailyMissions(user) {
+      if (!user) return null;
+      const today = getTodayDateKey();
+      if (!user.dailyMissions || user.dailyMissions.date !== today) {
+        user.dailyMissions = { date: today, progress: { games: 0, hits: 0, heals: 0 }, claimed: [] };
+      }
+      user.achievements = Array.isArray(user.achievements) ? user.achievements : [];
+      return user.dailyMissions;
+    }
+
+    function updateMissionsAndAchievementsAfterMatch(title, myRankObj) {
+      if (!Account.user || !myRankObj) return;
+      const dm = ensureDailyMissions(Account.user);
+      const st = myRankObj.player?.stats || { hits: 0, dodges: 0, heals: 0, survivedDynamite: false };
+      dm.progress.games = (dm.progress.games || 0) + 1;
+      dm.progress.hits = (dm.progress.hits || 0) + (st.hits || 0);
+      dm.progress.heals = (dm.progress.heals || 0) + (st.heals || 0);
+
+      const grantAch = (id) => {
+        if (Account.user.achievements.includes(id)) return;
+        const def = ACHIEVEMENTS_DEF.find(a => a.id === id);
+        if (!def) return;
+        Account.user.achievements.push(id);
+        Account.user.points = (Account.user.points || 0) + def.reward;
+        showToast(`🏅 업적 달성! [${def.title}] +${def.reward}P 획득!`);
+      };
+
+      if (myRankObj.rank === 1) grantAch('first_win');
+      if (myRankObj.rank === 1 && title.includes('배신자') && myRankObj.player?.role?.id === 'RENEGADE') grantAch('renegade_win');
+      if (st.survivedDynamite) grantAch('dynamite_survivor');
+      if ((st.hits || 0) >= 5) grantAch('sharpshooter_5');
+      if ((st.dodges || 0) >= 4) grantAch('dodge_master_4');
+    }
+
+    let _missionsTab = 'daily';
+    function openMissionsModal() {
+      document.getElementById('modal-missions')?.classList.remove('hidden');
+      switchMissionsTab(_missionsTab || 'daily');
+    }
+    function closeMissionsModal() {
+      document.getElementById('modal-missions')?.classList.add('hidden');
+    }
+    function switchMissionsTab(tab) {
+      _missionsTab = tab;
+      const isDaily = tab === 'daily';
+      const t1 = document.getElementById('mis-tab-daily');
+      const t2 = document.getElementById('mis-tab-ach');
+      if (t1) t1.className = isDaily ? 'py-2 rounded-xl text-xs font-black bg-emerald-500 text-stone-950' : 'py-2 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700';
+      if (t2) t2.className = !isDaily ? 'py-2 rounded-xl text-xs font-black bg-emerald-500 text-stone-950' : 'py-2 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700';
+      const body = document.getElementById('missions-body');
+      if (!body) return;
+      if (!Account.user) {
+        body.innerHTML = '<div class="text-center text-stone-400 py-8">로그인하면 일일 미션과 업적 보상을 받을 수 있습니다.</div>';
+        return;
+      }
+      const dm = ensureDailyMissions(Account.user);
+      if (isDaily) {
+        body.innerHTML = `<div class="text-[10px] text-stone-400 mb-1 text-right">기준일: ${dm.date}</div>` + DAILY_MISSIONS_DEF.map(m => {
+          const cur = Math.min(m.target, dm.progress[m.key] || 0);
+          const done = cur >= m.target;
+          const claimed = dm.claimed.includes(m.id);
+          return `
+            <div class="bg-stone-900 border ${claimed ? 'border-stone-800 opacity-70' : (done ? 'border-emerald-400' : 'border-stone-700')} rounded-xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-amber-100">${m.title}</div>
+                <div class="text-[11px] text-stone-400 mt-0.5">진행도: <strong class="text-emerald-300">${cur} / ${m.target}</strong> · 보상 <strong class="text-fuchsia-300">+${m.reward}P</strong></div>
+              </div>
+              <button type="button" onclick="claimDailyMission('${m.id}')" ${!done || claimed ? 'disabled' : ''}
+                class="px-3 py-1.5 rounded-lg font-black text-xs whitespace-nowrap ${claimed ? 'bg-stone-800 text-emerald-400' : (done ? 'bg-emerald-500 hover:bg-emerald-400 text-stone-950' : 'bg-stone-800 text-stone-500')}">
+                ${claimed ? '수령 완료' : (done ? '보상 받기' : '진행 중')}
+              </button>
+            </div>`;
+        }).join('');
+      } else {
+        body.innerHTML = ACHIEVEMENTS_DEF.map(a => {
+          const unlocked = Account.user.achievements.includes(a.id);
+          return `
+            <div class="bg-stone-900 border ${unlocked ? 'border-amber-400' : 'border-stone-800 opacity-75'} rounded-xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-black ${unlocked ? 'text-amber-200' : 'text-stone-300'}">${a.title}</div>
+                <div class="text-[11px] text-stone-400 mt-0.5">${a.desc}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-black whitespace-nowrap ${unlocked ? 'bg-amber-500 text-stone-950' : 'bg-stone-800 text-fuchsia-300'}">
+                ${unlocked ? '✅ 달성' : `+${a.reward}P`}
+              </span>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    async function claimDailyMission(missionId) {
+      if (!Account.user) return;
+      const dm = ensureDailyMissions(Account.user);
+      const def = DAILY_MISSIONS_DEF.find(m => m.id === missionId);
+      if (!def || dm.claimed.includes(missionId)) return;
+      if ((dm.progress[def.key] || 0) < def.target) return;
+      dm.claimed.push(missionId);
+      Account.user.points = (Account.user.points || 0) + def.reward;
+      await saveAccountToCloud();
+      switchMissionsTab('daily');
+      showToast(`💎 일일 미션 보상 +${def.reward}P 수령 완료!`);
+    }
+
     // Expose inline HTML onclick/oninput/onchange handlers from ES module scope
     Object.assign(window, {
+      cycleRoleNote,
+      pickGeneralStoreCard,
+      returnToWaitingRoomForRematch,
+      copyRoomInviteLink,
+      sendQuickChat,
+      openTutorialModal,
+      stepTutorial,
+      closeTutorialModal,
+      openFriendsModal,
+      closeFriendsModal,
+      switchFriendsTab,
+      searchFriendsByNick,
+      addFriendByAcc,
+      removeFriendByAcc,
+      openFriendChat,
+      sendFriendChatMessage,
+      openMissionsModal,
+      closeMissionsModal,
+      switchMissionsTab,
+      claimDailyMission,
       loginWithGoogle,
       switchGateStep,
       switchAuthModalTab,

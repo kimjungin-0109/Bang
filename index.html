@@ -321,6 +321,28 @@
       overflow-wrap: break-word;
       line-height: 1.22;
     }
+    .parchment-board[data-hint] {
+      position: relative;
+      opacity: 0.72;
+    }
+    .parchment-board[data-hint]::after {
+      content: attr(data-hint);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(12, 10, 9, 0.92);
+      color: #fca5a5;
+      border: 1.5px solid #ef4444;
+      border-radius: 9999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 25;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+    }
     .overview-board-card {
       cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.18s ease;
@@ -502,13 +524,27 @@
   <section id="screen-lobby" class="fixed inset-0 z-50 flex flex-col bg-[radial-gradient(ellipse_at_top,_#3b1f0d_0%,_#180c06_65%,_#0a0502_100%)] overflow-y-auto p-4 sm:p-8">
     <div class="max-w-4xl w-full mx-auto my-auto bg-stone-950/90 border-2 border-amber-700/70 rounded-3xl p-6 sm:p-8 shadow-2xl">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-900/60 pb-5 mb-6">
-        <div>
+        <div class="space-y-2.5">
+          <!-- Brawl-style Compact Top-Left Profile Pill -->
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button id="lobby-mini-profile" onclick="openMyProfileCard()"
+              class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-stone-900/95 hover:bg-stone-800 border-2 border-amber-600/80 shadow-lg transition active:scale-95 text-left">
+              <div id="mini-prof-avatar" class="w-10 h-10 rounded-full border-2 border-amber-500 bg-stone-950 flex items-center justify-center text-2xl flex-shrink-0">🤠</div>
+              <div class="min-w-0">
+                <div id="mini-prof-name" class="text-xs sm:text-sm font-black text-amber-100 truncate max-w-[130px]">게스트</div>
+                <div class="flex items-center gap-2 text-[10px] sm:text-[11px] font-black">
+                  <span id="mini-prof-score" class="text-yellow-300">🏆 0점</span>
+                  <span id="mini-prof-points" class="text-fuchsia-300">💎 0P</span>
+                </div>
+              </div>
+            </button>
+            <span id="net-status-badge" class="px-2.5 py-1 text-xs font-bold bg-stone-800 text-amber-300 border border-stone-700 rounded-full">⏳ 서버 연결 중...</span>
+          </div>
           <div class="flex items-center gap-3 flex-wrap">
             <h1 class="font-western text-4xl sm:text-5xl text-amber-400 tracking-wider drop-shadow">BANG!</h1>
             <span class="px-2.5 py-1 text-xs font-bold bg-amber-900/60 text-amber-200 border border-amber-600/50 rounded-full">서부의 사나이 · 기본판 + 확장판</span>
-            <span id="net-status-badge" class="px-2.5 py-1 text-xs font-bold bg-stone-800 text-amber-300 border border-stone-700 rounded-full">⏳ 서버 연결 중...</span>
           </div>
-          <p class="text-stone-400 text-sm mt-1">서부 총격 심리전 · 공식 덱 · 인물 능력 완비 · 실시간 멀티플레이어</p>
+          <p class="text-stone-400 text-sm">서부 총격 심리전 · 공식 덱 · 인물 능력 완비 · 실시간 멀티플레이어</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button id="btn-auth-open" onclick="openAuthModal()"
@@ -820,6 +856,7 @@
       <div id="card-action-pill" class="hidden absolute -top-11 left-1/2 -translate-x-1/2 z-[45] bg-stone-950/95 border-2 border-amber-400 px-3 py-1.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap">
         <span id="pill-card-name" class="text-xs font-black text-amber-200">카드</span>
         <button id="pill-btn-play" onclick="playSelectedHandCard()" class="px-3.5 py-1 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-black rounded-full transition">사용하기</button>
+        <button id="pill-btn-gift" onclick="giftSelectedHandCard()" class="hidden px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-black rounded-full transition">🎁 팀원 선물</button>
         <button onclick="clearSelectedHandCard()" class="text-stone-400 hover:text-white text-xs font-bold px-1">✕</button>
       </div>
 
@@ -829,8 +866,8 @@
           <span class="px-2 md:px-3 py-0.5 md:py-1 bg-stone-950/85 border border-amber-800/70 rounded-full text-[11px] md:text-xs font-bold text-amber-200 whitespace-nowrap">
             손패 <span id="my-hand-count" class="text-amber-400 font-black">0</span><span class="hidden md:inline">장</span> · 한도 <span id="my-hp-limit" class="text-emerald-400 font-black">4</span><span class="hidden md:inline">장</span><span id="my-gold-wrap" class="hidden"> · 🪙 <span id="my-gold-count" class="text-yellow-300 font-black">0</span></span>
           </span>
-          <button id="btn-sid-heal" onclick="startSidHealMode()" class="hidden px-3 py-1 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black rounded-full shadow transition">
-            💉 시드 케첨: 2장 버리고 +1 HP
+          <button id="btn-char-ability" onclick="triggerActiveCharAbility()" class="hidden px-3 py-1 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black rounded-full shadow transition whitespace-nowrap">
+            ⚡ 캐릭터 능력
           </button>
           <span id="discard-mode-hint" class="hidden px-3 py-1 bg-red-900/90 border border-red-500 text-red-100 text-xs font-black rounded-full animate-pulse">
             🗑️ 버릴 카드를 선택하세요!
@@ -938,16 +975,33 @@
             </button>
           </div>
         </div>
+
+        <!-- Fast Mode Toggle -->
+        <label class="flex items-center justify-between bg-stone-900 border border-amber-700/60 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <div>
+            <div class="font-bold text-amber-200">⚡ 빠른 진행 모드</div>
+            <div class="text-[10px] text-stone-400">턴 배너 및 AI 진행 속도를 빠르게 단축합니다</div>
+          </div>
+          <input id="settings-fast-mode" type="checkbox" onchange="onFastModeChange(this.checked)" class="accent-amber-500 w-4 h-4 flex-shrink-0" />
+        </label>
       </div>
       <!-- Cosmetics Equip Sub-Panel inside Settings -->
       <div id="settings-panel-cosmetic" class="hidden flex-1 flex flex-col overflow-hidden mb-4 text-xs">
         <div class="flex flex-wrap gap-1.5 mb-3 flex-shrink-0">
-          <button onclick="selectEquipCategory('emojiSet')" data-ecat="emojiSet" class="equip-cat-btn px-2.5 py-1.5 rounded-lg font-black bg-amber-500 text-stone-950">😊 특수 이모지</button>
-          <button onclick="selectEquipCategory('chatColor')" data-ecat="chatColor" class="equip-cat-btn px-2.5 py-1.5 rounded-lg font-bold bg-stone-800 text-stone-300">💬 채팅 색깔</button>
+          <button onclick="selectEquipCategory('emojiSet')" data-ecat="emojiSet" class="equip-cat-btn px-2.5 py-1.5 rounded-lg font-black bg-amber-500 text-stone-950">😊 이모지</button>
+          <button onclick="selectEquipCategory('chatColor')" data-ecat="chatColor" class="equip-cat-btn px-2.5 py-1.5 rounded-lg font-bold bg-stone-800 text-stone-300">💬 채팅 색</button>
           <button onclick="selectEquipCategory('avatar')" data-ecat="avatar" class="equip-cat-btn px-2.5 py-1.5 rounded-lg font-bold bg-stone-800 text-stone-300">🤠 프로필</button>
-          <button onclick="selectEquipCategory('frame')" data-ecat="frame" class="equip-cat-btn px-2.5 py-1.5 rounded-lg font-bold bg-stone-800 text-stone-300">🖼️ 테두리</button>
+          <button onclick="selectEquipCategory('frame')" data-ecat="frame" class="equip-cat-btn px-2.5 py-1.5 rounded-lg font-bold bg-stone-800 text-stone-300">🖼️ 프사 테두리</button>
+          <button onclick="selectEquipCategory('cardBg')" data-ecat="cardBg" class="equip-cat-btn px-2.5 py-1.5 rounded-lg font-bold bg-stone-800 text-stone-300">🎨 배경</button>
+          <button onclick="selectEquipCategory('cardFrame')" data-ecat="cardFrame" class="equip-cat-btn px-2.5 py-1.5 rounded-lg font-bold bg-stone-800 text-stone-300">✨ 배경 테두리</button>
         </div>
         <div id="settings-equip-list" class="flex-1 overflow-y-auto thin-scroll space-y-2 pr-0.5"></div>
+        <!-- Free Favorite Character Selector for Profile Card -->
+        <div class="mt-2.5 pt-2.5 border-t border-stone-800 flex-shrink-0">
+          <label class="block text-[11px] font-black text-amber-300 mb-1">⭐ 프로필 카드 최애 인물 (무료 자유 선택)</label>
+          <select id="settings-fav-char" onchange="setFavoriteCharacter(this.value)"
+            class="w-full bg-stone-900 border border-amber-700/80 rounded-xl px-3 py-2 text-xs font-bold text-amber-100 focus:outline-none focus:border-amber-400"></select>
+        </div>
       </div>
       <!-- Code Redemption Sub-Panel inside Settings (English Uppercase Only) -->
       <div id="settings-panel-code" class="hidden flex-1 flex flex-col gap-3 mb-4 text-xs">
@@ -1056,6 +1110,14 @@
             <label id="lbl-exclude-base-chars" class="flex items-center justify-between bg-stone-950/80 border border-stone-800 rounded-lg px-3 py-2 cursor-pointer opacity-50" title="캐릭터가 포함된 확장판을 1개 이상 선택하면 활성화됩니다">
               <span class="font-bold text-stone-200">🚫 기본 캐릭터 빼기</span>
               <input id="opt-exclude-base-chars" type="checkbox" disabled onchange="onExpansionSelectionChange()" class="accent-amber-500 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between bg-stone-950/80 border border-stone-800 rounded-lg px-3 py-2 cursor-pointer" title="끄면 상대방 인물 능력이 발동 전까지 비공개로 가려집니다">
+              <span class="font-bold text-stone-200">📖 인물 능력 공개</span>
+              <input id="opt-reveal-abilities" type="checkbox" checked class="accent-amber-500 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between bg-stone-950/80 border border-emerald-800/70 rounded-lg px-3 py-2 cursor-pointer" title="직업 모드에서 같은 팀원에게 게임당 1회 카드 1장을 선물할 수 있습니다">
+              <span class="font-bold text-emerald-200">🎁 팀원 카드 선물 (1회)</span>
+              <input id="opt-allow-team-gift" type="checkbox" class="accent-emerald-500 w-4 h-4" />
             </label>
             <label class="flex items-center justify-between bg-stone-950/80 border border-cyan-800/70 rounded-lg px-3 py-2 cursor-pointer sm:col-span-2" title="점수가 오르거나 내려가지 않고 포인트 보상도 지급되지 않습니다">
               <div>
@@ -1400,10 +1462,45 @@
       <div class="flex flex-wrap gap-1.5 mb-3 flex-shrink-0 text-xs">
         <button onclick="selectShopCategory('emojiSet')" data-scat="emojiSet" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-black bg-fuchsia-500 text-stone-950">😊 특수 이모지</button>
         <button onclick="selectShopCategory('chatColor')" data-scat="chatColor" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-bold bg-stone-800 text-stone-300">💬 채팅 색깔</button>
-        <button onclick="selectShopCategory('avatar')" data-scat="avatar" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-bold bg-stone-800 text-stone-300">🤠 대기 프로필</button>
-        <button onclick="selectShopCategory('frame')" data-scat="frame" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-bold bg-stone-800 text-stone-300">🖼️ 테두리</button>
+        <button onclick="selectShopCategory('avatar')" data-scat="avatar" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-bold bg-stone-800 text-stone-300">🤠 프로필</button>
+        <button onclick="selectShopCategory('frame')" data-scat="frame" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-bold bg-stone-800 text-stone-300">🖼️ 프사 테두리</button>
+        <button onclick="selectShopCategory('cardBg')" data-scat="cardBg" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-bold bg-stone-800 text-stone-300">🎨 배경</button>
+        <button onclick="selectShopCategory('cardFrame')" data-scat="cardFrame" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-bold bg-stone-800 text-stone-300">✨ 배경 테두리</button>
       </div>
       <div id="cosmetic-shop-grid" class="flex-1 overflow-y-auto thin-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Western Wanted Profile Card Modal (6 Elements) -->
+  <div id="modal-profile-card" onclick="if(event.target===this) closeProfileCardModal()" class="hidden fixed inset-0 z-[68] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="pcard-box" class="w-full max-w-xs rounded-3xl border-4 p-5 text-center shadow-2xl relative bg-gradient-to-b from-amber-950 to-stone-950 border-amber-500">
+      <button onclick="closeProfileCardModal()" class="absolute top-3 right-3.5 text-stone-300 hover:text-white font-black text-sm">✕</button>
+      <div class="text-[10px] font-western tracking-[0.25em] text-amber-300/90 mb-2">★ WANTED ★</div>
+      <!-- 1. 프로필 + 2. 프로필 테두리 -->
+      <div id="pcard-avatar" class="w-24 h-24 mx-auto rounded-full border-4 border-amber-400 flex items-center justify-center text-5xl bg-stone-900/90 shadow-lg">🤠</div>
+      <div id="pcard-name" class="text-xl font-black text-white mt-2.5 truncate">총잡이</div>
+      <div id="pcard-sub" class="text-xs font-bold text-amber-200/90 mt-0.5">🏆 0점 · 💎 0P</div>
+
+      <!-- 5. 승리 수 + 6. 좋아하는 인물카드 -->
+      <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-white/15">
+        <div class="bg-black/40 rounded-2xl p-2.5 flex flex-col justify-center">
+          <div class="text-[10px] text-stone-400">총 승리</div>
+          <div id="pcard-wins" class="text-xl font-black text-emerald-300 mt-0.5">0승</div>
+        </div>
+        <div class="bg-black/40 rounded-2xl p-2.5 flex flex-col items-center justify-center">
+          <div class="text-[10px] text-stone-400 mb-0.5">최애 인물</div>
+          <div id="pcard-fav-icon" class="text-2xl leading-none">🔫</div>
+          <div id="pcard-fav-name" class="text-[11px] font-black text-amber-200 mt-1 truncate w-full">윌리 더 키드</div>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons (Shown only when viewing own profile) -->
+      <div id="pcard-self-actions" class="hidden grid grid-cols-2 gap-2 mt-4">
+        <button onclick="closeProfileCardModal(); openSettingsModal(); switchSettingsTab('cosmetic');"
+          class="py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs transition">🎨 꾸미기</button>
+        <button onclick="closeProfileCardModal(); openAuthModal();"
+          class="py-2 rounded-xl bg-stone-900/90 hover:bg-stone-800 text-emerald-200 border border-emerald-500/70 font-black text-xs transition">👤 계정 관리</button>
+      </div>
     </div>
   </div>
 
@@ -1710,7 +1807,7 @@
       FX._isRemote = true;
       try {
         const p = evt.payload || {};
-        if (evt.type === 'TURN_BANNER') await FX.playTurnBanner(p.text || '');
+        if (evt.type === 'TURN_BANNER') await FX.playTurnBanner(p.text || '', !!p.isFast);
         else if (evt.type === 'BANG_HIT') await FX.playBangHit(p.card, p.attackerIdx, p.targetIdx, !!p.isGatling);
         else if (evt.type === 'BANG_BLOCKED') await FX.playBangBlocked(p.card, p.attackerIdx, p.targetIdx);
         else if (evt.type === 'BEER') await FX.playBeer(p.card, p.playerIdx);
@@ -1752,8 +1849,15 @@
       volume: parseInt(localStorage.getItem('bang_volume') ?? '100', 10),
       playMode: localStorage.getItem('bang_play_mode'), // null (first visit) | 'drag' | 'select'
       overviewStyle: localStorage.getItem('bang_overview_style') || 'grid', // 'grid' | 'table'
+      fastMode: localStorage.getItem('bang_fast_mode') === '1',
       superUnlocked: false // Resets on reconnect or after each game
     };
+
+    function onFastModeChange(enabled) {
+      Prefs.fastMode = !!enabled;
+      localStorage.setItem('bang_fast_mode', Prefs.fastMode ? '1' : '0');
+      showToast(Prefs.fastMode ? '⚡ 빠른 진행 모드가 켜졌습니다.' : '⚡ 빠른 진행 모드가 꺼졌습니다.');
+    }
 
     function resetSuperMode() {
       Prefs.superUnlocked = false;
@@ -1775,6 +1879,8 @@
       const label = document.getElementById('settings-volume-label');
       if (slider) slider.value = Prefs.volume;
       if (label) label.innerText = `${Prefs.volume}%`;
+      const fastChk = document.getElementById('settings-fast-mode');
+      if (fastChk) fastChk.checked = !!Prefs.fastMode;
       updatePlayModeButtons();
       updateOverviewStyleButtons();
       updateSuperStatusBadge();
@@ -1872,6 +1978,8 @@
       Prefs.playMode = mode === 'select' ? 'select' : 'drag';
       localStorage.setItem('bang_play_mode', Prefs.playMode);
       G.selectedHandCardId = null;
+      const fastChk = document.getElementById('settings-fast-mode');
+      if (fastChk) fastChk.checked = !!Prefs.fastMode;
       updatePlayModeButtons();
       if (!document.getElementById('screen-game').classList.contains('hidden')) {
         renderHand();
@@ -2173,10 +2281,31 @@
 
     function hasChar(player, charId) {
       if (!player) return false;
+      if (player.copiedCharId && player.copiedCharId === charId) return true;
       if (Array.isArray(player.characters) && player.characters.length > 0) {
         return player.characters.some(c => c && c.id === charId);
       }
       return player.character?.id === charId;
+    }
+
+    function hasCharOrLegend(player, baseId) {
+      return hasChar(player, baseId) || hasChar(player, 'LEG_' + baseId);
+    }
+
+    function isCharAbilityReady(p) {
+      if (!p || !p.isAlive) return null;
+      if (hasChar(p, 'RADDIE_SNAKE') && (p.gold || 0) > 0) return '🐍 금덩이 +1장';
+      if (hasChar(p, 'TUCO_FRANZISKANER') && !p.equipment.some(e => e.type === 'blue')) return '🏜️ 무장비 +2장';
+      if (hasChar(p, 'JACKY_MURIETA') && (p.gold || 0) >= 2) return '🔫 뱅! +1회';
+      if (hasCharOrLegend(p, 'WILLY_THE_KID')) return '💥 뱅! 무제한';
+      if (hasCharOrLegend(p, 'CALAMITY_JANET')) return '💃 뱅↔빗나감';
+      if (hasCharOrLegend(p, 'SID_KETCHUM') && p.hp < p.maxHp && p.hand.length >= 2) return '💉 2장→+1HP';
+      if (hasChar(p, 'CHUCK_WENGAM') && p.hp > 1) return '🩸 HP-1→+2장';
+      if (hasChar(p, 'JOSE_DELGADO') && p.hand.some(c => c.type === 'blue')) return '🔧 파랑→+2장';
+      if (hasChar(p, 'DOC_HOLIDAY') && p.hand.length >= 2) return '🩺 2장→무료뱅';
+      if (hasCharOrLegend(p, 'SUZY_LAFAYETTE') && p.hand.length === 0) return '⚡ 0장 +1장';
+      if (p.copiedCharId) return '🎭 능력 복사중';
+      return null;
     }
 
     function getPlayerCharacters(player) {
@@ -2696,6 +2825,8 @@
       excludeBaseChars: false,
       useRoles: true,
       expansions: [],
+      revealCharAbilities: true,
+      allowTeamGift: false,
       practiceMode: false,
       excludedCharIds: [],
       superFixedCharIds: [],
@@ -2724,6 +2855,8 @@
       s.charPickCount = Math.max(1, Math.min(3, parseInt(s.charPickCount, 10) || 1));
       s.allowDuplicateBlue = !!s.allowDuplicateBlue;
       s.allowBeerAtTwo = !!s.allowBeerAtTwo;
+      s.revealCharAbilities = raw && raw.revealCharAbilities !== undefined ? !!raw.revealCharAbilities : true;
+      s.allowTeamGift = !!raw?.allowTeamGift;
       s.practiceMode = !!raw?.practiceMode;
       s.superBullyMode = !!raw?.superBullyMode;
       const count = playerCount !== null ? parseInt(playerCount, 10) : (raw?.maxPlayers ? parseInt(raw.maxPlayers, 10) : null);
@@ -2751,6 +2884,8 @@
         tags.push('기본판');
       }
       if (s.practiceMode) tags.push('🧪연습모드');
+      if (!s.revealCharAbilities) tags.push('🔒능력비공개');
+      if (s.allowTeamGift) tags.push('🎁팀원선물');
       if (s.excludeBaseChars) tags.push('🚫기본캐제외');
       if (s.charPickCount > 1) tags.push(`🎭인물${s.charPickCount}명선택`);
       if (s.superAllBlueStart) tags.push('⚡SUPER');
@@ -3097,6 +3232,8 @@
         allowDuplicateBlue: document.getElementById('opt-dup-blue').checked,
         allowBeerAtTwo: document.getElementById('opt-beer-two').checked,
         excludeBaseChars: document.getElementById('opt-exclude-base-chars')?.checked || false,
+        revealCharAbilities: document.getElementById('opt-reveal-abilities')?.checked !== false,
+        allowTeamGift: document.getElementById('opt-allow-team-gift')?.checked || false,
         practiceMode: document.getElementById('opt-practice-mode')?.checked || false,
         excludedCharIds: Prefs.superUnlocked ? [...SuperDraft.bannedIds] : [],
         superFixedCharIds: Prefs.superUnlocked ? [...SuperDraft.fixedIds] : [],
@@ -3110,7 +3247,12 @@
       }, maxPlayers);
 
       const slots = Array(maxPlayers).fill(null);
-      slots[0] = { name: nick, isAI: false, isHost: true, clientId: Net.clientId };
+      slots[0] = {
+        name: nick, isAI: false, isHost: true, clientId: Net.clientId,
+        avatar: getEquippedAvatarIcon(),
+        frame: getEquippedFrameClass(),
+        profile: buildMyProfileSnapshot()
+      };
 
       const roomId = `room_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       const roomObj = {
@@ -3207,7 +3349,12 @@
             if (existingIdx < 0) {
               const emptyIdx = slots.findIndex(s => !s);
               if (emptyIdx < 0) throw new Error('방이 가득 찼습니다.');
-              slots[emptyIdx] = { name: nick, isAI: false, isHost: false, clientId: Net.clientId };
+              slots[emptyIdx] = {
+                name: nick, isAI: false, isHost: false, clientId: Net.clientId,
+                avatar: getEquippedAvatarIcon(),
+                frame: getEquippedFrameClass(),
+                profile: buildMyProfileSnapshot()
+              };
               tx.update(roomRef, { slots, updatedAt: Date.now() });
             }
           });
@@ -3287,24 +3434,26 @@
       (room.slots || []).forEach((slot, idx) => {
         const card = document.createElement('div');
         const isMeSlot = slot && slot.clientId === Net.clientId;
-        const frameCls = isMeSlot ? getEquippedFrameClass() : 'border-amber-900/70';
-        card.className = `bg-stone-900/90 border-2 ${frameCls} rounded-2xl p-3.5 flex items-center justify-between`;
+        const slotProf = isMeSlot ? buildMyProfileSnapshot() : (slot?.profile || null);
+        const frameCls = slotProf?.avatarFrame || slot?.frame || 'border-amber-900/70';
+        card.className = `bg-stone-900/90 border-2 ${frameCls} rounded-2xl p-3.5 flex items-center justify-between gap-2`;
         if (slot) {
           const isMe = isMeSlot;
-          const avIcon = isMe ? getEquippedAvatarIcon() : (slot.isAI ? '🤖' : '🤠');
+          const avIcon = slotProf?.avatar || slot.avatar || (slot.isAI ? '🤖' : '🤠');
+          const subScore = (!slot.isAI && slotProf) ? ` · 🏆 ${slotProf.score || 0}점 · ${slotProf.wins || 0}승` : '';
           card.innerHTML = `
-            <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-full bg-amber-900/60 border border-amber-500 flex items-center justify-center text-base font-black text-amber-300">${avIcon}</span>
-              <div>
-                <div class="text-sm font-bold text-amber-100">${idx + 1}P · ${slot.name} ${isMe ? '(나)' : ''}</div>
-                <div class="text-[11px] text-stone-400">${slot.isHost ? '👑 방장' : (slot.isAI ? '🤖 AI 총잡이' : '🤠 참가자')}</div>
+            <button type="button" onclick="openWaitingSlotProfile(${idx})" class="flex items-center gap-2.5 text-left min-w-0 flex-1 hover:opacity-90 transition cursor-pointer" title="프로필 카드 보기">
+              <span class="w-10 h-10 rounded-full bg-amber-900/60 border-2 ${frameCls} flex items-center justify-center text-lg font-black text-amber-300 flex-shrink-0">${avIcon}</span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-amber-100 truncate">${idx + 1}P · ${slot.name} ${isMe ? '(나)' : ''}</div>
+                <div class="text-[11px] text-stone-400 truncate">${slot.isHost ? '👑 방장' : (slot.isAI ? '🤖 AI 총잡이' : '🤠 참가자')}${subScore}</div>
               </div>
-            </div>
+            </button>
             ${isHost && !isMe
               ? (slot.isAI
-                  ? `<button onclick="removeAISlot(${idx})" class="px-2.5 py-1 bg-red-950 hover:bg-red-900 text-red-300 text-xs font-bold rounded-lg border border-red-800">AI 제거</button>`
-                  : `<button onclick="kickPlayerSlot(${idx})" class="px-2.5 py-1 bg-red-900 hover:bg-red-800 text-red-100 text-xs font-black rounded-lg border border-red-500">추방</button>`)
-              : '<span class="text-xs text-emerald-400 font-bold">준비 완료</span>'}
+                  ? `<button onclick="removeAISlot(${idx})" class="px-2.5 py-1 bg-red-950 hover:bg-red-900 text-red-300 text-xs font-bold rounded-lg border border-red-800 flex-shrink-0">AI 제거</button>`
+                  : `<button onclick="kickPlayerSlot(${idx})" class="px-2.5 py-1 bg-red-900 hover:bg-red-800 text-red-100 text-xs font-black rounded-lg border border-red-500 flex-shrink-0">추방</button>`)
+              : '<span class="text-xs text-emerald-400 font-bold flex-shrink-0">준비 완료</span>'}
           `;
         } else {
           card.innerHTML = `
@@ -3392,6 +3541,11 @@
 
       const N = activeSlots.length;
       const s = normalizeSettings(room.settings, N);
+      const humanCount = activeSlots.filter(sl => !sl.isAI).length;
+      if (humanCount <= 1 && !s.practiceMode) {
+        s.practiceMode = true;
+        showToast('🤖 AI 단독 대전이므로 자동으로 연습 모드로 시작합니다.');
+      }
       const pickCount = s.charPickCount || 1;
       const dealCount = pickCount + 1;
 
@@ -3757,6 +3911,11 @@
         return {
           id: idx,
           name: G.settings.superAnonymous ? '익명' : slot.name,
+          avatar: slot.isAI ? '🤖' : (slot.avatar || '🤠'),
+          frame: slot.isAI ? '' : (slot.frame || ''),
+          profile: slot.profile || null,
+          hasGiftedCard: false,
+          copiedCharId: null,
           isAI: slot.isAI,
           clientId: slot.clientId,
           role,
@@ -3829,6 +3988,11 @@
         return {
           id: idx,
           name: G.settings.superAnonymous ? '익명' : slot.name,
+          avatar: slot.isAI ? '🤖' : (slot.avatar || '🤠'),
+          frame: slot.isAI ? '' : (slot.frame || ''),
+          profile: slot.profile || null,
+          hasGiftedCard: false,
+          copiedCharId: null,
           isAI: slot.isAI,
           clientId: slot.clientId,
           role,
@@ -4052,6 +4216,15 @@
       } else if (act.type === 'REROLL_SHOP') {
         executeRerollShopItem(actor, act.shopIdx);
         broadcastGameState(true);
+      } else if (act.type === 'GIFT_CARD') {
+        const target = G.players[act.targetSeat];
+        if (target && target.isAlive) {
+          executeTeamGift(actor, target, act.cardId);
+          broadcastGameState(true);
+        }
+      } else if (act.type === 'CHAR_ABILITY') {
+        await executeActiveCharAbilityOnHost(actor, act);
+        broadcastGameState(true);
       } else if (act.type === 'END_TURN') {
         nextTurn();
       }
@@ -4149,11 +4322,11 @@
             </div>
           </div>
 
-          <div id="player-board-${idx}" class="parchment-board">
+          <div id="player-board-${idx}" class="parchment-board ${p.frame || ''}">
             <div class="flex items-center justify-between gap-1 mb-1 px-0.5">
               <div class="flex items-center gap-1 min-w-0">
                 <span id="p-turn-tag-${idx}" class="hidden text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-stone-950 font-black whitespace-nowrap">▶ 턴</span>
-                <span class="text-xs font-black text-stone-950 truncate">${idx + 1}P · ${p.name}</span>
+                <button type="button" onclick="event.stopPropagation(); openInGamePlayerProfile(${idx});" class="text-xs font-black text-stone-950 truncate hover:underline" title="프로필 카드 보기">${p.avatar || '🤠'} ${idx + 1}P · ${p.name}</button>
                 <span id="p-team-tag-${idx}" class="hidden text-[9px] px-1.5 py-0.5 rounded bg-emerald-700 text-white font-bold whitespace-nowrap">🤝 팀</span>
               </div>
               <div class="flex items-center gap-1 flex-shrink-0">
@@ -4244,7 +4417,8 @@
           ? `사거리 ${getWeaponRange(p)}`
           : `거리 ${calculateDistance(G.mySeatIndex, idx)}`;
         const eqKey = p.equipment.map(e => `${e.id}:${e.ready ? 1 : 0}`).join(',');
-        const seatKey = `${p.isAlive}|${isActiveTurn}|${p.hp}/${p.maxHp}|${p.hand.length}|${distTag}|${p.abilityRevealed}|${G.isBusy}|${eqKey}`;
+        const readyMsg = isCharAbilityReady(p) || '';
+        const seatKey = `${p.isAlive}|${isActiveTurn}|${p.hp}/${p.maxHp}|${p.hand.length}|${p.gold || 0}|${distTag}|${p.abilityRevealed}|${readyMsg}|${G.isBusy}|${eqKey}`;
         if (G._seatCache[idx] === seatKey) return;
         G._seatCache[idx] = seatKey;
 
@@ -4295,9 +4469,11 @@
             </div>`;
         }
 
-        // Slot 2: Character Card (supports 1~3 simultaneous characters)
+        // Slot 2: Character Card (supports 1~3 simultaneous characters + ready badge)
         const charSlot = document.getElementById(`p-slot-char-${idx}`);
-        const showAbility = p.abilityRevealed || (!G.isSpectator && idx === G.mySeatIndex);
+        const showAbility = G.settings.revealCharAbilities || p.abilityRevealed || (!G.isSpectator && idx === G.mySeatIndex);
+        const showReady = showAbility && !!readyMsg;
+        charSlot.className = `rounded-lg overflow-hidden ${showReady ? 'ring-2 ring-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.65)]' : ''}`;
         charSlot.innerHTML = `
           <div class="bang-card card-char w-full h-full">
             <div class="bang-card-inner justify-between p-1">
@@ -4306,9 +4482,9 @@
                 <span class="text-[8px] font-black text-amber-700 flex-shrink-0">${p.maxHp}🔫</span>
               </div>
               <div class="text-lg text-center leading-none">${getCharDisplayIcons(p)}</div>
-              <div class="text-[7.5px] leading-tight text-stone-800 line-clamp-3 text-center card-desc-text" title="${showAbility ? getCharDisplayDesc(p) : '능력 미공개'}">
-                ${showAbility ? getCharDisplayDesc(p) : '🔒 능력 미공개'}
-              </div>
+              ${showReady
+                ? `<div class="text-[7px] font-black text-emerald-950 bg-emerald-300/95 rounded px-1 py-0.5 text-center truncate" title="${getCharDisplayDesc(p)}">${readyMsg}</div>`
+                : `<div class="text-[7.5px] leading-tight text-stone-800 line-clamp-3 text-center card-desc-text" title="${showAbility ? getCharDisplayDesc(p) : '능력 미공개'}">${showAbility ? getCharDisplayDesc(p) : '🔒 능력 미공개'}</div>`}
             </div>
           </div>`;
 
@@ -4413,7 +4589,7 @@
           ? `<div class="bang-card w-full h-full"><div class="bang-card-inner items-center justify-between text-center py-1"><div class="text-[8px] font-black text-amber-900">${p.role.en}</div><div class="text-2xl leading-none">${p.role.icon}</div><div class="text-[10px] font-black text-stone-900">${p.role.name}</div></div></div>`
           : `<div class="bang-card card-role-back w-full h-full"><div class="bang-card-inner items-center justify-center text-center"><div class="text-2xl">⭐</div><div class="text-[9px] font-bold text-amber-300/80 mt-0.5">미공개</div></div></div>`;
 
-        const showAbility = p.abilityRevealed || (!G.isSpectator && idx === G.mySeatIndex);
+        const showAbility = G.settings.revealCharAbilities || p.abilityRevealed || (!G.isSpectator && idx === G.mySeatIndex);
         const charHtml = `<div class="bang-card card-char w-full h-full"><div class="bang-card-inner justify-between p-1"><div class="flex items-center justify-between gap-0.5"><span class="text-[8.5px] font-black leading-none truncate" title="${getCharDisplayName(p)}">${getCharDisplayName(p)}</span><span class="text-[8px] font-black text-amber-700 flex-shrink-0">${p.maxHp}🔫</span></div><div class="text-lg text-center leading-none">${getCharDisplayIcons(p)}</div><div class="text-[8px] card-desc-text text-stone-800 line-clamp-3 text-center">${showAbility ? getCharDisplayDesc(p) : '🔒 능력 미공개'}</div></div></div>`;
 
         const weapon = p.equipment.find(e => e.code === 'WEAPON');
@@ -4427,13 +4603,13 @@
           : `<div class="w-full h-full rounded-lg border border-dashed border-amber-900/45 bg-amber-950/15 flex flex-col items-center justify-center text-center p-1"><span class="text-[8.5px] font-bold text-amber-950/65">전면 특수</span><span class="text-[8px] text-amber-950/55">없음</span></div>`;
 
         const card = document.createElement('div');
-        card.className = `parchment-board overview-board-card h-[168px] ${isActiveTurn ? 'active-turn' : ''} ${!p.isAlive ? 'opacity-60 grayscale' : ''}`;
+        card.className = `parchment-board overview-board-card h-[168px] ${p.frame || ''} ${isActiveTurn ? 'active-turn' : ''} ${!p.isAlive ? 'opacity-60 grayscale' : ''}`;
         card.onclick = () => closeOverviewGrid('focus', idx);
         card.innerHTML = `
           <div class="flex items-center justify-between gap-1 mb-1 px-0.5">
             <div class="flex items-center gap-1 min-w-0">
               ${isActiveTurn ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500 text-stone-950 font-black whitespace-nowrap">▶ 턴</span>' : ''}
-              <span class="text-xs font-black text-stone-950 truncate">${idx + 1}P · ${p.name}${idx === G.mySeatIndex ? ' (나)' : ''}</span>
+              <span class="text-xs font-black text-stone-950 truncate">${p.avatar || '🤠'} ${idx + 1}P · ${p.name}${idx === G.mySeatIndex ? ' (나)' : ''}</span>
               ${isSameTeam ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-700 text-white font-bold whitespace-nowrap">🤝 팀</span>' : ''}
             </div>
             <div class="flex items-center gap-1 flex-shrink-0">
@@ -4563,9 +4739,12 @@
         const focusIdx = G.autoTargetIndex !== null ? G.autoTargetIndex : G.turnIndex;
         const geo = getSeatGeometry(focusIdx, G.players.length);
         if (mobile) {
-          const mobileAutoScale = Math.min((vw - 24) / 450, (vh - 44) / 300) * G.userZoom;
-          const dx = (1000 - geo.x) * mobileAutoScale + G.panX;
-          const dy = (630 - (geo.y - 24)) * mobileAutoScale + G.panY;
+          const mobileAutoScale = Math.min((vw - 24) / 680, (vh - 44) / 520) * G.userZoom;
+          const isMySeat = focusIdx === G.mySeatIndex;
+          const midX = isMySeat ? 1000 : (geo.x * 0.55 + 1000 * 0.45);
+          const midY = isMySeat ? 830 : (geo.y * 0.55 + 630 * 0.45);
+          const dx = (1000 - midX) * mobileAutoScale + G.panX;
+          const dy = (630 - midY) * mobileAutoScale + G.panY;
           world.style.transform = `translate(${dx}px, ${dy}px) scale(${mobileAutoScale})`;
           return;
         }
@@ -4667,6 +4846,57 @@
         .replace(/(강탈|제거|빗나감!|턴 스킵)/g, '<span class="font-black text-amber-900">$1</span>');
     }
 
+    function canPlayNow(player, card) {
+      if (!player || !card || !player.isAlive) return false;
+      if (card.code === 'FINALE') return true;
+      const hasLemat = player.equipment.some(e => e.lemat) && !isEquipmentNegatedByBelleStar(player);
+      const isBlackFlowerBonus = hasChar(player, 'BLACK_FLOWER') && card.suit === '♣' && !G.blackFlowerUsedThisTurn
+        && (card.code === 'BANG' || ['MISSED', 'DODGE', 'BACKFIRE', 'ESCAPE'].includes(card.code));
+      const isEffectiveBang = card.code === 'BANG'
+        || (card.code === 'MISSED' && hasCharOrLegend(player, 'CALAMITY_JANET'))
+        || (hasLemat && ['MISSED', 'DODGE', 'BACKFIRE', 'ESCAPE'].includes(card.code))
+        || isBlackFlowerBonus;
+      if (['MISSED', 'DODGE', 'BACKFIRE', 'ESCAPE'].includes(card.code) && !isEffectiveBang) return false;
+      if (isEffectiveBang) {
+        let baseLimit = (G.activeEvent?.id === 'SHOOTOUT' || G.activeWwsEvent?.id === 'WWS_SHOWDOWN') ? 2 : 1;
+        if (player.equipment.some(e => e.code === 'GR_BELT')) baseLimit += 1;
+        if (hasChar(player, 'JACKY_MURIETA') && (player.gold || 0) >= 2) baseLimit += 1;
+        const maxBangs = (player.equipment.some(e => e.volcanic) || hasCharOrLegend(player, 'WILLY_THE_KID')) ? 99 : baseLimit;
+        if (G.bangsPlayedThisTurn >= maxBangs && !isBlackFlowerBonus) return false;
+      }
+      if (card.code === 'AIM' && !player.hand.some(c => c.id !== card.id && c.code === 'BANG')) return false;
+      if (card.code === 'BEER') {
+        const aliveCount = G.players.filter(p => p.isAlive).length;
+        if ((aliveCount <= 2 && !G.settings.allowBeerAtTwo) || player.hp >= player.maxHp) return false;
+      }
+      if (card.code === 'LAST_CALL' && player.hp >= player.maxHp) return false;
+      if (['SPRINGFIELD', 'WHISKY', 'TEQUILA', 'BRAWL', 'RAG_TIME'].includes(card.code) && player.hand.length < 2) return false;
+      if (card.type === 'blue' && !['WEAPON', 'JAIL', 'RATTLESNAKE', 'BOUNTY'].includes(card.code) && !G.settings.allowDuplicateBlue) {
+        if (player.equipment.some(e => e.code === card.code)) return false;
+      }
+      return true;
+    }
+
+    function getActiveCharAbilitySpec(me) {
+      if (!me || !me.isAlive) return null;
+      if (hasCharOrLegend(me, 'SID_KETCHUM') && me.hp < me.maxHp && me.hand.length >= 2) {
+        return { id: 'SID', label: '💉 시드 케첨: 2장 버리고 +1 HP' };
+      }
+      if (hasChar(me, 'CHUCK_WENGAM') && me.hp > 1) {
+        return { id: 'CHUCK', label: '🩸 척 웬검: HP -1 / +2장' };
+      }
+      if (hasChar(me, 'JOSE_DELGADO') && (G.joseUsedThisTurn || 0) < 2 && me.hand.some(c => c.type === 'blue')) {
+        return { id: 'JOSE', label: `🔧 호세 델가도: 파랑 1장 → +2장 (${G.joseUsedThisTurn || 0}/2)` };
+      }
+      if (hasChar(me, 'DOC_HOLIDAY') && !G.docUsedThisTurn && me.hand.length >= 2) {
+        return { id: 'DOC', label: '🩺 닥 할리데이: 2장 버리고 무료 뱅!' };
+      }
+      if (hasChar(me, 'FLINT_WESTWOOD') && !G.flintUsedThisTurn && me.hand.length >= 1 && G.players.some(p => p.id !== me.id && p.isAlive && p.hand.length > 0)) {
+        return { id: 'FLINT', label: '🃏 플린트: 1장 주고 2장 받기' };
+      }
+      return null;
+    }
+
     function renderHand() {
       if (G.isSpectator) return;
       const me = G.players[G.mySeatIndex];
@@ -4676,10 +4906,18 @@
       updateWwsAndShopHUD();
 
       const isMyTurn = G.turnIndex === G.mySeatIndex && !G.isBusy && me.isAlive;
-      const canSid = isMyTurn && hasChar(me, 'SID_KETCHUM') && me.hp < me.maxHp && me.hand.length >= 2 && !G.selectionMode;
-      document.getElementById('btn-sid-heal').classList.toggle('hidden', !canSid);
+      const abilityBtn = document.getElementById('btn-char-ability');
+      const abilitySpec = (isMyTurn && !G.selectionMode) ? getActiveCharAbilitySpec(me) : null;
+      if (abilityBtn) {
+        if (abilitySpec) {
+          abilityBtn.innerText = abilitySpec.label;
+          abilityBtn.classList.remove('hidden');
+        } else {
+          abilityBtn.classList.add('hidden');
+        }
+      }
 
-      const inSel = G.selectionMode === 'discard' || G.selectionMode === 'sid';
+      const inSel = G.selectionMode === 'discard' || G.selectionMode === 'sid' || G.selectionMode === 'doc';
       document.getElementById('discard-mode-hint').classList.toggle('hidden', !inSel);
       document.getElementById('btn-confirm-selection').classList.toggle('hidden', !inSel);
       document.getElementById('btn-cancel-selection').classList.toggle('hidden', !inSel);
@@ -4688,6 +4926,8 @@
         document.getElementById('discard-mode-hint').innerText = `🗑️ 초과분 ${need}장을 버리세요 (${G.selectedCardIds.size}/${need})`;
       } else if (G.selectionMode === 'sid') {
         document.getElementById('discard-mode-hint').innerText = `💉 시드 케첨: 버릴 카드 2장 선택 (${G.selectedCardIds.size}/2)`;
+      } else if (G.selectionMode === 'doc') {
+        document.getElementById('discard-mode-hint').innerText = `🩺 닥 할리데이: 무료 뱅!용 버릴 카드 2장 선택 (${G.selectedCardIds.size}/2)`;
       }
 
       const endBtn = document.getElementById('btn-end-turn');
@@ -4703,6 +4943,11 @@
         document.getElementById('pill-btn-play').innerText = isSelfEquipCard(selCard)
           ? (selCard.type === 'green' ? '앞에 배치' : '장착하기')
           : '사용하기';
+        const hasAliveTeammate = G.settings.useRoles && G.players.some(p =>
+          p.isAlive && p.id !== me.id && p.role.team === me.role.team && ['LAW', 'OUT'].includes(me.role.team)
+        );
+        const canGift = G.settings.allowTeamGift && !me.hasGiftedCard && hasAliveTeammate;
+        document.getElementById('pill-btn-gift')?.classList.toggle('hidden', !canGift);
         pill.classList.remove('hidden');
       }
 
@@ -4716,11 +4961,12 @@
         const isSel = G.selectedHandCardId === card.id;
         const isDiscSel = G.selectedCardIds.has(card.id);
         const isGlowing = G.glowHandCardIds.has(card.id);
+        const playable = !isMyTurn || !!G.selectionMode || canPlayNow(me, card);
         const canDrag = isMyTurn && !G.selectionMode && Prefs.playMode === 'drag';
 
         const el = document.createElement('div');
         const typeCls = isMythic ? 'card-mythic' : (isBlue ? 'card-blue' : (isGreen ? 'card-green' : ''));
-        el.className = `bang-card hand-card-item ${typeCls} ${isSel ? 'card-selected' : ''} ${isDiscSel ? 'discard-selected' : ''} ${isGlowing ? 'glow-playable' : ''}`;
+        el.className = `bang-card hand-card-item ${typeCls} ${isSel ? 'card-selected' : ''} ${isDiscSel ? 'discard-selected' : ''} ${isGlowing ? 'glow-playable' : ''} ${playable ? '' : 'opacity-55 saturate-50'}`;
         el.draggable = canDrag;
 
         const isRedSuit = card.suit === '♥' || card.suit === '♦';
@@ -5004,7 +5250,7 @@
       if (Net.online && !Net.isHost) {
         const hasLemat = player.equipment.some(e => e.lemat) && !isEquipmentNegatedByBelleStar(player);
         const isEffectiveBang = effectiveCard.code === 'BANG'
-          || (effectiveCard.code === 'MISSED' && hasChar(player, 'CALAMITY_JANET'))
+          || (effectiveCard.code === 'MISSED' && hasCharOrLegend(player, 'CALAMITY_JANET'))
           || (hasLemat && ['MISSED', 'DODGE', 'BACKFIRE', 'ESCAPE'].includes(effectiveCard.code));
         const needsTarget = isEffectiveBang || ['PANIC', 'CAT_BALOU', 'DUEL', 'JAIL', 'PUNCH', 'SPRINGFIELD', 'TEQUILA', 'RAG_TIME', 'TOMAHAWK', 'AIM', 'RATTLESNAKE', 'BOUNTY'].includes(effectiveCard.code);
         let targetSeat = null;
@@ -5184,17 +5430,19 @@
     }
 
     function checkSuzyLafayette(player) {
-      if (player && player.isAlive && hasChar(player, 'SUZY_LAFAYETTE') && player.hand.length === 0) {
+      if (player && player.isAlive && hasCharOrLegend(player, 'SUZY_LAFAYETTE') && player.hand.length === 0) {
         player.abilityRevealed = true;
-        drawCards(player, 1, true);
-        FX.showFloatText(player.id, '⚡ 수지 +1장!', '#fbbf24');
-        logBattle(`⚡ 수지 라파예트 능력 발동! 손패 0장이 되어 즉시 1장을 뽑습니다.`);
+        const amt = hasChar(player, 'LEG_SUZY_LAFAYETTE') ? 2 : 1;
+        drawCards(player, amt, true);
+        FX.showFloatText(player.id, `⚡ 수지 +${amt}장!`, '#fbbf24');
+        logBattle(`⚡ 수지 라파예트 능력 발동! 손패 0장이 되어 즉시 ${amt}장을 뽑습니다.`);
       }
     }
 
     async function performDrawCheck(player, label, successFn) {
-      const isLucky = hasChar(player, 'LUCKY_DUKE');
-      const count = isLucky ? 2 : 1;
+      const isLegLucky = hasChar(player, 'LEG_LUCKY_DUKE');
+      const isLucky = isLegLucky || hasChar(player, 'LUCKY_DUKE');
+      const count = isLegLucky ? 3 : (isLucky ? 2 : 1);
       const drawn = [];
       for (let i = 0; i < count; i++) {
         if (G.drawPile.length === 0 && G.discardPile.length > 0) {
@@ -5205,19 +5453,29 @@
       }
       if (drawn.length === 0) return { success: false, card: null };
       let chosen = drawn[0];
-      if (isLucky && drawn.length === 2) {
+      if (isLucky && drawn.length >= 2) {
         player.abilityRevealed = true;
         if (player.isAI || player.id !== G.mySeatIndex) chosen = drawn.find(c => successFn(c)) || drawn[0];
         else {
           chosen = await openChoiceModal(
             `🍀 럭키 듀크 판정 (${label})`,
-            '2장의 판정 카드 중 적용할 1장을 선택하세요!',
+            `${drawn.length}장의 판정 카드 중 적용할 1장을 선택하세요!`,
             drawn.map(c => ({ card: c, value: c }))
           );
         }
-        logBattle(`🍀 럭키 듀크 능력 발동! [${drawn[0].suit}${drawn[0].rank}, ${drawn[1].suit}${drawn[1].rank}] 중 [${chosen.suit}${chosen.rank}] 선택!`);
+        logBattle(`🍀 럭키 듀크 능력 발동! [${drawn.map(c => c.suit + c.rank).join(', ')}] 중 [${chosen.suit}${chosen.rank}] 선택!`);
       }
-      drawn.forEach(c => G.discardPile.push(c));
+      // John Pain (WWS): if alive with < 6 cards, takes the flipped check card
+      const johnPain = G.players.find(p => p.isAlive && hasChar(p, 'JOHN_PAIN') && p.hand.length < 6);
+      drawn.forEach(c => {
+        if (johnPain && c.id === chosen.id) {
+          johnPain.abilityRevealed = true;
+          johnPain.hand.push(c);
+          logBattle(`🃏 존 페인 능력 발동! 판정 카드 [${c.name}]을(를) 손패로 가져갔습니다.`);
+        } else {
+          G.discardPile.push(c);
+        }
+      });
       const effectiveCard = G.activeEvent?.id === 'BLESSING'
         ? { ...chosen, suit: '♥' }
         : G.activeEvent?.id === 'CURSE'
@@ -5275,7 +5533,7 @@
       const isBlackFlowerBonus = hasChar(player, 'BLACK_FLOWER') && card.suit === '♣' && !G.blackFlowerUsedThisTurn
         && (card.code === 'BANG' || ['MISSED', 'DODGE', 'BACKFIRE', 'ESCAPE'].includes(card.code));
       const isEffectiveBang = card.code === 'BANG'
-        || (card.code === 'MISSED' && hasChar(player, 'CALAMITY_JANET'))
+        || (card.code === 'MISSED' && hasCharOrLegend(player, 'CALAMITY_JANET'))
         || (hasLemat && ['MISSED', 'DODGE', 'BACKFIRE', 'ESCAPE'].includes(card.code))
         || isBlackFlowerBonus;
 
@@ -5410,7 +5668,7 @@
             G.blackFlowerUsedThisTurn = true;
             player.abilityRevealed = true;
             logBattle(`🌺 블랙 플라워 능력 발동! 클로버(♣) [${card.name}]을 추가 뱅!으로 발사합니다.`);
-          } else if (card.code === 'MISSED' && hasChar(player, 'CALAMITY_JANET')) {
+          } else if (card.code === 'MISSED' && hasCharOrLegend(player, 'CALAMITY_JANET')) {
             player.abilityRevealed = true;
             logBattle(`💃 캘러미티 재닛 능력 발동! [빗나감!]을 [뱅!]으로 사용합니다.`);
           } else if (hasLemat && card.code !== 'BANG') {
@@ -5668,6 +5926,7 @@
             validCount++;
             const board = document.getElementById(`player-board-${p.id}`);
             if (board) {
+              delete board.dataset.hint;
               board.classList.add('target-highlight');
               board.onclick = () => {
                 clearTargetHighlights();
@@ -5675,6 +5934,23 @@
                 setCameraMode(prevCam);
                 resolve(p);
               };
+            }
+          } else if (p.isAlive && p.id !== attacker.id) {
+            const board = document.getElementById(`player-board-${p.id}`);
+            if (board) {
+              const dist = calculateDistance(attacker.id, p.id);
+              const range = getWeaponRange(attacker);
+              if ((isEffectiveBang || card.code === 'PEPPERBOX' || card.code === 'AIM') && dist > range) {
+                board.dataset.hint = `거리 ${dist} (사거리 ${range} 부족)`;
+              } else if (card.code === 'TOMAHAWK' && dist > 2) {
+                board.dataset.hint = `거리 ${dist} (거리 2 필요)`;
+              } else if (['PANIC', 'PUNCH', 'DERRINGER', 'KNIFE'].includes(card.code) && dist > 1) {
+                board.dataset.hint = `거리 ${dist} (거리 1 필요)`;
+              } else if (['PANIC', 'CAT_BALOU', 'RAG_TIME', 'CAN_CAN', 'CONESTOGA'].includes(card.code) && p.hand.length === 0 && p.equipment.length === 0) {
+                board.dataset.hint = '카드 없음';
+              } else if (['JAIL', 'RATTLESNAKE', 'BOUNTY'].includes(card.code)) {
+                board.dataset.hint = '배치 불가';
+              }
             }
           }
         });
@@ -5701,7 +5977,7 @@
     function clearTargetHighlights() {
       G.players.forEach(p => {
         const b = document.getElementById(`player-board-${p.id}`);
-        if (b) { b.classList.remove('target-highlight'); b.onclick = null; }
+        if (b) { b.classList.remove('target-highlight'); delete b.dataset.hint; b.onclick = null; }
       });
       document.getElementById('target-select-banner').classList.add('hidden');
     }
@@ -5779,8 +6055,8 @@
         }
 
         const isSniperEvent = G.activeEvent?.id === 'SNIPER' && (isEffectiveBang || card.code === 'BANG');
-        const neededMissed = ((hasChar(attacker, 'SLAB_THE_KILLER') && (isEffectiveBang || card.code === 'BANG')) || isSniperEvent) ? 2 : 1;
-        if (hasChar(attacker, 'SLAB_THE_KILLER') && neededMissed === 2) attacker.abilityRevealed = true;
+        const neededMissed = ((hasCharOrLegend(attacker, 'SLAB_THE_KILLER') && (isEffectiveBang || card.code === 'BANG')) || isSniperEvent) ? 2 : 1;
+        if (hasCharOrLegend(attacker, 'SLAB_THE_KILLER') && neededMissed === 2) attacker.abilityRevealed = true;
 
         let dodged = 0, barrelUsed = false, jourdonnaisUsed = false, triggeredBackfire = false;
         if (!unavoidable) {
@@ -5956,12 +6232,13 @@
       let barrelUsed = !!flags.barrelUsed;
       let jourdonnaisUsed = !!flags.jourdonnaisUsed;
 
-      if (allowBarrel && requiredCode === 'MISSED' && hasChar(targetPlayer, 'JOURDONNAIS') && !jourdonnaisUsed) {
+      if (allowBarrel && requiredCode === 'MISSED' && hasCharOrLegend(targetPlayer, 'JOURDONNAIS') && !jourdonnaisUsed) {
         jourdonnaisUsed = true;
         targetPlayer.abilityRevealed = true;
-        const res = await performDrawCheck(targetPlayer, '주르도네 술통 판정', c => c.suit === '♥');
+        const isLegJ = hasChar(targetPlayer, 'LEG_JOURDONNAIS');
+        const res = await performDrawCheck(targetPlayer, '주르도네 술통 판정', c => isLegJ ? (c.suit === '♥' || c.suit === '♦') : c.suit === '♥');
         if (res.success) {
-          logBattle(`✨ 주르도네 판정 성공(♥)! 공격 회피!`);
+          logBattle(`✨ 주르도네 판정 성공(${isLegJ ? '♥/♦' : '♥'})! 공격 회피!`);
           return { defended: true, barrelUsed, jourdonnaisUsed };
         }
       }
@@ -6487,6 +6764,10 @@
       G.bangsPlayedThisTurn = 0;
       G.blackFlowerUsedThisTurn = false;
       G.derSpotUsedThisTurn = false;
+      G.joseUsedThisTurn = 0;
+      G.docUsedThisTurn = false;
+      G.flintUsedThisTurn = false;
+      curP.copiedCharId = null;
       G.autoTargetIndex = null;
       G.isBusy = true;
 
@@ -6500,7 +6781,29 @@
         broadcastGameState(true);
 
         await triggerRoundEventIfNeeded(curP);
-        await FX.playTurnBanner(`${curP.name} (${curP.character.name})의 턴!`);
+        await FX.playTurnBanner(`${curP.name} (${curP.character.name})의 턴!`, curP.isAI || Prefs.fastMode);
+
+        // Vera Custer (Dodge City): copy another alive player's character ability for this turn
+        if (hasChar(curP, 'VERA_CUSTER')) {
+          const others = G.players.filter(p => p.isAlive && p.id !== curP.id && p.character?.id !== 'VERA_CUSTER');
+          if (others.length > 0) {
+            curP.abilityRevealed = true;
+            let chosen = null;
+            if (curP.isAI || curP.id !== G.mySeatIndex) {
+              chosen = others[Math.floor(Math.random() * others.length)].character;
+            } else {
+              chosen = await openChoiceModal(
+                '🎭 베라 커스터 — 복사할 능력 선택',
+                '이번 턴 동안 사용할 다른 플레이어의 인물 능력을 선택하세요.',
+                others.map(op => ({ label: `${op.character.icon} ${op.character.name} (${op.name})`, value: op.character }))
+              );
+            }
+            if (chosen) {
+              curP.copiedCharId = chosen.id;
+              logBattle(`🎭 베라 커스터 능력 발동! 이번 턴 [${chosen.name}]의 능력을 복사합니다.`);
+            }
+          }
+        }
 
         // Ongoing Start-of-Turn Event Effects
         if (G.activeWwsEvent?.id === 'WWS_LADY_ROSA' && curP.hp <= 2 && curP.hp < curP.maxHp) {
@@ -6551,9 +6854,10 @@
           if (!curP.isAlive) { G.isBusy = false; nextTurn(); return; }
         }
 
-        // Dynamite Check
-        const dynIdx = curP.equipment.findIndex(e => e.code === 'DYNAMITE');
-        if (dynIdx >= 0) {
+        // Dynamite Check (handles multiple stacked dynamites safely)
+        let dynLoopGuard = 0;
+        while (curP.isAlive && curP.equipment.some(e => e.code === 'DYNAMITE') && dynLoopGuard++ < 10) {
+          const dynIdx = curP.equipment.findIndex(e => e.code === 'DYNAMITE');
           const res = await performDrawCheck(curP, '다이너마이트 판정', c => !(c.suit === '♠' && ['2','3','4','5','6','7','8','9'].includes(c.rank)));
           const dynCard = curP.equipment.splice(dynIdx, 1)[0];
           if (!res.success) {
@@ -6569,13 +6873,15 @@
             G.players[nxt].equipment.push(dynCard);
             await FX.flyCard(dynCard, curP.id, nxt, 400);
             logBattle(`🧨 불발! 다이너마이트가 ${G.players[nxt].name}에게 전달되었습니다.`);
+            if (nxt === curP.id) break;
           }
           syncAllBoards();
         }
 
-        // Jail Check
-        const jailIdx = curP.equipment.findIndex(e => e.code === 'JAIL');
-        if (jailIdx >= 0) {
+        // Jail Check (handles multiple stacked jails; failing any skips turn)
+        let jailLoopGuard = 0;
+        while (curP.equipment.some(e => e.code === 'JAIL') && jailLoopGuard++ < 10) {
+          const jailIdx = curP.equipment.findIndex(e => e.code === 'JAIL');
           const jailCard = curP.equipment.splice(jailIdx, 1)[0];
           G.discardPile.push(jailCard);
           const res = await performDrawCheck(curP, '감옥 탈출 판정', c => c.suit === '♥');
@@ -6587,9 +6893,10 @@
           syncAllBoards();
         }
 
-        // Rattlesnake Check (Shadow Valley - stays in front of player)
-        if (curP.equipment.some(e => e.code === 'RATTLESNAKE')) {
-          const rRes = await performDrawCheck(curP, '방울뱀 판정', c => c.suit !== '♠');
+        // Rattlesnake Check (Shadow Valley - triggers once per equipped rattlesnake)
+        const snakeCount = curP.equipment.filter(e => e.code === 'RATTLESNAKE').length;
+        for (let si = 0; si < snakeCount && curP.isAlive; si++) {
+          const rRes = await performDrawCheck(curP, snakeCount > 1 ? `방울뱀 판정 (${si + 1}/${snakeCount})` : '방울뱀 판정', c => c.suit !== '♠');
           if (!rRes.success) {
             logBattle(`🐍 방울뱀에 물렸습니다(♠)! ${curP.name}에게 1 피해!`);
             applyDamage(curP, 1);
@@ -6600,8 +6907,39 @@
           syncAllBoards();
         }
 
+        // Pat Brennan (Dodge City): may draw 1 equipped card from any player instead of normal draw
+        let patBrennanUsed = false;
+        if (hasChar(curP, 'PAT_BRENNAN')) {
+          const eqTargets = [];
+          G.players.forEach(op => {
+            if (op.isAlive) op.equipment.forEach((eq, eqIdx) => eqTargets.push({ owner: op, eq, eqIdx }));
+          });
+          if (eqTargets.length > 0 && !curP.isAI && curP.id === G.mySeatIndex) {
+            const pick = await openChoiceModal(
+              '🤠 팻 브레넌 능력',
+              '2장 뽑기 대신 다른 플레이어 앞에 놓인 카드 1장을 가져오시겠습니까?',
+              [
+                ...eqTargets.map(t => ({ label: `${t.eq.icon} [${t.eq.name}] (${t.owner.name})`, value: t })),
+                { label: '🃏 일반 2장 드로우', value: null }
+              ]
+            );
+            if (pick) {
+              curP.abilityRevealed = true;
+              patBrennanUsed = true;
+              const stolen = pick.owner.equipment.splice(pick.eqIdx, 1)[0];
+              if (stolen) {
+                curP.hand.push(stolen);
+                await FX.flyCard(stolen, pick.owner.id, curP.id, 340, true);
+                logBattle(`🤠 팻 브레넌 능력 발동! ${pick.owner.name}의 [${stolen.name}]을(를) 가져왔습니다.`);
+              }
+            }
+          }
+        }
+
         // Turn Start Draw
-        if (hasChar(curP, 'KIT_CARLSON')) {
+        if (patBrennanUsed) {
+          // Already took 1 equipped card via Pat Brennan
+        } else if (hasCharOrLegend(curP, 'KIT_CARLSON')) {
           curP.abilityRevealed = true;
           const top3 = [];
           for (let i = 0; i < 3; i++) {
@@ -6618,7 +6956,7 @@
           }
           SFX.playCardDraw();
           logBattle(`🔍 킷 칼슨 능력 발동! 3장 중 2장을 선택했습니다.`);
-        } else if (hasChar(curP, 'PEDRO_RAMIREZ') && G.discardPile.length > 0) {
+        } else if (hasCharOrLegend(curP, 'PEDRO_RAMIREZ') && G.discardPile.length > 0) {
           let useDisc = curP.isAI || curP.id !== G.mySeatIndex;
           if (!curP.isAI && curP.id === G.mySeatIndex) {
             const top = G.discardPile[G.discardPile.length - 1];
@@ -6635,7 +6973,7 @@
             drawCards(curP, 1, true);
             logBattle(`⚰️ 페드로 라미레스 능력 발동! 버림 더미에서 [${c.name}] 획득.`);
           } else drawCards(curP, 2, true);
-        } else if (hasChar(curP, 'JESSE_JONES') && G.players.some(p => p.id !== curP.id && p.isAlive && p.hand.length > 0)) {
+        } else if (hasCharOrLegend(curP, 'JESSE_JONES') && G.players.some(p => p.id !== curP.id && p.isAlive && p.hand.length > 0)) {
           const victims = G.players.filter(p => p.id !== curP.id && p.isAlive && p.hand.length > 0);
           let victim = (curP.isAI || curP.id !== G.mySeatIndex)
             ? victims[Math.floor(Math.random() * victims.length)]
@@ -6820,13 +7158,51 @@
           await sleep(420);
         }
 
+        const aiWait = Prefs.fastMode ? 220 : 420;
+        // AI plays AoE & Control cards (Gatling, Indians, Saloon, Panic, Cat Balou, Jail, etc.)
+        let aiCtrlGuard = 0;
+        while (ai.isAlive && aiCtrlGuard++ < 4 && document.getElementById('modal-game-over').classList.contains('hidden')) {
+          const aoeCard = ai.hand.find(c =>
+            ['GATLING', 'INDIANS', 'GENERAL_STORE', 'TORNADO', 'BANDIDOS'].includes(c.code)
+            || (c.code === 'SALOON' && ai.hp < ai.maxHp)
+          );
+          if (aoeCard) {
+            G.isBusy = false;
+            await playCardAction(ai, aoeCard);
+            G.isBusy = true;
+            broadcastGameState();
+            await sleep(aiWait);
+            continue;
+          }
+          const ctrlCard = ai.hand.find(c => ['PANIC', 'CAT_BALOU', 'JAIL', 'RATTLESNAKE', 'BOUNTY', 'PUNCH', 'TOMAHAWK'].includes(c.code));
+          if (ctrlCard) {
+            const validList = G.players.filter(p => isValidTargetForCard(ai, p, ctrlCard, false));
+            const enemyTargets = validList.filter(p => {
+              if (!G.settings.useRoles) return true;
+              if (ai.role.team === 'LAW' && p.role.team === 'LAW') return false;
+              if (ai.role.team === 'OUT' && p.role.team === 'OUT') return false;
+              return true;
+            });
+            enemyTargets.sort((a, b) => a.hp - b.hp);
+            if (enemyTargets.length > 0) {
+              G.isBusy = false;
+              await playCardAction(ai, ctrlCard, enemyTargets[0].id);
+              G.isBusy = true;
+              broadcastGameState();
+              await sleep(aiWait);
+              continue;
+            }
+          }
+          break;
+        }
+
         const aiBaseLimit = (G.activeEvent?.id === 'SHOOTOUT' || G.activeWwsEvent?.id === 'WWS_SHOWDOWN') ? 2 : 1;
-        const maxBangs = (ai.equipment.some(e => e.volcanic) || hasChar(ai, 'WILLY_THE_KID') || hasChar(ai, 'LEG_WILLY_THE_KID')) ? 99 : aiBaseLimit;
+        const maxBangs = (ai.equipment.some(e => e.volcanic) || hasCharOrLegend(ai, 'WILLY_THE_KID')) ? 99 : aiBaseLimit;
         let aiBangGuard = 0;
         while (G.bangsPlayedThisTurn < maxBangs && ai.isAlive && aiBangGuard++ < 12) {
           if (!document.getElementById('modal-game-over').classList.contains('hidden')) break;
           let bang = ai.hand.find(c => c.code === 'BANG');
-          if (!bang && hasChar(ai, 'CALAMITY_JANET')) {
+          if (!bang && hasCharOrLegend(ai, 'CALAMITY_JANET')) {
             const missedList = ai.hand.filter(c => c.code === 'MISSED');
             if (missedList.length >= 2) bang = missedList[0];
           }
@@ -6844,24 +7220,33 @@
           const pool = enemies.length > 0 ? enemies : inRange;
           if (pool.length === 0) break;
 
+          pool.sort((a, b) => a.hp - b.hp);
           const sheriff = (G.settings.useRoles && ai.role.team === 'OUT') ? pool.find(p => p.role.id === 'SHERIFF') : null;
-          const target = sheriff || pool[Math.floor(Math.random() * pool.length)];
+          const target = sheriff || pool[0];
           ai.hand = ai.hand.filter(c => c.id !== bang.id);
-          if (bang.code === 'MISSED' && hasChar(ai, 'CALAMITY_JANET')) {
+          if (bang.code === 'MISSED' && hasCharOrLegend(ai, 'CALAMITY_JANET')) {
             ai.abilityRevealed = true;
             logBattle(`💃 ${ai.name}(AI) 캘러미티 재닛 능력 발동! [빗나감!]을 [뱅!]으로 사용.`);
           }
           checkSuzyLafayette(ai);
           await executeTargetedCard(ai, target, bang, true);
           broadcastGameState();
-          await sleep(420);
+          await sleep(aiWait);
         }
 
         const limit = getHandEndTurnLimit(ai);
+        const gary = G.players.find(p => p.isAlive && p.id !== ai.id && hasChar(p, 'GARY_LOOTER'));
         while (ai.hand.length > limit) {
           const disc = ai.hand.pop();
-          G.discardPile.push(disc);
-          await FX.flyCard(disc, ai.id, 'discard', 220);
+          if (gary) {
+            gary.abilityRevealed = true;
+            gary.hand.push(disc);
+            await FX.flyCard(disc, ai.id, gary.id, 220, true);
+            logBattle(`🎒 게리 루터 능력! ${ai.name}이(가) 버린 초과 카드를 획득했습니다.`);
+          } else {
+            G.discardPile.push(disc);
+            await FX.flyCard(disc, ai.id, 'discard', 220);
+          }
         }
       } catch (err) {
         console.error('AI turn error:', err);
@@ -6914,6 +7299,154 @@
       }
     }
 
+    async function giftSelectedHandCard() {
+      const me = G.players[G.mySeatIndex];
+      if (!me || !me.isAlive || G.turnIndex !== G.mySeatIndex || G.isBusy) return;
+      if (!G.settings.allowTeamGift || !G.settings.useRoles || me.hasGiftedCard) return;
+      const card = me.hand.find(c => c.id === G.selectedHandCardId);
+      if (!card) return;
+      const teammates = G.players.filter(p =>
+        p.isAlive && p.id !== me.id && p.role.team === me.role.team && ['LAW', 'OUT'].includes(me.role.team)
+      );
+      if (teammates.length === 0) { showToast('선물할 수 있는 생존 팀원이 없습니다.'); return; }
+      const target = teammates.length === 1
+        ? teammates[0]
+        : await openChoiceModal('🎁 팀원에게 카드 선물', `[${card.name}] 카드를 선물할 팀원을 선택하세요 (게임당 1회).`,
+            teammates.map(t => ({ label: `${t.avatar || '🤠'} ${t.name} (HP ${t.hp}/${t.maxHp} · 🃏${t.hand.length})`, value: t })));
+      if (!target) return;
+      G.selectedHandCardId = null;
+      if (Net.online && !Net.isHost) {
+        await patchRoom(lobby.activeRoomId, {
+          guestAction: {
+            id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            type: 'GIFT_CARD',
+            seat: G.mySeatIndex,
+            turnSeq: G.turnSeq,
+            cardId: card.id,
+            targetSeat: target.id
+          }
+        });
+        renderHand();
+        return;
+      }
+      executeTeamGift(me, target, card.id);
+      broadcastGameState(true);
+    }
+
+    function executeTeamGift(sender, target, cardId) {
+      if (!sender || !target || sender.hasGiftedCard || !target.isAlive) return;
+      const idx = sender.hand.findIndex(c => c.id === cardId);
+      if (idx < 0) return;
+      const [card] = sender.hand.splice(idx, 1);
+      target.hand.push(card);
+      sender.hasGiftedCard = true;
+      FX.flyCard(card, sender.id, target.id, 340, true);
+      FX.showFloatText(target.id, '🎁 카드 선물!', '#4ade80');
+      logBattle(`🎁 ${sender.name}이(가) 팀원 ${target.name}에게 카드 1장을 선물했습니다!`);
+      checkSuzyLafayette(sender);
+      syncAllBoards();
+      renderHand();
+    }
+
+    async function triggerActiveCharAbility() {
+      const me = G.players[G.mySeatIndex];
+      if (!me || !me.isAlive || G.turnIndex !== G.mySeatIndex || G.isBusy || G.selectionMode) return;
+      const spec = getActiveCharAbilitySpec(me);
+      if (!spec) return;
+      if (spec.id === 'SID') {
+        startSidHealMode();
+        return;
+      }
+      if (spec.id === 'DOC') {
+        G.selectionMode = 'doc';
+        G.selectedCardIds.clear();
+        G.selectedHandCardId = null;
+        renderHand();
+        return;
+      }
+      if (spec.id === 'CHUCK') {
+        if (Net.online && !Net.isHost) {
+          await patchRoom(lobby.activeRoomId, { guestAction: { id: `act_${Date.now()}`, type: 'CHAR_ABILITY', seat: G.mySeatIndex, turnSeq: G.turnSeq, abilityId: 'CHUCK' } });
+          return;
+        }
+        await executeActiveCharAbilityOnHost(me, { abilityId: 'CHUCK' });
+        broadcastGameState(true);
+        return;
+      }
+      if (spec.id === 'JOSE') {
+        const blues = me.hand.filter(c => c.type === 'blue');
+        if (blues.length === 0) return;
+        const pick = blues.length === 1
+          ? blues[0]
+          : await openChoiceModal('🔧 호세 델가도', '버리고 2장을 뽑을 파란 카드 1장을 선택하세요.', blues.map(c => ({ card: c, value: c })));
+        if (!pick) return;
+        if (Net.online && !Net.isHost) {
+          await patchRoom(lobby.activeRoomId, { guestAction: { id: `act_${Date.now()}`, type: 'CHAR_ABILITY', seat: G.mySeatIndex, turnSeq: G.turnSeq, abilityId: 'JOSE', cardId: pick.id } });
+          return;
+        }
+        await executeActiveCharAbilityOnHost(me, { abilityId: 'JOSE', cardId: pick.id });
+        broadcastGameState(true);
+        return;
+      }
+      if (spec.id === 'FLINT') {
+        const targets = G.players.filter(p => p.id !== me.id && p.isAlive && p.hand.length > 0);
+        if (targets.length === 0 || me.hand.length === 0) return;
+        const giveCard = await openChoiceModal('🃏 플린트 웨스트우드 (1/2)', '상대에게 줄 내 카드 1장을 선택하세요.', me.hand.map(c => ({ card: c, value: c })));
+        if (!giveCard) return;
+        const target = await openChoiceModal('🃏 플린트 웨스트우드 (2/2)', '카드 2장을 받아올 대상을 선택하세요.', targets.map(t => ({ label: `${t.name} (손패 ${t.hand.length}장)`, value: t })));
+        if (!target) return;
+        if (Net.online && !Net.isHost) {
+          await patchRoom(lobby.activeRoomId, { guestAction: { id: `act_${Date.now()}`, type: 'CHAR_ABILITY', seat: G.mySeatIndex, turnSeq: G.turnSeq, abilityId: 'FLINT', cardId: giveCard.id, targetSeat: target.id } });
+          return;
+        }
+        await executeActiveCharAbilityOnHost(me, { abilityId: 'FLINT', cardId: giveCard.id, targetSeat: target.id });
+        broadcastGameState(true);
+      }
+    }
+
+    async function executeActiveCharAbilityOnHost(actor, act) {
+      if (!actor || !actor.isAlive) return;
+      if (act.abilityId === 'CHUCK' && hasChar(actor, 'CHUCK_WENGAM') && actor.hp > 1) {
+        actor.abilityRevealed = true;
+        actor.hp -= 1;
+        drawCards(actor, 2, true);
+        FX.showFloatText(actor.id, '🩸 -1HP / +2장', '#f59e0b');
+        logBattle(`🩸 ${actor.name} 척 웬검 능력 발동! 체력 1을 잃고 카드 2장을 뽑았습니다.`);
+        syncAllBoards(); renderHand();
+      } else if (act.abilityId === 'JOSE' && hasChar(actor, 'JOSE_DELGADO') && (G.joseUsedThisTurn || 0) < 2) {
+        const idx = actor.hand.findIndex(c => c.id === act.cardId && c.type === 'blue');
+        if (idx < 0) return;
+        actor.abilityRevealed = true;
+        G.joseUsedThisTurn = (G.joseUsedThisTurn || 0) + 1;
+        const [disc] = actor.hand.splice(idx, 1);
+        G.discardPile.push(disc);
+        await FX.flyCard(disc, actor.id, 'discard', 260);
+        drawCards(actor, 2, true);
+        FX.showFloatText(actor.id, '🔧 +2장!', '#38bdf8');
+        logBattle(`🔧 ${actor.name} 호세 델가도 능력 발동! 파란 카드 [${disc.name}]을 버리고 2장 드로우.`);
+        syncAllBoards(); renderHand();
+      } else if (act.abilityId === 'FLINT' && hasChar(actor, 'FLINT_WESTWOOD') && !G.flintUsedThisTurn) {
+        const target = G.players[act.targetSeat];
+        const idx = actor.hand.findIndex(c => c.id === act.cardId);
+        if (!target || !target.isAlive || idx < 0 || target.hand.length === 0) return;
+        actor.abilityRevealed = true;
+        G.flintUsedThisTurn = true;
+        const [given] = actor.hand.splice(idx, 1);
+        target.hand.push(given);
+        await FX.flyCard(given, actor.id, target.id, 280, true);
+        const takeCnt = Math.min(2, target.hand.length);
+        for (let i = 0; i < takeCnt; i++) {
+          const r = Math.floor(Math.random() * target.hand.length);
+          const taken = target.hand.splice(r, 1)[0];
+          actor.hand.push(taken);
+          FX.flyCard(taken, target.id, actor.id, 280, true);
+        }
+        checkSuzyLafayette(target);
+        logBattle(`🃏 ${actor.name} 플린트 웨스트우드 능력! ${target.name}에게 1장을 주고 ${takeCnt}장을 가져왔습니다.`);
+        syncAllBoards(); renderHand();
+      }
+    }
+
     function startSidHealMode() {
       G.selectionMode = 'sid';
       G.selectedCardIds.clear();
@@ -6953,8 +7486,18 @@
 
         const idSet = new Set(chosenIds);
         const disc = [];
-        me.hand = me.hand.filter(c => { if (idSet.has(c.id)) { G.discardPile.push(c); disc.push(c); return false; } return true; });
-        disc.forEach(c => FX.flyCard(c, me.id, 'discard', 280));
+        const gary = G.players.find(p => p.isAlive && p.id !== me.id && hasChar(p, 'GARY_LOOTER'));
+        me.hand = me.hand.filter(c => {
+          if (idSet.has(c.id)) {
+            if (gary) { gary.abilityRevealed = true; gary.hand.push(c); }
+            else G.discardPile.push(c);
+            disc.push(c);
+            return false;
+          }
+          return true;
+        });
+        disc.forEach(c => FX.flyCard(c, me.id, gary ? gary.id : 'discard', 280, !!gary));
+        if (gary && disc.length > 0) logBattle(`🎒 게리 루터 능력! ${me.name}이(가) 버린 초과 카드 ${disc.length}장을 획득했습니다.`);
         SFX.playCardDraw();
         checkSuzyLafayette(me);
         syncAllBoards(); renderHand();
@@ -6970,6 +7513,29 @@
         FX.showFloatText(me.id, '+1 HP 💉', '#4ade80');
         logBattle(`💉 시드 케첨 능력 발동! 2장을 버리고 체력을 1 회복했습니다.`);
         G.selectionMode = null; G.selectedCardIds.clear();
+        checkSuzyLafayette(me);
+        syncAllBoards(); renderHand();
+        broadcastGameState(true);
+      } else if (G.selectionMode === 'doc') {
+        if (G.selectedCardIds.size !== 2) { showToast('무료 뱅!용으로 버릴 카드 2장을 선택하세요.'); return; }
+        const virtualBang = { id: `doc_${Date.now()}`, code: 'BANG', name: '닥 할리데이 뱅!', type: 'brown', icon: '🩺', desc: '무료 뱅!', suit: '♠', rank: 'A' };
+        const chosenIds = new Set(G.selectedCardIds);
+        G.selectionMode = null; G.selectedCardIds.clear();
+        renderHand();
+        const target = await selectTargetPlayer(me, virtualBang, true);
+        if (!target) return;
+        me.abilityRevealed = true;
+        G.docUsedThisTurn = true;
+        const disc = [];
+        me.hand = me.hand.filter(c => { if (chosenIds.has(c.id)) { G.discardPile.push(c); disc.push(c); return false; } return true; });
+        disc.forEach(c => FX.flyCard(c, me.id, 'discard', 260));
+        logBattle(`🩺 ${me.name} 닥 할리데이 능력 발동! 2장을 버리고 ${target.name}에게 무료 뱅!을 발사합니다!`);
+        G.isBusy = true;
+        try {
+          await executeTargetedCard(me, target, virtualBang, true, true);
+        } finally {
+          G.isBusy = false;
+        }
         checkSuzyLafayette(me);
         syncAllBoards(); renderHand();
         broadcastGameState(true);
@@ -7141,6 +7707,7 @@
       }
 
       const borderCls = isMe ? 'border-emerald-400 bg-emerald-950/95' : 'border-amber-400 bg-stone-950/95';
+      const colorStyle = msg.chatColor ? `style="color:${msg.chatColor}"` : '';
 
       if (isVisible) {
         bubble.className = 'speech-bubble-onscreen';
@@ -7153,7 +7720,7 @@
              </div>`
           : `<div class="max-w-[220px] px-3.5 py-2 rounded-2xl border-2 ${borderCls} shadow-2xl">
                <div class="text-[10px] font-black text-amber-300 mb-0.5">${safeName}</div>
-               <div class="text-xs font-bold text-amber-50 break-words leading-snug">${safeText}</div>
+               <div class="text-xs font-bold text-amber-50 break-words leading-snug" ${colorStyle}>${safeText}</div>
              </div>`;
       } else {
         // Off-screen: clamp to viewport edge in the exact direction of the player
@@ -7192,7 +7759,7 @@
              </div>`
           : `<div class="max-w-[205px] px-3 py-2 rounded-2xl border-2 ${borderCls} shadow-2xl">
                <div class="text-[10px] font-black text-amber-300 mb-0.5">${arrow} ${safeName}</div>
-               <div class="text-xs font-bold text-amber-50 break-words leading-snug">${safeText}</div>
+               <div class="text-xs font-bold text-amber-50 break-words leading-snug" ${colorStyle}>${safeText}</div>
              </div>`;
       }
 
@@ -7334,8 +7901,9 @@
         layer.appendChild(el);
         setTimeout(() => el.remove(), 1200);
       },
-      async playTurnBanner(text) {
-        broadcastFxEvent('TURN_BANNER', { text });
+      async playTurnBanner(text, isFast = false) {
+        const fast = isFast || Prefs.fastMode;
+        broadcastFxEvent('TURN_BANNER', { text, isFast: fast });
         const b = document.getElementById('turn-banner');
         const lbl = document.getElementById('turn-banner-text');
         if (!b || !lbl) return;
@@ -7345,10 +7913,10 @@
         void b.offsetWidth;
         b.classList.remove('banner-left');
         b.classList.add('banner-center');
-        await sleep(1380);
+        await sleep(fast ? 520 : 1380);
         b.classList.remove('banner-center');
         b.classList.add('banner-right');
-        await sleep(320);
+        await sleep(fast ? 200 : 320);
         b.classList.add('hidden');
       },
       flyCard(card, fromLoc, toLoc, duration = 360, faceDown = false) {
@@ -8014,6 +8582,22 @@
         { id: 'emerald', name: '에메랄드 테두리', cost: 100, cls: 'border-emerald-400 ring-2 ring-emerald-400/60', preview: '빛나는 에메랄드 프레임' },
         { id: 'crimson', name: '크림슨 테두리', cost: 140, cls: 'border-red-500 ring-2 ring-red-500/60', preview: '강렬한 붉은 프레임' },
         { id: 'neon', name: '네온 퍼플 테두리', cost: 200, cls: 'border-fuchsia-400 ring-2 ring-fuchsia-400/70', preview: '프리미엄 네온 프레임' }
+      ],
+      cardBg: [
+        { id: 'default', name: '서부 수배서 (기본)', cost: 0, cls: 'bg-gradient-to-b from-amber-950 to-stone-950', preview: '🏜️ 클래식 서부 배경' },
+        { id: 'sunset', name: '붉은 석양', cost: 90, cls: 'bg-gradient-to-b from-orange-900 via-red-950 to-stone-950', preview: '🌅 황혼의 결투장' },
+        { id: 'midnight', name: '한밤의 살롱', cost: 110, cls: 'bg-gradient-to-b from-slate-900 via-indigo-950 to-black', preview: '🌙 짙은 밤하늘 배경' },
+        { id: 'emerald_oasis', name: '에메랄드 오아시스', cost: 110, cls: 'bg-gradient-to-b from-emerald-950 via-teal-950 to-stone-950', preview: '🌵 사막의 오아시스' },
+        { id: 'royal_gold', name: '황금 제국', cost: 160, cls: 'bg-gradient-to-b from-yellow-800/90 via-amber-950 to-stone-950', preview: '👑 찬란한 황금빛 배경' },
+        { id: 'cosmic', name: '미스틱 우주', cost: 200, cls: 'bg-gradient-to-b from-fuchsia-950 via-purple-950 to-black', preview: '🌌 전설의 은하수 배경' }
+      ],
+      cardFrame: [
+        { id: 'default', name: '기본 가죽 테두리', cost: 0, cls: 'border-amber-500 shadow-amber-500/30', preview: '기본 수배서 테두리' },
+        { id: 'gold', name: '황금 보안관 테두리', cost: 100, cls: 'border-yellow-400 shadow-yellow-400/40', preview: '황금빛 광택 테두리' },
+        { id: 'crimson', name: '피의 무법자 테두리', cost: 120, cls: 'border-red-500 shadow-red-500/40', preview: '강렬한 붉은 테두리' },
+        { id: 'emerald', name: '에메랄드 테두리', cost: 120, cls: 'border-emerald-400 shadow-emerald-400/40', preview: '에메랄드 보석 테두리' },
+        { id: 'neon', name: '네온 퍼플 테두리', cost: 180, cls: 'border-fuchsia-400 shadow-fuchsia-500/50', preview: '화려한 네온 테두리' },
+        { id: 'diamond', name: '다이아몬드 테두리', cost: 220, cls: 'border-cyan-300 shadow-cyan-400/50', preview: '💎 최상위 다이아 테두리' }
       ]
     };
 
@@ -8045,6 +8629,136 @@
       return COSMETIC_CATALOG.frame.find(x => x.id === id)?.cls || 'border-amber-900/70';
     }
 
+    function getEquippedCardBgClass() {
+      const id = Account.user?.equipped?.cardBg || 'default';
+      return COSMETIC_CATALOG.cardBg.find(x => x.id === id)?.cls || 'bg-gradient-to-b from-amber-950 to-stone-950';
+    }
+
+    function getEquippedCardFrameClass() {
+      const id = Account.user?.equipped?.cardFrame || 'default';
+      return COSMETIC_CATALOG.cardFrame.find(x => x.id === id)?.cls || 'border-amber-500 shadow-amber-500/30';
+    }
+
+    function getAllPlayableCharacters() {
+      return getCharacterPool(CHARACTER_EXPANSIONS, false, 0, []);
+    }
+
+    function buildMyProfileSnapshot() {
+      const nick = Account.user?.username || document.getElementById('lobby-nickname')?.value.trim() || '게스트';
+      return {
+        name: nick,
+        avatar: getEquippedAvatarIcon(),
+        avatarFrame: getEquippedFrameClass(),
+        cardBg: getEquippedCardBgClass(),
+        cardFrame: getEquippedCardFrameClass(),
+        wins: Account.user?.wins || 0,
+        score: Account.user?.score || 0,
+        points: Account.user?.points || 0,
+        favCharId: Account.user?.equipped?.favCharId || 'WILLY_THE_KID',
+        isGuest: !Account.user
+      };
+    }
+
+    function openProfileCardModal(profile, isSelf = false) {
+      const p = profile || buildMyProfileSnapshot();
+      const box = document.getElementById('pcard-box');
+      const av = document.getElementById('pcard-avatar');
+      const nameEl = document.getElementById('pcard-name');
+      const subEl = document.getElementById('pcard-sub');
+      const winsEl = document.getElementById('pcard-wins');
+      const favIcon = document.getElementById('pcard-fav-icon');
+      const favName = document.getElementById('pcard-fav-name');
+      const selfActs = document.getElementById('pcard-self-actions');
+
+      const bgCls = p.cardBg || 'bg-gradient-to-b from-amber-950 to-stone-950';
+      const cfCls = p.cardFrame || 'border-amber-500 shadow-amber-500/30';
+      const afCls = p.avatarFrame || 'border-amber-400';
+
+      if (box) box.className = `w-full max-w-xs rounded-3xl border-4 p-5 text-center shadow-2xl relative ${bgCls} ${cfCls}`;
+      if (av) {
+        av.className = `w-24 h-24 mx-auto rounded-full border-4 ${afCls} flex items-center justify-center text-5xl bg-stone-900/90 shadow-lg`;
+        av.innerText = p.avatar || '🤠';
+      }
+      if (nameEl) nameEl.innerText = p.name || '총잡이';
+      if (subEl) subEl.innerText = p.isGuest ? '🌵 게스트 (기록 미저장)' : `🏆 ${p.score || 0}점 · 💎 ${p.points || 0}P`;
+      if (winsEl) winsEl.innerText = `${p.wins || 0}승`;
+
+      const allChars = getAllPlayableCharacters();
+      const favChar = allChars.find(c => c.id === p.favCharId) || allChars[0];
+      if (favIcon) favIcon.innerText = favChar?.icon || '🔫';
+      if (favName) favName.innerText = favChar?.name || '윌리 더 키드';
+      if (selfActs) selfActs.classList.toggle('hidden', !isSelf);
+
+      document.getElementById('modal-profile-card')?.classList.remove('hidden');
+    }
+
+    function openMyProfileCard() {
+      openProfileCardModal(buildMyProfileSnapshot(), true);
+    }
+
+    function openWaitingSlotProfile(slotIdx) {
+      const room = lobby.rooms.find(r => r.id === lobby.activeRoomId);
+      const slot = room?.slots?.[slotIdx];
+      if (!slot) return;
+      if (slot.isAI) {
+        openProfileCardModal({
+          name: slot.name,
+          avatar: '🤖',
+          avatarFrame: 'border-stone-500',
+          cardBg: 'bg-gradient-to-b from-stone-800 to-stone-950',
+          cardFrame: 'border-stone-500 shadow-stone-700/40',
+          wins: 0, score: 0, points: 0, favCharId: 'WILLY_THE_KID', isGuest: true
+        }, false);
+        return;
+      }
+      const isMe = slot.clientId === Net.clientId;
+      openProfileCardModal(isMe ? buildMyProfileSnapshot() : (slot.profile || { name: slot.name, avatar: slot.avatar || '🤠', avatarFrame: slot.frame || 'border-amber-400' }), isMe);
+    }
+
+    function openInGamePlayerProfile(seatIdx) {
+      if (G.selectionMode === 'target') return;
+      const p = G.players[seatIdx];
+      if (!p) return;
+      if (G.settings.superAnonymous && seatIdx !== G.mySeatIndex) {
+        showToast('🎭 익명 룰 적용 중에는 다른 플레이어의 프로필을 볼 수 없습니다.');
+        return;
+      }
+      if (p.isAI) {
+        openProfileCardModal({
+          name: p.name, avatar: '🤖', avatarFrame: 'border-stone-500',
+          cardBg: 'bg-gradient-to-b from-stone-800 to-stone-950',
+          cardFrame: 'border-stone-500 shadow-stone-700/40',
+          wins: 0, score: 0, points: 0, favCharId: p.character?.id || 'WILLY_THE_KID', isGuest: true
+        }, false);
+        return;
+      }
+      const isMe = seatIdx === G.mySeatIndex && !G.isSpectator;
+      openProfileCardModal(isMe ? buildMyProfileSnapshot() : (p.profile || { name: p.name, avatar: p.avatar || '🤠', avatarFrame: p.frame || 'border-amber-400', favCharId: p.character?.id }), isMe);
+    }
+
+    function closeProfileCardModal() {
+      document.getElementById('modal-profile-card')?.classList.add('hidden');
+    }
+
+    function populateFavCharSelect() {
+      const sel = document.getElementById('settings-fav-char');
+      if (!sel) return;
+      const allChars = getAllPlayableCharacters();
+      const curId = Account.user?.equipped?.favCharId || 'WILLY_THE_KID';
+      sel.innerHTML = allChars.map(c => `<option value="${c.id}" ${c.id === curId ? 'selected' : ''}>${c.icon} ${c.name}</option>`).join('');
+    }
+
+    async function setFavoriteCharacter(charId) {
+      if (!Account.user) {
+        showToast('로그인하면 최애 인물카드가 영구 저장됩니다.');
+        return;
+      }
+      Account.user.equipped = Account.user.equipped || { emojiSet: 'default', chatColor: 'default', avatar: 'default', frame: 'default', cardBg: 'default', cardFrame: 'default' };
+      Account.user.equipped.favCharId = charId;
+      await saveAccountToCloud();
+      showToast('⭐ 프로필 카드 최애 인물이 변경되었습니다!');
+    }
+
     function syncEmotePickerWithCosmetics() {
       const picker = document.getElementById('emote-picker-popup');
       if (!picker) return;
@@ -8058,12 +8772,35 @@
     function refreshAccountUI() {
       const btn = document.getElementById('btn-auth-open');
       const nickInput = document.getElementById('lobby-nickname');
+      const miniAv = document.getElementById('mini-prof-avatar');
+      const miniName = document.getElementById('mini-prof-name');
+      const miniScore = document.getElementById('mini-prof-score');
+      const miniPts = document.getElementById('mini-prof-points');
+      const miniPill = document.getElementById('lobby-mini-profile');
+
       if (Account.user) {
         const av = getEquippedAvatarIcon();
-        if (btn) btn.innerText = `${av} ${Account.user.username} (${Account.user.score || 0}점 · ${Account.user.points || 0}P)`;
+        const frameCls = getEquippedFrameClass();
+        if (btn) btn.innerText = `${av} ${Account.user.username}`;
         if (nickInput && !nickInput.value.trim()) nickInput.value = Account.user.username;
+        if (miniAv) {
+          miniAv.innerText = av;
+          miniAv.className = `w-10 h-10 rounded-full border-2 ${frameCls} bg-stone-950 flex items-center justify-center text-2xl flex-shrink-0`;
+        }
+        if (miniName) miniName.innerText = Account.user.username;
+        if (miniScore) miniScore.innerText = `🏆 ${Account.user.score || 0}점`;
+        if (miniPts) miniPts.innerText = `💎 ${Account.user.points || 0}P`;
+        if (miniPill) miniPill.className = `flex items-center gap-2.5 px-3 py-1.5 rounded-2xl ${getEquippedCardBgClass()} hover:brightness-110 border-2 ${getEquippedCardFrameClass()} shadow-lg transition active:scale-95 text-left`;
       } else {
         if (btn) btn.innerText = '👤 로그인';
+        if (miniAv) {
+          miniAv.innerText = '🤠';
+          miniAv.className = 'w-10 h-10 rounded-full border-2 border-amber-500 bg-stone-950 flex items-center justify-center text-2xl flex-shrink-0';
+        }
+        if (miniName) miniName.innerText = nickInput?.value.trim() || '게스트';
+        if (miniScore) miniScore.innerText = '🏆 0점';
+        if (miniPts) miniPts.innerText = '💎 0P';
+        if (miniPill) miniPill.className = 'flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-stone-900/95 hover:bg-stone-800 border-2 border-amber-600/80 shadow-lg transition active:scale-95 text-left';
       }
       syncEmotePickerWithCosmetics();
     }
@@ -8518,12 +9255,17 @@
       const grid = document.getElementById('cosmetic-shop-grid');
       if (!grid) return;
       const items = COSMETIC_CATALOG[Account.shopCat] || [];
-      const owned = new Set(Account.user?.ownedItems || ['emojiSet:default', 'chatColor:default', 'avatar:default', 'frame:default']);
+      const owned = new Set(Account.user?.ownedItems || ['emojiSet:default', 'chatColor:default', 'avatar:default', 'frame:default', 'cardBg:default', 'cardFrame:default']);
 
       grid.innerHTML = items.map(it => {
         const key = `${Account.shopCat}:${it.id}`;
         const isOwned = it.cost === 0 || owned.has(key);
         const canBuy = !!Account.user && !isOwned && (Account.user.points || 0) >= it.cost;
+        const previewCls = Account.shopCat === 'cardBg'
+          ? `text-sm py-2 px-2 rounded-lg text-center border border-white/15 ${it.cls}`
+          : (Account.shopCat === 'cardFrame' || Account.shopCat === 'frame'
+            ? `text-sm py-1.5 px-2 bg-stone-950 rounded-lg text-center border-2 ${it.cls}`
+            : 'text-sm py-1.5 px-2 bg-stone-950 rounded-lg text-center');
         return `
           <div class="bg-stone-900 border border-stone-700 rounded-2xl p-3.5 flex flex-col justify-between gap-2">
             <div>
@@ -8531,7 +9273,7 @@
                 <span class="font-black text-amber-200">${it.name}</span>
                 <span class="font-black text-fuchsia-300">${it.cost === 0 ? '무료' : `💎 ${it.cost}P`}</span>
               </div>
-              <div class="text-sm py-1.5 px-2 bg-stone-950 rounded-lg text-center" ${it.hex ? `style="color:${it.hex}"` : ''}>${it.preview}</div>
+              <div class="${previewCls}" ${it.hex ? `style="color:${it.hex}"` : ''}>${it.preview}</div>
             </div>
             <button onclick="buyCosmeticItem('${Account.shopCat}','${it.id}')" ${isOwned || !canBuy ? 'disabled' : ''}
               class="w-full py-1.5 rounded-xl font-black text-xs transition ${isOwned ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : (canBuy ? 'bg-fuchsia-500 hover:bg-fuchsia-400 text-stone-950' : 'bg-stone-800 text-stone-500')}">
@@ -8571,7 +9313,10 @@
       if (tGen) tGen.className = isGen ? act : idle;
       if (tCos) tCos.className = isCos ? act : idle;
       if (tCode) tCode.className = isCode ? act : idle;
-      if (isCos) selectEquipCategory(Account.equipCat || 'emojiSet');
+      if (isCos) {
+        selectEquipCategory(Account.equipCat || 'emojiSet');
+        populateFavCharSelect();
+      }
       if (isCode) updateSuperStatusBadge();
     }
 
@@ -8636,6 +9381,11 @@
       closeCosmeticShopModal,
       selectShopCategory,
       buyCosmeticItem,
+      openMyProfileCard,
+      openWaitingSlotProfile,
+      openInGamePlayerProfile,
+      closeProfileCardModal,
+      setFavoriteCharacter,
       switchSettingsTab,
       selectEquipCategory,
       equipCosmeticItem,
@@ -8650,6 +9400,7 @@
       onCodeInput,
       unlockSuperMode,
       onVolumeSliderChange,
+      onFastModeChange,
       setCardPlayMode,
       setOverviewStyle,
       selectFirstPlayMode,
@@ -8700,7 +9451,9 @@
       sendEmote,
       sendChatMessage,
       playSelectedHandCard,
+      giftSelectedHandCard,
       clearSelectedHandCard,
+      triggerActiveCharAbility,
       startSidHealMode,
       confirmSelectionMode,
       cancelSelectionMode,

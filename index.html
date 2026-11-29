@@ -24,8 +24,9 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
     button, .hand-card-item, .parchment-board { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
-    #screen-game header { padding-top: env(safe-area-inset-top, 0px); position: relative; z-index: 50; }
-    #screen-game header button { min-height: 32px; -webkit-touch-callout: none; }
+    #screen-game header { height: auto !important; min-height: 44px; padding-top: calc(env(safe-area-inset-top, 0px) + 6px); padding-bottom: 6px; position: relative; z-index: 50; }
+    #screen-game header button { min-height: 36px; min-width: 36px; -webkit-touch-callout: none; }
+    #screen-lobby, #screen-waiting, #screen-auth-gate { padding-top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)) !important; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       background: #140b06; color: #fef3c7;
@@ -235,7 +236,7 @@
 
     /* Log & Chat Drawers */
     .log-drawer { transition: transform 0.3s ease-in-out; }
-    .log-drawer.closed { transform: translateX(100%); }
+    .log-drawer.closed { transform: translateX(120%); pointer-events: none; }
     .chat-drawer { transition: transform 0.3s ease-in-out; }
     .chat-drawer.closed { transform: translateX(-110%); }
     .green-ready-chip {
@@ -695,8 +696,8 @@
   <!-- ==================== 4. MAIN GAME SCREEN ==================== -->
   <div id="screen-game" class="hidden h-screen w-screen flex flex-col overflow-hidden">
 
-    <!-- TOP MAHOGANY HUD BAR (Responsive: Slim Mobile / Full PC) -->
-    <header class="h-10 md:h-11 flex-shrink-0 bg-gradient-to-b from-[#2b160a] to-[#1a0d05] border-b-2 border-amber-800/80 px-2 md:px-4 flex items-center justify-between gap-1.5 md:gap-2 z-30 shadow-lg">
+    <!-- TOP MAHOGANY HUD BAR (Responsive: Safe-Area Friendly iOS/Mobile & PC) -->
+    <header class="min-h-[44px] flex-shrink-0 bg-gradient-to-b from-[#2b160a] to-[#1a0d05] border-b-2 border-amber-800/80 px-2 md:px-4 flex items-center justify-between gap-1.5 md:gap-2 z-50 shadow-lg">
       <div class="flex items-center gap-1.5 md:gap-2 min-w-0">
         <span class="font-western text-base md:text-xl text-amber-400 whitespace-nowrap tracking-wider">BANG!</span>
         <span id="spectator-badge" class="hidden px-2 py-0.5 bg-sky-900/95 border border-sky-400/90 text-sky-100 text-[11px] font-black rounded-full whitespace-nowrap">👁️ 관전 중</span>
@@ -819,14 +820,20 @@
         </div>
       </div>
 
-      <!-- Battle Log Drawer -->
-      <aside id="log-drawer" class="log-drawer closed absolute top-3 right-3 bottom-3 w-80 max-w-[85vw] bg-stone-950/95 border-2 border-amber-800/80 rounded-2xl shadow-2xl z-40 flex flex-col overflow-hidden">
-        <div class="px-4 py-2.5 bg-amber-950/70 border-b border-amber-800/60 flex items-center justify-between">
+      <!-- Battle Log Drawer (Fixed Overlay: Works cleanly on both PC & Mobile) -->
+      <aside id="log-drawer" class="log-drawer closed fixed right-2 bottom-3 w-80 max-w-[90vw] bg-stone-950/95 border-2 border-amber-700/90 rounded-2xl shadow-2xl z-[58] flex flex-col overflow-hidden" style="top: calc(env(safe-area-inset-top, 0px) + 54px);">
+        <div class="px-4 py-2.5 bg-amber-950/80 border-b border-amber-800/60 flex items-center justify-between">
           <span class="text-xs font-black text-amber-300">📜 서부 대결 기록</span>
-          <button onclick="toggleLogDrawer()" class="text-stone-400 hover:text-amber-200 text-sm font-bold">✕</button>
+          <button onclick="toggleLogDrawer()" class="px-2 py-0.5 text-stone-300 hover:text-amber-200 text-sm font-black">✕</button>
         </div>
         <div id="log-list" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-1.5 text-xs text-stone-300 leading-relaxed"></div>
       </aside>
+
+      <!-- Mobile Live 1-Line Battle Log Ticker (Tap to open full log drawer) -->
+      <button id="mobile-live-log" type="button" onclick="toggleLogDrawer()"
+        class="hidden md:hidden absolute bottom-2 left-2 z-[35] max-w-[58vw] px-2.5 py-1 bg-stone-950/90 border border-amber-700/75 rounded-xl text-[10px] font-bold text-amber-100 truncate shadow-lg text-left">
+        📜 대결 기록
+      </button>
 
       <!-- Speech Bubbles Overlay Layer (On-Screen & Off-Screen Edge Indicators) -->
       <div id="speech-bubble-layer" class="absolute inset-0 pointer-events-none z-[45] overflow-hidden"></div>
@@ -1123,6 +1130,20 @@
               <option value="1" selected>1명 선택 (2장 중 1명 · 기본)</option>
               <option value="2">2명 선택 (3장 중 2명 · 2개 능력 동시 사용)</option>
               <option value="3">3명 선택 (4장 중 3명 · 3개 능력 동시 사용)</option>
+            </select>
+          </div>
+
+          <div class="text-xs">
+            <label class="block text-stone-300 font-bold mb-1">⏱️ 턴 제한 시간 (멀티플레이)</label>
+            <select id="opt-turn-time" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-amber-200">
+              <option value="10">10초 (초스피드)</option>
+              <option value="20">20초 (빠름)</option>
+              <option value="30">30초</option>
+              <option value="45" selected>45초 (기본)</option>
+              <option value="60">60초</option>
+              <option value="90">90초</option>
+              <option value="120">120초</option>
+              <option value="0">무제한</option>
             </select>
           </div>
 
@@ -3077,6 +3098,7 @@
       excludeBaseChars: false,
       useRoles: true,
       expansions: [],
+      turnTimeLimit: 45,
       revealCharAbilities: true,
       allowTeamGift: false,
       practiceMode: false,
@@ -3107,6 +3129,8 @@
       s.charPickCount = Math.max(1, Math.min(3, parseInt(s.charPickCount, 10) || 1));
       s.allowDuplicateBlue = !!s.allowDuplicateBlue;
       s.allowBeerAtTwo = !!s.allowBeerAtTwo;
+      const rawTime = raw && raw.turnTimeLimit !== undefined ? parseInt(raw.turnTimeLimit, 10) : 45;
+      s.turnTimeLimit = Number.isFinite(rawTime) ? (rawTime <= 0 ? 0 : Math.max(10, Math.min(300, rawTime))) : 45;
       s.revealCharAbilities = raw && raw.revealCharAbilities !== undefined ? !!raw.revealCharAbilities : true;
       s.allowTeamGift = !!raw?.allowTeamGift;
       s.practiceMode = !!raw?.practiceMode;
@@ -3136,6 +3160,8 @@
         tags.push('기본판');
       }
       if (s.practiceMode) tags.push('🧪연습모드');
+      if (s.turnTimeLimit === 0) tags.push('⏱️무제한');
+      else if (s.turnTimeLimit !== 45) tags.push(`⏱️${s.turnTimeLimit}초`);
       if (!s.revealCharAbilities) tags.push('🔒능력비공개');
       if (s.allowTeamGift) tags.push('🎁팀원선물');
       if (s.excludeBaseChars) tags.push('🚫기본캐제외');
@@ -3480,6 +3506,7 @@
         bonusHp: document.getElementById('opt-bonus-hp').value,
         sheriffBonusHp: document.getElementById('opt-sheriff-hp').value,
         charPickCount: document.getElementById('opt-char-pick-count')?.value || 1,
+        turnTimeLimit: document.getElementById('opt-turn-time')?.value ?? 45,
         useRoles: document.getElementById('opt-use-roles').checked,
         allowDuplicateBlue: document.getElementById('opt-dup-blue').checked,
         allowBeerAtTwo: document.getElementById('opt-beer-two').checked,
@@ -4371,7 +4398,8 @@
           G.generalStore = snap.generalStore || null;
           renderGeneralStoreModal();
           const curTurnP = G.players[G.turnIndex];
-          if (curTurnP && curTurnP.isAlive && !curTurnP.isAI && Net.online) startTurnTimer(45, false);
+          const limSec = G.settings.turnTimeLimit ?? 45;
+          if (curTurnP && curTurnP.isAlive && !curTurnP.isAI && Net.online && limSec > 0) startTurnTimer(limSec, false);
           else stopTurnTimer();
           if (becameHost && G.drawPile.length === 0) {
             G.drawPile = buildOfficial80Deck(G.settings.expansions, G.settings.superCustomDeck, G.settings.superIncludeFinale).slice(0, Math.max(10, snap.drawCount || 40));
@@ -7116,10 +7144,11 @@
       if (pill) pill.classList.add('hidden');
     }
 
-    function startTurnTimer(seconds = 45, enforceTimeoutOnHost = true) {
+    function startTurnTimer(seconds = null, enforceTimeoutOnHost = true) {
       stopTurnTimer();
-      if (!Net.online) return;
-      _turnTimeLeft = seconds;
+      const lim = seconds !== null ? seconds : (G.settings.turnTimeLimit ?? 45);
+      if (!Net.online || lim <= 0) return;
+      _turnTimeLeft = lim;
       const capturedSeq = G.turnSeq;
       const pill = document.getElementById('hud-turn-timer');
       const updatePill = () => {
@@ -7600,7 +7629,7 @@
       }
 
       if (curP.isAI && curP.isAlive) await runAITurn(curP);
-      else if (curP.isAlive && Net.online) startTurnTimer(45, true);
+      else if (curP.isAlive && Net.online && (G.settings.turnTimeLimit ?? 45) > 0) startTurnTimer(G.settings.turnTimeLimit ?? 45, true);
     }
 
     async function runAITurn(ai) {
@@ -8658,21 +8687,33 @@
 
     function renderBattleLogList() {
       const list = document.getElementById('log-list');
-      if (!list) return;
-      list.innerHTML = G.battleLogs.map(m => `<div class="border-b border-stone-800/70 pb-1">${escapeHtml(m)}</div>`).join('');
-      list.scrollTop = list.scrollHeight;
+      if (list) {
+        list.innerHTML = G.battleLogs.map(m => `<div class="border-b border-stone-800/70 pb-1">${escapeHtml(m)}</div>`).join('');
+        list.scrollTop = list.scrollHeight;
+      }
+      const mTicker = document.getElementById('mobile-live-log');
+      if (mTicker && G.battleLogs.length > 0) {
+        mTicker.innerText = `📜 ${G.battleLogs[G.battleLogs.length - 1]}`;
+        mTicker.classList.remove('hidden');
+      }
     }
 
     function logBattle(msg) {
       G.battleLogs.push(msg);
       if (G.battleLogs.length > 100) G.battleLogs.shift();
       const list = document.getElementById('log-list');
-      if (!list) return;
-      const item = document.createElement('div');
-      item.className = 'border-b border-stone-800/70 pb-1';
-      item.innerText = msg;
-      list.appendChild(item);
-      list.scrollTop = list.scrollHeight;
+      if (list) {
+        const item = document.createElement('div');
+        item.className = 'border-b border-stone-800/70 pb-1';
+        item.innerText = msg;
+        list.appendChild(item);
+        list.scrollTop = list.scrollHeight;
+      }
+      const mTicker = document.getElementById('mobile-live-log');
+      if (mTicker) {
+        mTicker.innerText = `📜 ${msg}`;
+        mTicker.classList.remove('hidden');
+      }
     }
 
     function handleDeckClick() {

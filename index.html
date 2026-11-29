@@ -2324,6 +2324,108 @@
       return list.map(c => c.icon).join('');
     }
 
+    const CARD_ART_MAP = {
+      BANG:          { slug: 'revolver', color: '%237c2d12' },
+      MISSED:        { slug: 'shield-reflect', color: '%231e3a8a' },
+      BEER:          { slug: 'beer-stein', color: '%23b45309' },
+      SALOON:        { slug: 'clinking-glasses', color: '%2392400e' },
+      STAGECOACH:    { slug: 'carriage-wheel', color: '%2378350f' },
+      WELLS_FARGO:   { slug: 'chest', color: '%23a16207' },
+      PANIC:         { slug: 'grab', color: '%239a3412' },
+      CAT_BALOU:     { slug: 'fire-bomb', color: '%23b91c1c' },
+      DUEL:          { slug: 'crossed-pistols', color: '%237c2d12' },
+      INDIANS:       { slug: 'tomahawk', color: '%23991b1b' },
+      GATLING:       { slug: 'minigun', color: '%23451a03' },
+      GENERAL_STORE: { slug: 'shop', color: '%2378350f' },
+      BARREL:        { slug: 'barrel', color: '%231d4ed8' },
+      MUSTANG:       { slug: 'horse-head', color: '%231e40af' },
+      SCOPE:         { slug: 'crosshair', color: '%231e3a8a' },
+      JAIL:          { slug: 'prisoner', color: '%231e293b' },
+      DYNAMITE:      { slug: 'dynamite', color: '%23dc2626' },
+      PUNCH:         { slug: 'fist', color: '%239a3412' },
+      SPRINGFIELD:   { slug: 'sniper-rifle', color: '%237c2d12' },
+      DODGE:         { slug: 'dodge', color: '%231d4ed8' },
+      WHISKY:        { slug: 'whiskey-bottle', color: '%2392400e' },
+      TEQUILA:       { slug: 'cocktail', color: '%23b45309' },
+      BRAWL:         { slug: 'boxing-glove', color: '%23991b1b' },
+      RAG_TIME:      { slug: 'violin', color: '%2378350f' },
+      BINOCULARS:    { slug: 'binoculars', color: '%231d4ed8' },
+      HIDEOUT:       { slug: 'cabin', color: '%231e40af' },
+      DERRINGER:     { slug: 'pistol-gun', color: '%2315803d' },
+      HOWITZER:      { slug: 'cannon', color: '%23166534' },
+      PEPPERBOX:     { slug: 'revolver', color: '%2315803d' },
+      BUFFALO_RIFLE: { slug: 'winchester-rifle', color: '%23166534' },
+      KNIFE:         { slug: 'bowie-knife', color: '%2315803d' },
+      CAN_CAN:       { slug: 'high-heel', color: '%23166534' },
+      CONESTOGA:     { slug: 'covered-wagon', color: '%2315803d' },
+      PONY_EXPRESS:  { slug: 'horse-head', color: '%2315803d' },
+      CANTEEN:       { slug: 'canteen', color: '%2315803d' },
+      SOMBRERO:      { slug: 'cowboy-hat', color: '%23166534' },
+      IRON_PLATE:    { slug: 'breastplate', color: '%23166534' },
+      TEN_GALLON_HAT:{ slug: 'cowboy-hat', color: '%2315803d' },
+      BIBLE:         { slug: 'open-book', color: '%23166534' },
+      TOMAHAWK:      { slug: 'tomahawk', color: '%237c2d12' },
+      LAST_CALL:     { slug: 'beer-mug', color: '%23b45309' },
+      AIM:           { slug: 'target-shot', color: '%23991b1b' },
+      BACKFIRE:      { slug: 'ricochet', color: '%23c2410c' },
+      ESCAPE:        { slug: 'run', color: '%231d4ed8' },
+      TORNADO:       { slug: 'tornado', color: '%23475569' },
+      POKER:         { slug: 'playing-cards', color: '%237c2d12' },
+      BANDIDOS:      { slug: 'bandit', color: '%237f1d1d' },
+      RATTLESNAKE:   { slug: 'snake', color: '%231e3a8a' },
+      BOUNTY:        { slug: 'wanted-poster', color: '%23a16207' },
+      FINALE:        { slug: 'vortex', color: '%23a21caf' }
+    };
+
+    const ROLE_ART_MAP = {
+      SHERIFF:  { slug: 'sheriff-badge', color: '%23b45309' },
+      DEPUTY:   { slug: 'police-badge', color: '%231d4ed8' },
+      OUTLAW:   { slug: 'bandit', color: '%23b91c1c' },
+      RENEGADE: { slug: 'hooded-figure', color: '%23581c87' },
+      FREE:     { slug: 'crossed-pistols', color: '%2378350f' }
+    };
+
+    function getWeaponArtSpec(card) {
+      if (card.volcanic) return { slug: 'revolver', color: '%23991b1b' };
+      if (card.shotgun) return { slug: 'sawed-off-shotgun', color: '%231e3a8a' };
+      if (card.lemat) return { slug: 'pistol-gun', color: '%231e3a8a' };
+      if ((card.range || 1) >= 3) return { slug: 'winchester-rifle', color: '%231e3a8a' };
+      return { slug: 'revolver', color: '%231e40af' };
+    }
+
+    function renderCardArt(card, sizeCls = 'w-10 h-10') {
+      if (!card) return '';
+      const spec = card.code === 'WEAPON'
+        ? getWeaponArtSpec(card)
+        : (CARD_ART_MAP[card.code] || (card.name === '뱅!' ? CARD_ART_MAP.BANG : null));
+      const fallback = card.icon || '🃏';
+      if (!spec) return `<span class="inline-block leading-none">${fallback}</span>`;
+      const url = `https://api.iconify.design/game-icons/${spec.slug}.svg?color=${spec.color}`;
+      return `<img src="${url}" alt="${escapeHtml(card.name || '')}" loading="lazy" class="${sizeCls} mx-auto object-contain drop-shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${fallback}</span>`;
+    }
+
+    function renderRoleArt(role, sizeCls = 'w-10 h-10') {
+      if (!role) return '';
+      const spec = ROLE_ART_MAP[role.id] || ROLE_ART_MAP.FREE;
+      const url = `https://api.iconify.design/game-icons/${spec.slug}.svg?color=${spec.color}`;
+      return `<img src="${url}" alt="${escapeHtml(role.name || '')}" loading="lazy" class="${sizeCls} mx-auto object-contain drop-shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${role.icon || '⭐'}</span>`;
+    }
+
+    function renderCharArt(charObj, sizeCls = 'w-9 h-9') {
+      if (!charObj) return '';
+      const seed = encodeURIComponent(`BangWest_${charObj.id || charObj.name}`);
+      const isLegend = String(charObj.id || '').startsWith('LEG_');
+      const bg = isLegend ? 'fde68a' : 'e7d3b0';
+      const url = `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=${bg}&radius=16`;
+      return `<img src="${url}" alt="${escapeHtml(charObj.name || '')}" loading="lazy" class="${sizeCls} mx-auto rounded-md object-cover border border-amber-900/40 shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${charObj.icon || '🤠'}</span>`;
+    }
+
+    function renderPlayerCharArt(player, sizeCls = 'w-8 h-8') {
+      const list = getPlayerCharacters(player);
+      if (list.length <= 1) return renderCharArt(list[0], sizeCls);
+      return `<div class="flex items-center justify-center gap-0.5">${list.map(c => renderCharArt(c, 'w-6 h-6')).join('')}</div>`;
+    }
+
     function getCharDisplayDesc(player) {
       const list = getPlayerCharacters(player);
       return list.map(c => list.length > 1 ? `[${c.name}] ${c.desc}` : c.desc).join(' / ');
@@ -3440,10 +3542,11 @@
         if (slot) {
           const isMe = isMeSlot;
           const avIcon = slotProf?.avatar || slot.avatar || (slot.isAI ? '🤖' : '🤠');
+          const avImg = slotProf?.avatarImg || (slot.isAI ? 'https://api.dicebear.com/9.x/bottts/svg?seed=BangAI_' + idx + '&backgroundColor=d1fae5' : COSMETIC_CATALOG.avatar[0].img);
           const subScore = (!slot.isAI && slotProf) ? ` · 🏆 ${slotProf.score || 0}점 · ${slotProf.wins || 0}승` : '';
           card.innerHTML = `
             <button type="button" onclick="openWaitingSlotProfile(${idx})" class="flex items-center gap-2.5 text-left min-w-0 flex-1 hover:opacity-90 transition cursor-pointer" title="프로필 카드 보기">
-              <span class="w-10 h-10 rounded-full bg-amber-900/60 border-2 ${frameCls} flex items-center justify-center text-lg font-black text-amber-300 flex-shrink-0">${avIcon}</span>
+              <span class="w-10 h-10 rounded-full bg-amber-900/60 border-2 ${frameCls} flex items-center justify-center text-lg font-black text-amber-300 flex-shrink-0 overflow-hidden">${renderAvatarImgHtml(avImg, avIcon, 'w-full h-full')}</span>
               <div class="min-w-0">
                 <div class="text-sm font-bold text-amber-100 truncate">${idx + 1}P · ${slot.name} ${isMe ? '(나)' : ''}</div>
                 <div class="text-[11px] text-stone-400 truncate">${slot.isHost ? '👑 방장' : (slot.isAI ? '🤖 AI 총잡이' : '🤠 참가자')}${subScore}</div>
@@ -3677,7 +3780,7 @@
       revealedEl.innerHTML = `
         <div class="bang-card-inner items-center justify-between py-4 px-3">
           <div class="text-xs font-black tracking-widest text-amber-800">${myRole.en}</div>
-          <div class="text-6xl">${myRole.icon}</div>
+          <div class="my-1">${renderRoleArt(myRole, 'w-20 h-20')}</div>
           <div>
             <div class="text-xl font-black text-stone-900">${myRole.name}</div>
             <div class="text-[11px] text-stone-700 mt-1 leading-tight">${myRole.desc}</div>
@@ -3754,7 +3857,7 @@
               <span class="text-sm font-black text-stone-900">${ch.name}</span>
               <span class="text-xs font-black text-amber-700">${'🔫'.repeat(Math.min(finalHp, 5))} ${finalHp}</span>
             </div>
-            <div class="text-5xl text-center my-2">${ch.icon}</div>
+            <div class="my-1.5 flex justify-center">${renderCharArt(ch, 'w-20 h-20 sm:w-24 sm:h-24')}</div>
             <div class="text-xs text-stone-800 leading-snug bg-amber-900/10 p-2 rounded-lg card-desc-text">${ch.desc}</div>
           </div>`;
         wrap.appendChild(btn);
@@ -4398,7 +4501,7 @@
         discSlot.innerHTML = `
           <div class="bang-card-inner items-center justify-between text-center">
             <div class="text-[11px] font-black leading-tight">${topDiscard.name}</div>
-            <div class="text-3xl">${topDiscard.icon}</div>
+            <div class="flex items-center justify-center">${renderCardArt(topDiscard, 'w-12 h-12')}</div>
             <div class="text-[10px] font-bold ${topDiscard.suit === '♥' || topDiscard.suit === '♦' ? 'text-red-600' : 'text-stone-900'}">${topDiscard.suit}${topDiscard.rank}</div>
           </div>`;
       } else {
@@ -4455,7 +4558,7 @@
             <div class="bang-card w-full h-full">
               <div class="bang-card-inner items-center justify-between text-center py-1">
                 <div class="text-[8px] font-black tracking-tight text-amber-900">${p.role.en}</div>
-                <div class="text-2xl leading-none">${p.role.icon}</div>
+                <div class="flex items-center justify-center">${renderRoleArt(p.role, 'w-9 h-9')}</div>
                 <div class="text-[10px] font-black text-stone-900">${p.role.name}</div>
               </div>
             </div>`;
@@ -4481,7 +4584,7 @@
                 <span class="text-[8.5px] font-black leading-none truncate" title="${getCharDisplayName(p)}">${getCharDisplayName(p)}</span>
                 <span class="text-[8px] font-black text-amber-700 flex-shrink-0">${p.maxHp}🔫</span>
               </div>
-              <div class="text-lg text-center leading-none">${getCharDisplayIcons(p)}</div>
+              <div class="flex items-center justify-center my-0.5">${renderPlayerCharArt(p, 'w-9 h-9')}</div>
               ${showReady
                 ? `<div class="text-[7px] font-black text-emerald-950 bg-emerald-300/95 rounded px-1 py-0.5 text-center truncate" title="${getCharDisplayDesc(p)}">${readyMsg}</div>`
                 : `<div class="text-[7.5px] leading-tight text-stone-800 line-clamp-3 text-center card-desc-text" title="${showAbility ? getCharDisplayDesc(p) : '능력 미공개'}">${showAbility ? getCharDisplayDesc(p) : '🔒 능력 미공개'}</div>`}
@@ -4496,7 +4599,7 @@
             <div class="bang-card card-blue w-full h-full">
               <div class="bang-card-inner items-center justify-between text-center py-1">
                 <div class="text-[9px] font-black text-blue-950 truncate w-full">${weapon.name}</div>
-                <div class="text-xl leading-none">${weapon.icon}</div>
+                <div class="flex items-center justify-center">${renderCardArt(weapon, 'w-9 h-9')}</div>
                 <div class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[8px] font-black">사거리 ${weapon.range}</div>
               </div>
             </div>`;
@@ -4586,15 +4689,15 @@
            (me.role.team === 'OUT' && p.role.team === 'OUT'));
 
         const roleHtml = canSeeRole(G.mySeatIndex, p)
-          ? `<div class="bang-card w-full h-full"><div class="bang-card-inner items-center justify-between text-center py-1"><div class="text-[8px] font-black text-amber-900">${p.role.en}</div><div class="text-2xl leading-none">${p.role.icon}</div><div class="text-[10px] font-black text-stone-900">${p.role.name}</div></div></div>`
+          ? `<div class="bang-card w-full h-full"><div class="bang-card-inner items-center justify-between text-center py-1"><div class="text-[8px] font-black text-amber-900">${p.role.en}</div><div class="flex items-center justify-center">${renderRoleArt(p.role, 'w-9 h-9')}</div><div class="text-[10px] font-black text-stone-900">${p.role.name}</div></div></div>`
           : `<div class="bang-card card-role-back w-full h-full"><div class="bang-card-inner items-center justify-center text-center"><div class="text-2xl">⭐</div><div class="text-[9px] font-bold text-amber-300/80 mt-0.5">미공개</div></div></div>`;
 
         const showAbility = G.settings.revealCharAbilities || p.abilityRevealed || (!G.isSpectator && idx === G.mySeatIndex);
-        const charHtml = `<div class="bang-card card-char w-full h-full"><div class="bang-card-inner justify-between p-1"><div class="flex items-center justify-between gap-0.5"><span class="text-[8.5px] font-black leading-none truncate" title="${getCharDisplayName(p)}">${getCharDisplayName(p)}</span><span class="text-[8px] font-black text-amber-700 flex-shrink-0">${p.maxHp}🔫</span></div><div class="text-lg text-center leading-none">${getCharDisplayIcons(p)}</div><div class="text-[8px] card-desc-text text-stone-800 line-clamp-3 text-center">${showAbility ? getCharDisplayDesc(p) : '🔒 능력 미공개'}</div></div></div>`;
+        const charHtml = `<div class="bang-card card-char w-full h-full"><div class="bang-card-inner justify-between p-1"><div class="flex items-center justify-between gap-0.5"><span class="text-[8.5px] font-black leading-none truncate" title="${getCharDisplayName(p)}">${getCharDisplayName(p)}</span><span class="text-[8px] font-black text-amber-700 flex-shrink-0">${p.maxHp}🔫</span></div><div class="flex items-center justify-center">${renderPlayerCharArt(p, 'w-9 h-9')}</div><div class="text-[8px] card-desc-text text-stone-800 line-clamp-3 text-center">${showAbility ? getCharDisplayDesc(p) : '🔒 능력 미공개'}</div></div></div>`;
 
         const weapon = p.equipment.find(e => e.code === 'WEAPON');
         const weaponHtml = weapon
-          ? `<div class="bang-card card-blue w-full h-full"><div class="bang-card-inner items-center justify-between text-center py-1"><div class="text-[9px] font-black text-blue-950 truncate w-full">${weapon.name}</div><div class="text-xl leading-none">${weapon.icon}</div><div class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[8px] font-black">사거리 ${weapon.range}</div></div></div>`
+          ? `<div class="bang-card card-blue w-full h-full"><div class="bang-card-inner items-center justify-between text-center py-1"><div class="text-[9px] font-black text-blue-950 truncate w-full">${weapon.name}</div><div class="flex items-center justify-center">${renderCardArt(weapon, 'w-9 h-9')}</div><div class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[8px] font-black">사거리 ${weapon.range}</div></div></div>`
           : `<div class="w-full h-full rounded-lg border border-dashed border-amber-900/45 bg-amber-950/15 flex flex-col items-center justify-center text-center p-1"><span class="text-[9px] font-bold text-amber-950/75">콜트 .45</span><span class="text-[8px] text-amber-950/65 mt-0.5">사거리 1</span></div>`;
 
         const fronts = p.equipment.filter(e => e.code !== 'WEAPON');
@@ -4977,7 +5080,7 @@
               <span class="text-[11px] font-black leading-tight truncate text-stone-950">${card.name}</span>
               ${card.range ? `<span class="w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] font-black flex items-center justify-center flex-shrink-0">${card.range}</span>` : ''}
             </div>
-            <div class="text-2xl sm:text-3xl text-center leading-none my-0.5">${card.icon}</div>
+            <div class="flex items-center justify-center my-0.5">${renderCardArt(card, 'w-10 h-10 sm:w-12 sm:h-12')}</div>
             <div class="text-[9px] card-desc-text text-stone-800 text-center line-clamp-2 px-0.5">${highlightCardDesc(card.desc)}</div>
             <div class="flex items-center justify-between border-t border-stone-900/15 pt-0.5 mt-0.5">
               <span class="text-[10px] font-black ${isRedSuit ? 'text-red-600' : 'text-stone-950'}">${card.suit}${card.rank}</span>
@@ -7877,7 +7980,7 @@
           el.innerHTML = `
             <div class="bang-card-inner justify-between text-center">
               <div class="text-[10px] font-black">${card.name}</div>
-              <div class="text-3xl">${card.icon || '🃏'}</div>
+              <div class="flex items-center justify-center">${renderCardArt(card, 'w-11 h-11')}</div>
               <div class="text-[9px] font-bold">${card.suit || ''}${card.rank || ''}</div>
             </div>`;
         }
@@ -8089,7 +8192,7 @@
             btn.innerHTML = `
               <div class="bang-card-inner justify-between text-center">
                 <div class="text-xs font-black">${opt.card.name}</div>
-                <div class="text-3xl">${opt.card.icon}</div>
+                <div class="flex items-center justify-center">${renderCardArt(opt.card, 'w-12 h-12')}</div>
                 <div class="text-[9px] text-stone-700 leading-tight">${opt.card.desc}</div>
                 <div class="text-[10px] font-black">${opt.card.suit}${opt.card.rank}</div>
               </div>`;
@@ -8557,47 +8660,81 @@
     const COSMETIC_CATALOG = {
       emojiSet: [
         { id: 'default', name: '기본 이모지', cost: 0, preview: '🤠🔫😂😱😡🍺', emotes: [] },
-        { id: 'vip_west', name: '서부 VIP 이모지 팩', cost: 80, preview: '🦅🌵🎰💣🐎👑', emotes: ['🦅','🌵','🎰','💣','🐎','👑'] },
-        { id: 'neon_pro', name: '네온 프리미엄 이모지 팩', cost: 150, preview: '⚡💎🔥🌌👻🐉', emotes: ['⚡','💎','🔥','🌌','👻','🐉'] }
+        { id: 'vip_west', name: '서부 VIP 이모지 팩', cost: 60, preview: '🦅🌵🎰💣🐎👑', emotes: ['🦅','🌵','🎰','💣','🐎','👑'] },
+        { id: 'neon_pro', name: '네온 프리미엄 팩', cost: 80, preview: '⚡💎🔥🌌👻🐉', emotes: ['⚡','💎','🔥','🌌','👻','🐉'] },
+        { id: 'gold_casino', name: '황금 카지노 팩', cost: 90, preview: '🃏🎲💰🪙🥂🏆', emotes: ['🃏','🎲','💰','🪙','🥂','🏆'] },
+        { id: 'outlaw_skull', name: '무법자 해골 팩', cost: 100, preview: '☠️🗡️🧨🩸⛓️🏴‍☠️', emotes: ['☠️','🗡️','🧨','🩸','⛓️','🏴‍☠️'] },
+        { id: 'sheriff_law', name: '보안관 정의 팩', cost: 100, preview: '⭐🛡️⚖️🎖️🔔🫡', emotes: ['⭐','🛡️','⚖️','🎖️','🔔','🫡'] },
+        { id: 'fiesta_mx', name: '멕시코 축제 팩', cost: 110, preview: '🌮🌶️🎸🎉💃🥃', emotes: ['🌮','🌶️','🎸','🎉','💃','🥃'] },
+        { id: 'desert_wild', name: '사막 야생 팩', cost: 120, preview: '🦂🐍🦎🦬🐺☀️', emotes: ['🦂','🐍','🦎','🦬','🐺','☀️'] },
+        { id: 'legend_myth', name: '전설의 신화 팩', cost: 150, preview: '🦄🦅🦁🐲⚔️🔱', emotes: ['🦄','🦅','🦁','🐲','⚔️','🔱'] },
+        { id: 'cosmic_cowboy', name: '우주 카우보이 팩', cost: 180, preview: '🚀🛸🪐☄️🌠👾', emotes: ['🚀','🛸','🪐','☄️','🌠','👾'] },
+        { id: 'royal_crown', name: '로얄 황실 팩', cost: 220, preview: '👑💍💎🦚🏰✨', emotes: ['👑','💍','💎','🦚','🏰','✨'] }
       ],
       chatColor: [
         { id: 'default', name: '기본 화이트', cost: 0, hex: '#f5f5f4', preview: '기본 채팅 색상' },
-        { id: 'gold', name: '황금 보안관', cost: 60, hex: '#fde047', preview: '황금빛 채팅 텍스트' },
-        { id: 'emerald', name: '에메랄드 선인장', cost: 60, hex: '#6ee7b7', preview: '청량한 초록빛 채팅' },
-        { id: 'sky', name: '서부 하늘빛', cost: 60, hex: '#7dd3fc', preview: '시원한 하늘빛 채팅' },
-        { id: 'rose', name: '크림슨 로즈', cost: 90, hex: '#fda4af', preview: '강렬한 장밋빛 채팅' },
-        { id: 'purple', name: '미스틱 퍼플', cost: 120, hex: '#d8b4fe', preview: '신비로운 보랏빛 채팅' }
+        { id: 'gold', name: '황금 보안관', cost: 50, hex: '#fde047', preview: '황금빛 채팅 텍스트' },
+        { id: 'emerald', name: '에메랄드 선인장', cost: 50, hex: '#6ee7b7', preview: '청량한 초록빛 채팅' },
+        { id: 'sky', name: '서부 하늘빛', cost: 50, hex: '#7dd3fc', preview: '시원한 하늘빛 채팅' },
+        { id: 'rose', name: '크림슨 로즈', cost: 70, hex: '#fda4af', preview: '강렬한 장밋빛 채팅' },
+        { id: 'purple', name: '미스틱 퍼플', cost: 80, hex: '#d8b4fe', preview: '신비로운 보랏빛 채팅' },
+        { id: 'sunset', name: '석양 오렌지', cost: 80, hex: '#fdba74', preview: '따뜻한 황혼빛 채팅' },
+        { id: 'mint', name: '민트 브리즈', cost: 90, hex: '#5eead4', preview: '시원한 민트빛 채팅' },
+        { id: 'cherry', name: '체리 핑크', cost: 100, hex: '#f472b6', preview: '화사한 핑크빛 채팅' },
+        { id: 'lime', name: '독사 라임 네온', cost: 120, hex: '#bef264', preview: '강렬한 네온 라임 채팅' },
+        { id: 'diamond', name: '다이아몬드 시안', cost: 150, hex: '#22d3ee', preview: '찬란한 다이아빛 채팅' }
       ],
       avatar: [
-        { id: 'default', name: '기본 총잡이', cost: 0, icon: '🤠', preview: '🤠 기본 프로필' },
-        { id: 'eagle', name: '황금 독수리', cost: 50, icon: '🦅', preview: '🦅 서부의 매' },
-        { id: 'skull', name: '무법자 해골', cost: 70, icon: '💀', preview: '💀 무법자 상징' },
-        { id: 'crown', name: '황금 왕관', cost: 120, icon: '👑', preview: '👑 챔피언 프로필' },
-        { id: 'dragon', name: '전설의 드래곤', cost: 180, icon: '🐉', preview: '🐉 전설 등급' },
-        { id: 'hat', name: '신사 모자', cost: 90, icon: '🎩', preview: '🎩 살롱 신사' }
+        { id: 'default', name: '기본 총잡이', cost: 0, icon: '🤠', img: 'https://api.dicebear.com/9.x/adventurer/svg?seed=BangDefaultCowboy&backgroundColor=e7d3b0', preview: '기본 서부 총잡이' },
+        { id: 'sheriff_pro', name: '황금 보안관', cost: 50, icon: '⭐', img: 'https://api.dicebear.com/9.x/adventurer/svg?seed=BangSheriffGold&backgroundColor=fde68a', preview: '정의의 황금 보안관' },
+        { id: 'red_outlaw', name: '붉은 무법자', cost: 60, icon: '💀', img: 'https://api.dicebear.com/9.x/adventurer/svg?seed=BangRedOutlaw&backgroundColor=fecaca', preview: '현상수배 무법자' },
+        { id: 'shadow_renegade', name: '그림자 배신자', cost: 70, icon: '🦅', img: 'https://api.dicebear.com/9.x/adventurer/svg?seed=BangShadowRenegade&backgroundColor=ddd6fe', preview: '고독한 배신자' },
+        { id: 'saloon_gent', name: '살롱의 신사', cost: 80, icon: '🎩', img: 'https://api.dicebear.com/9.x/notionists/svg?seed=BangSaloonGent&backgroundColor=fef3c7', preview: '세련된 살롱 신사' },
+        { id: 'desert_queen', name: '사막의 여걸', cost: 90, icon: '🌹', img: 'https://api.dicebear.com/9.x/lorelei/svg?seed=BangDesertQueen&backgroundColor=fbcfe8', preview: '서부의 전설 여걸' },
+        { id: 'pixel_gunner', name: '픽셀 건맨', cost: 100, icon: '🔫', img: 'https://api.dicebear.com/9.x/pixel-art/svg?seed=BangPixelGunner&backgroundColor=bae6fd', preview: '레트로 도트 총잡이' },
+        { id: 'iron_bot', name: '스팀펑크 로봇', cost: 120, icon: '🤖', img: 'https://api.dicebear.com/9.x/bottts/svg?seed=BangSteamBot&backgroundColor=d1fae5', preview: '서부 기계 총잡이' },
+        { id: 'wild_bandit', name: '황야의 약탈자', cost: 140, icon: '🐎', img: 'https://api.dicebear.com/9.x/adventurer/svg?seed=BangWildBandit&backgroundColor=fed7aa', preview: '질풍의 황야 약탈자' },
+        { id: 'legend_dragon', name: '전설의 드래곤 헌터', cost: 180, icon: '🐉', img: 'https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=BangDragonHunter&backgroundColor=e9d5ff', preview: '전설 등급 헌터' },
+        { id: 'royal_champ', name: '황금 챔피언', cost: 220, icon: '👑', img: 'https://api.dicebear.com/9.x/lorelei/svg?seed=BangRoyalChampion&backgroundColor=fef08a', preview: '최고 등급 챔피언' }
       ],
       frame: [
         { id: 'default', name: '기본 테두리', cost: 0, cls: 'border-amber-900/70', preview: '기본 마호가니 테두리' },
-        { id: 'gold', name: '황금빛 테두리', cost: 100, cls: 'border-yellow-400 ring-2 ring-yellow-400/60', preview: '화려한 황금빛 프레임' },
-        { id: 'emerald', name: '에메랄드 테두리', cost: 100, cls: 'border-emerald-400 ring-2 ring-emerald-400/60', preview: '빛나는 에메랄드 프레임' },
-        { id: 'crimson', name: '크림슨 테두리', cost: 140, cls: 'border-red-500 ring-2 ring-red-500/60', preview: '강렬한 붉은 프레임' },
-        { id: 'neon', name: '네온 퍼플 테두리', cost: 200, cls: 'border-fuchsia-400 ring-2 ring-fuchsia-400/70', preview: '프리미엄 네온 프레임' }
+        { id: 'gold', name: '황금빛 테두리', cost: 60, cls: 'border-yellow-400 ring-2 ring-yellow-400/60', preview: '화려한 황금빛 프레임' },
+        { id: 'emerald', name: '에메랄드 테두리', cost: 70, cls: 'border-emerald-400 ring-2 ring-emerald-400/60', preview: '빛나는 에메랄드 프레임' },
+        { id: 'sky', name: '스카이 블루 테두리', cost: 70, cls: 'border-sky-400 ring-2 ring-sky-400/60', preview: '청량한 하늘빛 프레임' },
+        { id: 'sunset', name: '석양 오렌지 테두리', cost: 90, cls: 'border-orange-400 ring-2 ring-orange-400/60', preview: '불타는 석양 프레임' },
+        { id: 'crimson', name: '크림슨 테두리', cost: 110, cls: 'border-red-500 ring-2 ring-red-500/60', preview: '강렬한 붉은 프레임' },
+        { id: 'rose', name: '로즈 핑크 테두리', cost: 120, cls: 'border-pink-400 ring-2 ring-pink-400/60', preview: '우아한 장밋빛 프레임' },
+        { id: 'silver', name: '실버 스틸 테두리', cost: 130, cls: 'border-slate-300 ring-2 ring-slate-300/60', preview: '차가운 강철 프레임' },
+        { id: 'viper', name: '독사 라임 테두리', cost: 150, cls: 'border-lime-400 ring-2 ring-lime-400/60', preview: '날카로운 독사 프레임' },
+        { id: 'neon', name: '네온 퍼플 테두리', cost: 180, cls: 'border-fuchsia-400 ring-2 ring-fuchsia-400/70', preview: '프리미엄 네온 프레임' },
+        { id: 'diamond', name: '다이아몬드 테두리', cost: 220, cls: 'border-cyan-300 ring-2 ring-cyan-300/80', preview: '💎 최상위 다이아 프레임' }
       ],
       cardBg: [
         { id: 'default', name: '서부 수배서 (기본)', cost: 0, cls: 'bg-gradient-to-b from-amber-950 to-stone-950', preview: '🏜️ 클래식 서부 배경' },
-        { id: 'sunset', name: '붉은 석양', cost: 90, cls: 'bg-gradient-to-b from-orange-900 via-red-950 to-stone-950', preview: '🌅 황혼의 결투장' },
-        { id: 'midnight', name: '한밤의 살롱', cost: 110, cls: 'bg-gradient-to-b from-slate-900 via-indigo-950 to-black', preview: '🌙 짙은 밤하늘 배경' },
-        { id: 'emerald_oasis', name: '에메랄드 오아시스', cost: 110, cls: 'bg-gradient-to-b from-emerald-950 via-teal-950 to-stone-950', preview: '🌵 사막의 오아시스' },
+        { id: 'sunset', name: '붉은 석양', cost: 70, cls: 'bg-gradient-to-b from-orange-900 via-red-950 to-stone-950', preview: '🌅 황혼의 결투장' },
+        { id: 'midnight', name: '한밤의 살롱', cost: 80, cls: 'bg-gradient-to-b from-slate-900 via-indigo-950 to-black', preview: '🌙 짙은 밤하늘 배경' },
+        { id: 'emerald_oasis', name: '에메랄드 오아시스', cost: 90, cls: 'bg-gradient-to-b from-emerald-950 via-teal-950 to-stone-950', preview: '🌵 사막의 오아시스' },
+        { id: 'blood_canyon', name: '핏빛 협곡', cost: 100, cls: 'bg-gradient-to-b from-red-900 via-rose-950 to-stone-950', preview: '🩸 무법자의 협곡' },
+        { id: 'glacier', name: '빙하 계곡', cost: 110, cls: 'bg-gradient-to-b from-cyan-900 via-sky-950 to-slate-950', preview: '❄️ 차가운 설원 배경' },
+        { id: 'cherry_canyon', name: '벚꽃 협곡', cost: 120, cls: 'bg-gradient-to-b from-pink-900 via-rose-950 to-stone-950', preview: '🌸 화사한 분홍 배경' },
+        { id: 'viper_swamp', name: '독사의 늪', cost: 130, cls: 'bg-gradient-to-b from-lime-950 via-emerald-950 to-stone-950', preview: '🐍 맹독 초록 배경' },
         { id: 'royal_gold', name: '황금 제국', cost: 160, cls: 'bg-gradient-to-b from-yellow-800/90 via-amber-950 to-stone-950', preview: '👑 찬란한 황금빛 배경' },
-        { id: 'cosmic', name: '미스틱 우주', cost: 200, cls: 'bg-gradient-to-b from-fuchsia-950 via-purple-950 to-black', preview: '🌌 전설의 은하수 배경' }
+        { id: 'velvet_royal', name: '황실 벨벳', cost: 180, cls: 'bg-gradient-to-b from-violet-900 via-purple-950 to-stone-950', preview: '🎭 고귀한 황실 배경' },
+        { id: 'cosmic', name: '미스틱 우주', cost: 220, cls: 'bg-gradient-to-b from-fuchsia-950 via-purple-950 to-black', preview: '🌌 전설의 은하수 배경' }
       ],
       cardFrame: [
         { id: 'default', name: '기본 가죽 테두리', cost: 0, cls: 'border-amber-500 shadow-amber-500/30', preview: '기본 수배서 테두리' },
-        { id: 'gold', name: '황금 보안관 테두리', cost: 100, cls: 'border-yellow-400 shadow-yellow-400/40', preview: '황금빛 광택 테두리' },
-        { id: 'crimson', name: '피의 무법자 테두리', cost: 120, cls: 'border-red-500 shadow-red-500/40', preview: '강렬한 붉은 테두리' },
-        { id: 'emerald', name: '에메랄드 테두리', cost: 120, cls: 'border-emerald-400 shadow-emerald-400/40', preview: '에메랄드 보석 테두리' },
-        { id: 'neon', name: '네온 퍼플 테두리', cost: 180, cls: 'border-fuchsia-400 shadow-fuchsia-500/50', preview: '화려한 네온 테두리' },
-        { id: 'diamond', name: '다이아몬드 테두리', cost: 220, cls: 'border-cyan-300 shadow-cyan-400/50', preview: '💎 최상위 다이아 테두리' }
+        { id: 'gold', name: '황금 보안관 테두리', cost: 70, cls: 'border-yellow-400 shadow-yellow-400/40', preview: '황금빛 광택 테두리' },
+        { id: 'crimson', name: '피의 무법자 테두리', cost: 80, cls: 'border-red-500 shadow-red-500/40', preview: '강렬한 붉은 테두리' },
+        { id: 'emerald', name: '에메랄드 테두리', cost: 90, cls: 'border-emerald-400 shadow-emerald-400/40', preview: '에메랄드 보석 테두리' },
+        { id: 'sunset_fire', name: '선셋 파이어 테두리', cost: 100, cls: 'border-orange-400 shadow-orange-500/40', preview: '타오르는 주황 테두리' },
+        { id: 'sky_ice', name: '스카이 아이스 테두리', cost: 110, cls: 'border-sky-400 shadow-sky-400/40', preview: '시원한 얼음 테두리' },
+        { id: 'rose_gold', name: '로즈 골드 테두리', cost: 120, cls: 'border-pink-400 shadow-pink-400/40', preview: '우아한 로즈골드 테두리' },
+        { id: 'steel_silver', name: '스틸 실버 테두리', cost: 140, cls: 'border-slate-300 shadow-slate-300/40', preview: '단단한 은빛 테두리' },
+        { id: 'viper_lime', name: '독사 라임 테두리', cost: 160, cls: 'border-lime-400 shadow-lime-400/40', preview: '형광 라임 테두리' },
+        { id: 'neon', name: '네온 퍼플 테두리', cost: 190, cls: 'border-fuchsia-400 shadow-fuchsia-500/50', preview: '화려한 네온 테두리' },
+        { id: 'diamond', name: '다이아몬드 테두리', cost: 230, cls: 'border-cyan-300 shadow-cyan-400/50', preview: '💎 최상위 다이아 테두리' }
       ]
     };
 
@@ -8624,6 +8761,16 @@
       return COSMETIC_CATALOG.avatar.find(x => x.id === id)?.icon || '🤠';
     }
 
+    function getEquippedAvatarImg() {
+      const id = Account.user?.equipped?.avatar || 'default';
+      return COSMETIC_CATALOG.avatar.find(x => x.id === id)?.img || COSMETIC_CATALOG.avatar[0].img;
+    }
+
+    function renderAvatarImgHtml(imgUrl, fallbackIcon = '🤠', sizeCls = 'w-full h-full') {
+      if (!imgUrl) return `<span>${fallbackIcon}</span>`;
+      return `<img src="${imgUrl}" alt="avatar" loading="lazy" class="${sizeCls} rounded-full object-cover select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none">${fallbackIcon}</span>`;
+    }
+
     function getEquippedFrameClass() {
       const id = Account.user?.equipped?.frame || 'default';
       return COSMETIC_CATALOG.frame.find(x => x.id === id)?.cls || 'border-amber-900/70';
@@ -8648,6 +8795,7 @@
       return {
         name: nick,
         avatar: getEquippedAvatarIcon(),
+        avatarImg: getEquippedAvatarImg(),
         avatarFrame: getEquippedFrameClass(),
         cardBg: getEquippedCardBgClass(),
         cardFrame: getEquippedCardFrameClass(),
@@ -8676,8 +8824,9 @@
 
       if (box) box.className = `w-full max-w-xs rounded-3xl border-4 p-5 text-center shadow-2xl relative ${bgCls} ${cfCls}`;
       if (av) {
-        av.className = `w-24 h-24 mx-auto rounded-full border-4 ${afCls} flex items-center justify-center text-5xl bg-stone-900/90 shadow-lg`;
-        av.innerText = p.avatar || '🤠';
+        av.className = `w-24 h-24 mx-auto rounded-full border-4 ${afCls} flex items-center justify-center text-5xl bg-stone-900/90 shadow-lg overflow-hidden`;
+        const avImg = p.avatarImg || (p.avatar === '🤖' ? 'https://api.dicebear.com/9.x/bottts/svg?seed=BangAI&backgroundColor=d1fae5' : COSMETIC_CATALOG.avatar[0].img);
+        av.innerHTML = renderAvatarImgHtml(avImg, p.avatar || '🤠', 'w-full h-full');
       }
       if (nameEl) nameEl.innerText = p.name || '총잡이';
       if (subEl) subEl.innerText = p.isGuest ? '🌵 게스트 (기록 미저장)' : `🏆 ${p.score || 0}점 · 💎 ${p.points || 0}P`;
@@ -8685,7 +8834,7 @@
 
       const allChars = getAllPlayableCharacters();
       const favChar = allChars.find(c => c.id === p.favCharId) || allChars[0];
-      if (favIcon) favIcon.innerText = favChar?.icon || '🔫';
+      if (favIcon) favIcon.innerHTML = renderCharArt(favChar, 'w-11 h-11');
       if (favName) favName.innerText = favChar?.name || '윌리 더 키드';
       if (selfActs) selfActs.classList.toggle('hidden', !isSelf);
 
@@ -8780,12 +8929,13 @@
 
       if (Account.user) {
         const av = getEquippedAvatarIcon();
+        const avImg = getEquippedAvatarImg();
         const frameCls = getEquippedFrameClass();
         if (btn) btn.innerText = `${av} ${Account.user.username}`;
         if (nickInput && !nickInput.value.trim()) nickInput.value = Account.user.username;
         if (miniAv) {
-          miniAv.innerText = av;
-          miniAv.className = `w-10 h-10 rounded-full border-2 ${frameCls} bg-stone-950 flex items-center justify-center text-2xl flex-shrink-0`;
+          miniAv.innerHTML = renderAvatarImgHtml(avImg, av, 'w-full h-full');
+          miniAv.className = `w-10 h-10 rounded-full border-2 ${frameCls} bg-stone-950 flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden`;
         }
         if (miniName) miniName.innerText = Account.user.username;
         if (miniScore) miniScore.innerText = `🏆 ${Account.user.score || 0}점`;
@@ -8794,8 +8944,8 @@
       } else {
         if (btn) btn.innerText = '👤 로그인';
         if (miniAv) {
-          miniAv.innerText = '🤠';
-          miniAv.className = 'w-10 h-10 rounded-full border-2 border-amber-500 bg-stone-950 flex items-center justify-center text-2xl flex-shrink-0';
+          miniAv.innerHTML = renderAvatarImgHtml(COSMETIC_CATALOG.avatar[0].img, '🤠', 'w-full h-full');
+          miniAv.className = 'w-10 h-10 rounded-full border-2 border-amber-500 bg-stone-950 flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden';
         }
         if (miniName) miniName.innerText = nickInput?.value.trim() || '게스트';
         if (miniScore) miniScore.innerText = '🏆 0점';
@@ -8864,7 +9014,8 @@
       document.getElementById('auth-logged-in-view')?.classList.toggle('hidden', !loggedIn);
       document.getElementById('auth-form-view')?.classList.toggle('hidden', loggedIn);
       if (loggedIn) {
-        document.getElementById('auth-profile-preview').innerText = getEquippedAvatarIcon();
+        const prevEl = document.getElementById('auth-profile-preview');
+        if (prevEl) prevEl.innerHTML = `<div class="w-16 h-16 mx-auto rounded-full border-2 ${getEquippedFrameClass()} overflow-hidden bg-stone-900 flex items-center justify-center">${renderAvatarImgHtml(getEquippedAvatarImg(), getEquippedAvatarIcon(), 'w-full h-full')}</div>`;
         document.getElementById('auth-user-name').innerText = Account.user.username;
         document.getElementById('auth-user-score').innerText = `${Account.user.score || 0}점`;
         document.getElementById('auth-user-points').innerText = `${Account.user.points || 0}P`;
@@ -9266,6 +9417,9 @@
           : (Account.shopCat === 'cardFrame' || Account.shopCat === 'frame'
             ? `text-sm py-1.5 px-2 bg-stone-950 rounded-lg text-center border-2 ${it.cls}`
             : 'text-sm py-1.5 px-2 bg-stone-950 rounded-lg text-center');
+        const previewBody = Account.shopCat === 'avatar' && it.img
+          ? `<div class="flex items-center justify-center gap-2.5 py-1"><div class="w-12 h-12 rounded-full border-2 border-amber-500 overflow-hidden bg-stone-900 flex-shrink-0">${renderAvatarImgHtml(it.img, it.icon || '🤠', 'w-full h-full')}</div><span class="text-xs text-stone-300 font-bold">${it.preview}</span></div>`
+          : it.preview;
         return `
           <div class="bg-stone-900 border border-stone-700 rounded-2xl p-3.5 flex flex-col justify-between gap-2">
             <div>
@@ -9273,7 +9427,7 @@
                 <span class="font-black text-amber-200">${it.name}</span>
                 <span class="font-black text-fuchsia-300">${it.cost === 0 ? '무료' : `💎 ${it.cost}P`}</span>
               </div>
-              <div class="${previewCls}" ${it.hex ? `style="color:${it.hex}"` : ''}>${it.preview}</div>
+              <div class="${previewCls}" ${it.hex ? `style="color:${it.hex}"` : ''}>${previewBody}</div>
             </div>
             <button onclick="buyCosmeticItem('${Account.shopCat}','${it.id}')" ${isOwned || !canBuy ? 'disabled' : ''}
               class="w-full py-1.5 rounded-xl font-black text-xs transition ${isOwned ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : (canBuy ? 'bg-fuchsia-500 hover:bg-fuchsia-400 text-stone-950' : 'bg-stone-800 text-stone-500')}">
@@ -9331,17 +9485,24 @@
       const listEl = document.getElementById('settings-equip-list');
       if (!listEl) return;
       const items = COSMETIC_CATALOG[cat] || [];
-      const owned = new Set(Account.user?.ownedItems || ['emojiSet:default', 'chatColor:default', 'avatar:default', 'frame:default']);
+      const owned = new Set(Account.user?.ownedItems || ['emojiSet:default', 'chatColor:default', 'avatar:default', 'frame:default', 'cardBg:default', 'cardFrame:default']);
       const curEquipped = Account.user?.equipped?.[cat] || 'default';
 
       listEl.innerHTML = items.map(it => {
         const isOwned = it.cost === 0 || owned.has(`${cat}:${it.id}`);
         const isEq = curEquipped === it.id;
+        const leftThumb = cat === 'avatar' && it.img
+          ? `<div class="w-9 h-9 rounded-full border border-amber-500 overflow-hidden bg-stone-950 flex-shrink-0">${renderAvatarImgHtml(it.img, it.icon || '🤠', 'w-full h-full')}</div>`
+          : (cat === 'cardBg' ? `<div class="w-9 h-9 rounded-lg border border-white/20 flex-shrink-0 ${it.cls}"></div>`
+          : ((cat === 'frame' || cat === 'cardFrame') ? `<div class="w-9 h-9 rounded-lg bg-stone-950 border-2 flex-shrink-0 ${it.cls}"></div>` : ''));
         return `
           <div class="bg-stone-900 border ${isEq ? 'border-amber-400' : 'border-stone-800'} rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-black text-amber-100">${it.name}</div>
-              <div class="text-[11px] text-stone-400" ${it.hex ? `style="color:${it.hex}"` : ''}>${it.preview}</div>
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${leftThumb}
+              <div class="min-w-0">
+                <div class="font-black text-amber-100 truncate">${it.name}</div>
+                <div class="text-[11px] text-stone-400 truncate" ${it.hex ? `style="color:${it.hex}"` : ''}>${it.preview}</div>
+              </div>
             </div>
             <button onclick="equipCosmeticItem('${cat}','${it.id}')" ${!isOwned ? 'disabled' : ''}
               class="px-3 py-1.5 rounded-lg font-black text-[11px] whitespace-nowrap ${isEq ? 'bg-emerald-600 text-white' : (isOwned ? 'bg-amber-500 hover:bg-amber-400 text-stone-950' : 'bg-stone-800 text-stone-500')}">

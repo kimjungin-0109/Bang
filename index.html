@@ -2,7 +2,13 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BangAi" />
+  <meta name="theme-color" content="#140b06" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"BangAi","short_name":"BangAi","start_url":".","display":"standalone","orientation":"portrait","background_color":"#140b06","theme_color":"#140b06","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2740%27 fill=%27%23140b06%27/%3E%3Ctext x=%2796%27 y=%27122%27 text-anchor=%27middle%27 font-size=%2796%27%3E%F0%9F%A4%A0%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
   <title>BangAi</title>
   <meta name="description" content="AI 카드게임" />
   <meta property="og:title" content="BangAi" />
@@ -29,9 +35,29 @@
     #screen-lobby, #screen-waiting, #screen-auth-gate { padding-top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)) !important; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      overscroll-behavior: none; overscroll-behavior-y: none;
+      touch-action: manipulation; -webkit-touch-callout: none;
       background: #140b06; color: #fef3c7;
       font-family: 'Noto Sans KR', sans-serif;
     }
+    #screen-game { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    #table-viewport { touch-action: none; }
+    @keyframes rankGoldPulse {
+      0%, 100% { box-shadow: 0 0 18px #facc15, 0 0 36px #f59e0b, inset 0 0 14px rgba(250,204,21,0.5); border-color: #fde047; }
+      50% { box-shadow: 0 0 30px #fef08a, 0 0 56px #eab308, inset 0 0 24px rgba(254,240,138,0.75); border-color: #ffffff; }
+    }
+    @keyframes rankSilverShimmer {
+      0%, 100% { box-shadow: 0 0 16px #38bdf8, 0 0 32px #e2e8f0, inset 0 0 14px rgba(186,230,253,0.45); border-color: #e0f2fe; }
+      50% { box-shadow: 0 0 28px #7dd3fc, 0 0 48px #ffffff, inset 0 0 22px rgba(224,242,254,0.7); border-color: #38bdf8; }
+    }
+    @keyframes rankBronzeFlame {
+      0%, 100% { box-shadow: 0 0 16px #fb923c, 0 0 30px #ea580c, inset 0 0 12px rgba(251,146,60,0.45); border-color: #fdba74; }
+      50% { box-shadow: 0 0 26px #f97316, 0 0 44px #ef4444, inset 0 0 20px rgba(253,186,116,0.7); border-color: #fef08a; }
+    }
+    .rank1-emperor-frame { animation: rankGoldPulse 2.2s ease-in-out infinite; background: linear-gradient(145deg, #422006 0%, #713f12 35%, #1c1917 70%, #854d0e 100%) !important; }
+    .rank2-platinum-frame { animation: rankSilverShimmer 2.4s ease-in-out infinite; background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 40%, #020617 75%, #0e7490 100%) !important; }
+    .rank3-phoenix-frame { animation: rankBronzeFlame 2.4s ease-in-out infinite; background: linear-gradient(145deg, #431407 0%, #7c2d12 40%, #1c1917 75%, #9a3412 100%) !important; }
+    .legend-gold-border { border: 3px solid #facc15 !important; box-shadow: 0 0 18px rgba(250,204,21,0.75) !important; }
     .font-western { font-family: 'Rye', 'Noto Sans KR', serif; }
 
     /* Classic Western Felt Table & Mahogany Rail */
@@ -533,6 +559,13 @@
   <!-- ==================== 1. UNIFIED SALOON LOBBY SCREEN ==================== -->
   <section id="screen-lobby" class="fixed inset-0 z-50 flex flex-col bg-[radial-gradient(ellipse_at_top,_#3b1f0d_0%,_#180c06_65%,_#0a0502_100%)] overflow-y-auto p-4 sm:p-8">
     <div class="max-w-4xl w-full mx-auto my-auto bg-stone-950/90 border-2 border-amber-700/70 rounded-3xl p-6 sm:p-8 shadow-2xl">
+      <div id="lobby-autosave-banner" class="hidden mb-4 p-3 rounded-2xl bg-emerald-950/80 border-2 border-emerald-400/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs sm:text-sm font-black text-emerald-100">🔄 새로고침 전 진행 중이던 라운드가 자동 저장되어 있습니다!</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="resumeAutoSavedRound()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-black text-xs">이어하기</button>
+          <button type="button" onclick="discardAutoSavedRound()" class="px-2.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-xs">삭제</button>
+        </div>
+      </div>
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-900/60 pb-5 mb-6">
         <div class="space-y-2.5">
           <!-- Brawl-style Compact Top-Left Profile Pill -->
@@ -603,13 +636,6 @@
         <span id="room-count-badge" class="text-xs text-stone-400">총 0개의 방</span>
       </div>
       <div id="room-list-container" class="space-y-3 min-h-[210px] flex flex-col justify-center"></div>
-
-      <div class="mt-6 pt-4 border-t border-stone-800 text-xs text-stone-400 flex flex-wrap gap-x-5 gap-y-1">
-        <span>⭐ 보안관: 무법자·배신자 소탕</span>
-        <span>🛡️ 부관: 보안관 보호</span>
-        <span>🤠 무법자: 보안관 처치</span>
-        <span>💀 배신자: 최후의 1인 생존</span>
-      </div>
     </div>
   </section>
 
@@ -717,11 +743,15 @@
           <button id="hud-shop-pill" onclick="openGoldShopModal()" class="hidden px-2.5 py-0.5 bg-yellow-950/95 hover:bg-yellow-900 border border-yellow-400/90 rounded-lg text-[11px] md:text-xs font-black text-yellow-200 whitespace-nowrap transition shadow" title="골드러쉬 상점 열기">
             🏪 상점
           </button>
+          <button id="hud-feats-pill" onclick="openLegendsFeatsModal()" class="hidden px-2.5 py-0.5 bg-amber-950/95 hover:bg-amber-900 border border-amber-400/90 rounded-lg text-[11px] md:text-xs font-black text-amber-200 whitespace-nowrap transition shadow" title="전설 위업 & 명성 토큰">
+            🏆 위업 · ⭐5
+          </button>
         </div>
       </div>
 
         <!-- Right Controls (Icon-compact on Mobile, Labeled on PC) -->
       <div class="flex items-center gap-1 md:gap-1.5 flex-shrink-0">
+        <button id="btn-fullscreen" onclick="toggleAppFullscreen()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm" title="전체화면 전환">⛶</button>
         <button onclick="openMiniRulesModal()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-sky-200 text-xs font-bold rounded-lg border border-sky-600/70 whitespace-nowrap shadow-sm" title="빠른 룰 요약">❓<span class="hidden md:inline"> 룰</span></button>
         <button onclick="openSettingsModal()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm" title="음량 및 카드 방식 설정">⚙️<span class="hidden md:inline"> 설정</span></button>
         <button id="btn-mute" onclick="toggleMute()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm">🔊</button>
@@ -1024,6 +1054,21 @@
           </div>
         </div>
 
+        <!-- Language Selector -->
+        <div>
+          <label class="block font-bold text-stone-200 mb-2">🌐 언어 설정 (Language)</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-lang-ko" type="button" onclick="setAppLanguage('ko')"
+              class="py-2.5 px-3 rounded-xl border-2 font-black text-center transition border-amber-400 bg-amber-500/20 text-amber-200">
+              🇰🇷 한국어
+            </button>
+            <button id="btn-lang-en" type="button" onclick="setAppLanguage('en')"
+              class="py-2.5 px-3 rounded-xl border-2 font-bold text-center transition border-stone-700 bg-stone-900 text-stone-300 hover:border-stone-500">
+              🇺🇸 English
+            </button>
+          </div>
+        </div>
+
         <!-- Fast Mode Toggle -->
         <label class="flex items-center justify-between bg-stone-900 border border-amber-700/60 rounded-xl px-3.5 py-2.5 cursor-pointer">
           <div>
@@ -1216,54 +1261,97 @@
             <span class="text-[10px] text-stone-400">다중 적용 지원</span>
           </div>
           <div class="space-y-2 text-xs">
-            <label class="flex items-start justify-between gap-2 bg-stone-950/80 border border-emerald-800/50 hover:border-emerald-500 rounded-lg px-3 py-2.5 cursor-pointer transition">
-              <div>
-                <div class="font-black text-emerald-300">🌵 닷지시티 (Dodge City)</div>
-                <div class="text-[10px] text-stone-400 mt-0.5">초록색 카드(다음 턴 발동) · 신규 액션/장비 · 닷지시티 인물 15인 추가</div>
+            <div class="bg-stone-950/80 border border-emerald-800/50 hover:border-emerald-500 rounded-lg px-3 py-2.5 transition space-y-1.5">
+              <label class="flex items-start justify-between gap-2 cursor-pointer">
+                <div>
+                  <div class="font-black text-emerald-300">🌵 닷지 시티 (Dodge City) <span id="exp-lock-DODGE_CITY" class="hidden text-[10px] text-amber-400">🔒 상점 해금</span></div>
+                  <div class="text-[10px] text-stone-400 mt-0.5">초록색 카드 · 신규 액션/장비 · 닷지 시티 인물 15인</div>
+                </div>
+                <input id="exp-dodge-city" type="checkbox" value="DODGE_CITY" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-emerald-500 w-4 h-4 mt-0.5 flex-shrink-0" />
+              </label>
+              <div id="sub-exp-DODGE_CITY" class="hidden pl-2 pt-1 border-t border-stone-800 flex flex-wrap gap-3 text-[10px] text-stone-300">
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-dc-chars" type="checkbox" checked class="accent-emerald-400" /> 인물 카드</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-dc-cards" type="checkbox" checked class="accent-emerald-400" /> 추가 초록 카드</label>
               </div>
-              <input id="exp-dodge-city" type="checkbox" value="DODGE_CITY" onchange="onExpansionSelectionChange()" class="exp-pack-checkbox accent-emerald-500 w-4 h-4 mt-0.5 flex-shrink-0" />
-            </label>
-            <label class="flex items-start justify-between gap-2 bg-stone-950/80 border border-orange-800/50 hover:border-orange-500 rounded-lg px-3 py-2.5 cursor-pointer transition">
-              <div>
-                <div class="font-black text-orange-300">☀️ 하이눈 & 한 줌의 카드 (세트)</div>
-                <div class="text-[10px] text-stone-400 mt-0.5">매 라운드 특수 이벤트 발동 (축복·저주·총격전·매복·저격수·최종 하이눈 등)</div>
+            </div>
+
+            <div class="bg-stone-950/80 border border-orange-800/50 hover:border-orange-500 rounded-lg px-3 py-2.5 transition space-y-1.5">
+              <label class="flex items-start justify-between gap-2 cursor-pointer">
+                <div>
+                  <div class="font-black text-orange-300">☀️ 하이눈 & 한 줌의 카드 <span id="exp-lock-HIGH_NOON_SET" class="hidden text-[10px] text-amber-400">🔒 상점 해금</span></div>
+                  <div class="text-[10px] text-stone-400 mt-0.5">매 라운드 특수 이벤트 발동 (축복·저주·유령 마을·러시안 룰렛 등)</div>
+                </div>
+                <input id="exp-high-noon-set" type="checkbox" value="HIGH_NOON_SET" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-orange-500 w-4 h-4 mt-0.5 flex-shrink-0" />
+              </label>
+              <div id="sub-exp-HIGH_NOON_SET" class="hidden pl-2 pt-1 border-t border-stone-800 flex flex-wrap gap-3 text-[10px] text-stone-300">
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-hn-highnoon" type="checkbox" checked class="accent-orange-400" /> 하이눈</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-hn-fistful" type="checkbox" checked class="accent-orange-400" /> 한 줌의 카드</label>
               </div>
-              <input id="exp-high-noon-set" type="checkbox" value="HIGH_NOON_SET" onchange="onExpansionSelectionChange()" class="exp-pack-checkbox accent-orange-500 w-4 h-4 mt-0.5 flex-shrink-0" />
-            </label>
-            <label class="flex items-start justify-between gap-2 bg-stone-950/80 border border-purple-800/50 hover:border-purple-500 rounded-lg px-3 py-2.5 cursor-pointer transition">
-              <div>
-                <div class="font-black text-purple-300">🌑 그림자 계곡 (The Valley of Shadows)</div>
-                <div class="text-[10px] text-stone-400 mt-0.5">신규 카드 12종(토마호크·조준·역화·방울뱀·현상금 등) · 그림자 계곡 인물 8인 추가</div>
+            </div>
+
+            <div class="bg-stone-950/80 border border-purple-800/50 hover:border-purple-500 rounded-lg px-3 py-2.5 transition space-y-1.5">
+              <label class="flex items-start justify-between gap-2 cursor-pointer">
+                <div>
+                  <div class="font-black text-purple-300">🌑 그림자 계곡 (The Valley of Shadows) <span id="exp-lock-SHADOW_VALLEY" class="hidden text-[10px] text-amber-400">🔒 상점 해금</span></div>
+                  <div class="text-[10px] text-stone-400 mt-0.5">신규 카드 12종(토마호크·정조준·역화·방울뱀 등) · 인물 8인</div>
+                </div>
+                <input id="exp-shadow-valley" type="checkbox" value="SHADOW_VALLEY" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-purple-500 w-4 h-4 mt-0.5 flex-shrink-0" />
+              </label>
+              <div id="sub-exp-SHADOW_VALLEY" class="hidden pl-2 pt-1 border-t border-stone-800 flex flex-wrap gap-3 text-[10px] text-stone-300">
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-sv-chars" type="checkbox" checked class="accent-purple-400" /> 인물 카드</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-sv-cards" type="checkbox" checked class="accent-purple-400" /> 추가 카드</label>
               </div>
-              <input id="exp-shadow-valley" type="checkbox" value="SHADOW_VALLEY" onchange="onExpansionSelectionChange()" class="exp-pack-checkbox accent-purple-500 w-4 h-4 mt-0.5 flex-shrink-0" />
-            </label>
-            <label class="flex items-start justify-between gap-2 bg-stone-950/80 border border-fuchsia-800/50 hover:border-fuchsia-500 rounded-lg px-3 py-2.5 cursor-pointer transition">
-              <div>
-                <div class="font-black text-fuchsia-300">🎪 와일드 웨스트 쇼 (Wild West Show)</div>
-                <div class="text-[10px] text-stone-400 mt-0.5">역마차·웰스파고 사용 시 특수 이벤트 발동 · 와웨쇼 인물 8인 추가</div>
+            </div>
+
+            <div class="bg-stone-950/80 border border-fuchsia-800/50 hover:border-fuchsia-500 rounded-lg px-3 py-2.5 transition space-y-1.5">
+              <label class="flex items-start justify-between gap-2 cursor-pointer">
+                <div>
+                  <div class="font-black text-fuchsia-300">🎪 와일드 웨스트 쇼 (Wild West Show) <span id="exp-lock-WILD_WEST_SHOW" class="hidden text-[10px] text-amber-400">🔒 상점 해금</span></div>
+                  <div class="text-[10px] text-stone-400 mt-0.5">역마차·웰스 파고 은행 사용 시 특수 이벤트 · 와웨쇼 인물 8인</div>
+                </div>
+                <input id="exp-wild-west-show" type="checkbox" value="WILD_WEST_SHOW" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-fuchsia-500 w-4 h-4 mt-0.5 flex-shrink-0" />
+              </label>
+              <div id="sub-exp-WILD_WEST_SHOW" class="hidden pl-2 pt-1 border-t border-stone-800 flex flex-wrap gap-3 text-[10px] text-stone-300">
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-wws-chars" type="checkbox" checked class="accent-fuchsia-400" /> 인물 카드</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-wws-cards" type="checkbox" checked class="accent-fuchsia-400" /> 와웨쇼 카드</label>
               </div>
-              <input id="exp-wild-west-show" type="checkbox" value="WILD_WEST_SHOW" onchange="onExpansionSelectionChange()" class="exp-pack-checkbox accent-fuchsia-500 w-4 h-4 mt-0.5 flex-shrink-0" />
-            </label>
-            <label class="flex items-start justify-between gap-2 bg-stone-950/80 border border-yellow-700/60 hover:border-yellow-400 rounded-lg px-3 py-2.5 cursor-pointer transition">
-              <div>
-                <div class="font-black text-yellow-300">🪙 골드러쉬 (Gold Rush)</div>
-                <div class="text-[10px] text-stone-400 mt-0.5">피해 시 금덩이 획득 · 🏪 상점 장비 구매 시스템 · 골드러쉬 인물 8인 추가</div>
+            </div>
+
+            <div class="bg-stone-950/80 border border-yellow-700/60 hover:border-yellow-400 rounded-lg px-3 py-2.5 transition space-y-1.5">
+              <label class="flex items-start justify-between gap-2 cursor-pointer">
+                <div>
+                  <div class="font-black text-yellow-300">🪙 골드러쉬 (Gold Rush) <span id="exp-lock-GOLD_RUSH" class="hidden text-[10px] text-amber-400">🔒 상점 해금</span></div>
+                  <div class="text-[10px] text-stone-400 mt-0.5">금덩이 30개 · 🏪 아이템 상점 · 어둠의 총잡이 · 인물 8인</div>
+                </div>
+                <input id="exp-gold-rush" type="checkbox" value="GOLD_RUSH" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-yellow-400 w-4 h-4 mt-0.5 flex-shrink-0" />
+              </label>
+              <div id="sub-exp-GOLD_RUSH" class="hidden pl-2 pt-1 border-t border-stone-800 flex flex-wrap gap-3 text-[10px] text-stone-300">
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-gr-chars" type="checkbox" checked class="accent-yellow-400" /> 인물 카드</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-gr-shop" type="checkbox" checked class="accent-yellow-400" /> 상점 규칙</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-gr-shadow" type="checkbox" checked class="accent-yellow-400" /> 어둠의 총잡이</label>
               </div>
-              <input id="exp-gold-rush" type="checkbox" value="GOLD_RUSH" onchange="onExpansionSelectionChange()" class="exp-pack-checkbox accent-yellow-400 w-4 h-4 mt-0.5 flex-shrink-0" />
-            </label>
-            <label class="flex items-start justify-between gap-2 bg-stone-950/80 border border-amber-600/60 hover:border-amber-400 rounded-lg px-3 py-2.5 cursor-pointer transition">
-              <div>
-                <div class="font-black text-amber-300">👑 전설적인 무법자들 (Legends)</div>
-                <div class="text-[10px] text-stone-400 mt-0.5">강화된 전설 버전 인물 16인 추가 (기본 캐릭터와 함께 등장)</div>
+            </div>
+
+            <div class="bg-stone-950/80 border border-amber-600/60 hover:border-amber-400 rounded-lg px-3 py-2.5 transition space-y-1.5">
+              <label class="flex items-start justify-between gap-2 cursor-pointer">
+                <div>
+                  <div class="font-black text-amber-300">👑 전설적인 무법자들 (Legends) <span id="exp-lock-LEGENDS" class="hidden text-[10px] text-amber-400">🔒 상점 해금</span></div>
+                  <div class="text-[10px] text-stone-400 mt-0.5">명성 토큰 5개 · 미션(위업) 16종 · 전설 각성 · 추가 규칙</div>
+                </div>
+                <input id="exp-legends" type="checkbox" value="LEGENDS" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-amber-400 w-4 h-4 mt-0.5 flex-shrink-0" />
+              </label>
+              <div id="sub-exp-LEGENDS" class="hidden pl-2 pt-1 border-t border-stone-800 flex flex-wrap gap-3 text-[10px] text-stone-300">
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-leg-evolve" type="checkbox" checked class="accent-amber-400" /> 인물 진화 규칙 및 위업(미션)</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-leg-extra" type="checkbox" checked class="accent-amber-400" /> 추가 규칙</label>
               </div>
-              <input id="exp-legends" type="checkbox" value="LEGENDS" onchange="onExpansionSelectionChange()" class="exp-pack-checkbox accent-amber-400 w-4 h-4 mt-0.5 flex-shrink-0" />
-            </label>
+            </div>
+
             <label class="flex items-start justify-between gap-2 bg-stone-950/80 border border-cyan-500/70 hover:border-cyan-400 rounded-lg px-3 py-2.5 cursor-pointer transition">
               <div>
-                <div class="font-black text-cyan-300">⚡ 증강 시스템 (Augments)</div>
-                <div class="text-[10px] text-stone-400 mt-0.5">게임 시작 시 일반 증강 6종 + 캐릭터 전용 증강 9종 중 1개 선택!</div>
+                <div class="font-black text-cyan-300">⚡ 증강 시스템 (Augments) <span id="exp-lock-AUGMENTS" class="hidden text-[10px] text-amber-400">🔒 상점 해금</span></div>
+                <div class="text-[10px] text-stone-400 mt-0.5">게임 시작 시 일반 증강 6종 + 캐릭터 전용 증강 9종 중 1개 선택</div>
               </div>
-              <input id="exp-augments" type="checkbox" value="AUGMENTS" onchange="onExpansionSelectionChange()" class="exp-pack-checkbox accent-cyan-400 w-4 h-4 mt-0.5 flex-shrink-0" />
+              <input id="exp-augments" type="checkbox" value="AUGMENTS" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-cyan-400 w-4 h-4 mt-0.5 flex-shrink-0" />
             </label>
           </div>
         </div>
@@ -1576,7 +1664,7 @@
         </div>
       </div>
       <div class="flex flex-wrap gap-1.5 mb-3 flex-shrink-0 text-xs">
-        <button onclick="selectShopCategory('plus')" data-scat="plus" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-black bg-amber-500 text-stone-950">➕ 플러스 · 사진</button>
+        <button onclick="selectShopCategory('plus')" data-scat="plus" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-black bg-amber-500 text-stone-950">📜 규칙 추가</button>
         <button onclick="selectShopCategory('emojiSet')" data-scat="emojiSet" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-bold bg-stone-800 text-stone-300">😊 특수 이모지</button>
         <button onclick="selectShopCategory('chatColor')" data-scat="chatColor" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-bold bg-stone-800 text-stone-300">💬 채팅 색깔</button>
         <button onclick="selectShopCategory('avatar')" data-scat="avatar" class="cshop-cat-btn px-3 py-1.5 rounded-xl font-bold bg-stone-800 text-stone-300">🤠 프로필</button>
@@ -1754,6 +1842,28 @@
     </div>
   </div>
 
+  <!-- Legends Feats Modal (전설적인 무법자들 위업 보드) -->
+  <div id="modal-legends-feats" class="hidden fixed inset-0 z-[72] bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-stone-950 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between gap-2 border-b border-stone-800 pb-2.5 mb-3">
+        <div>
+          <div class="text-[10px] font-black tracking-widest text-amber-400">👑 BANG! LEGENDS</div>
+          <h3 class="text-base sm:text-lg font-black text-white">공개된 위업 카드 (최대 4장)</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="feats-my-token-badge" class="px-2.5 py-1 rounded-full bg-amber-950 border border-amber-500 text-amber-200 text-xs font-black">⭐ 토큰 5/5</span>
+          <button onclick="closeLegendsFeatsModal()" class="px-3 py-1 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-lg text-xs font-bold">닫기</button>
+        </div>
+      </div>
+      <div class="text-[11px] text-stone-300 bg-stone-900/80 border border-stone-800 rounded-xl px-3 py-2 mb-3 leading-relaxed">
+        • <strong class="text-amber-300">위업 달성</strong>: 조건 충족 시 명성 토큰 <strong>2개</strong> 소진 (각 위업당 1회) · 토큰 0개 시 <strong class="text-yellow-300">전설 각성!</strong> (HP 3 미만이면 3으로 회복)<br/>
+        • <strong class="text-sky-300">🔀 교차로 아이콘</strong>: 기본 규칙상 불가능해도 아래 [🔀 교차로 달성] 버튼으로 카드를 제출·버려 위업 달성 가능!<br/>
+        • <strong class="text-fuchsia-300">위업 과시</strong>: 이번 턴 위업 미달성 시 턴 종료 때 새 위업 1장 공개 후 토큰 1개 배치 · <strong class="text-red-300">위업 차지(전설)</strong>: 다른 전설 HP -1 (마지막 1HP 불가)
+      </div>
+      <div id="legends-feats-grid" class="flex-1 overflow-y-auto thin-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-stone-950/95 border-2 border-amber-400 text-amber-100 px-5 py-2.5 rounded-xl shadow-2xl text-xs font-bold pointer-events-none"></div>
 
@@ -1773,7 +1883,7 @@
        0. FIREBASE REAL-TIME MULTIPLAYER BRIDGE (Project: bang-3a072)
        =================================================================== */
     const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCHQUlp4mr76F7mQznykWlBVUWzKrCvNkw",
+      apiKey: "AIzaSyCjNLhGMnbjKnLcuPpRkT80bmGSTwoB3Ak",
       authDomain: "bang-3a072.firebaseapp.com",
       projectId: "bang-3a072",
       storageBucket: "bang-3a072.firebasestorage.app",
@@ -2225,7 +2335,23 @@
       if (code === 'SUOER') {
         Prefs.superUnlocked = true;
         updateSuperStatusBadge();
-        showToast('⚡ SUPER 설정이 해금되었습니다! 방 만들기 하단을 확인하세요. (1판 종료/재접속 시 초기화)');
+        showToast('⚡ 플러스(+) 설정이 해금되었습니다. 방 만들기 하단을 확인하십시오.');
+        return;
+      }
+
+      if (code === 'TESTPOWER') {
+        Prefs.allExpUnlocked = true;
+        Prefs.superUnlocked = true;
+        try { localStorage.setItem('bang_all_exp_unlocked', '1'); } catch (e) {}
+        if (Account.user) {
+          Account.user.ownedItems = Array.isArray(Account.user.ownedItems) ? Account.user.ownedItems : [];
+          ['plus:plus_unlock', 'plus:exp_DODGE_CITY', 'plus:exp_HIGH_NOON_SET', 'plus:exp_SHADOW_VALLEY', 'plus:exp_WILD_WEST_SHOW', 'plus:exp_GOLD_RUSH', 'plus:exp_LEGENDS', 'plus:exp_AUGMENTS'].forEach(k => {
+            if (!Account.user.ownedItems.includes(k)) Account.user.ownedItems.push(k);
+          });
+          await saveAccountToCloud();
+        }
+        updateSuperStatusBadge();
+        showToast('⚡ TESTPOWER 적용 완료! 모든 확장판과 +규칙이 영구 해금되었습니다!');
         return;
       }
 
@@ -2484,39 +2610,39 @@
 
     const BASE_CHARACTERS = [
       { id: 'BART_CASSIDY',   name: '바트 캐시디',     hp: 4, icon: '🍺', desc: '생명력을 1 잃을 때마다 카드 1장을 뽑습니다.' },
-      { id: 'BLACK_JACK',     name: '블랙 잭',         hp: 4, icon: '🃏', desc: '턴 시작 시 2번째로 뽑은 카드가 ♥/♦이면 1장을 더 뽑습니다.' },
-      { id: 'CALAMITY_JANET', name: '캘러미티 재닛',   hp: 4, icon: '💃', desc: '뱅!과 빗나감!을 서로 바꿔서 사용할 수 있습니다.' },
-      { id: 'EL_GRINGO',      name: '엘 그링고',       hp: 3, icon: '🌵', desc: '피해를 1 입을 때마다 공격자의 손패에서 1장을 뽑아 옵니다.' },
-      { id: 'JESSE_JONES',    name: '제시 존스',       hp: 4, icon: '💰', desc: '턴 시작 첫 카드를 다른 플레이어의 손패에서 뽑을 수 있습니다.' },
-      { id: 'JOURDONNAIS',    name: '주르도네',        hp: 4, icon: '🛢️', desc: '항상 술통(♥ 판정 시 뱅! 회피)을 장착한 것으로 취급합니다.' },
-      { id: 'KIT_CARLSON',    name: '킷 칼슨',         hp: 4, icon: '🔍', desc: '턴 시작 시 덱 맨 위 3장을 보고 2장을 가져갑니다.' },
-      { id: 'LUCKY_DUKE',     name: '럭키 듀크',       hp: 4, icon: '🍀', desc: '판정할 때마다 카드 2장을 펼쳐 유리한 1장을 선택합니다.' },
-      { id: 'PAUL_REGRET',    name: '폴 리그렛',       hp: 3, icon: '🐎', desc: '다른 플레이어가 나를 볼 때 거리가 +1 증가합니다.' },
-      { id: 'PEDRO_RAMIREZ',  name: '페드로 라미레스', hp: 4, icon: '⚰️', desc: '턴 시작 첫 카드를 버림 더미 맨 위에서 가져올 수 있습니다.' },
-      { id: 'ROSE_DOOLAN',    name: '로즈 둘란',       hp: 4, icon: '🔎', desc: '내가 다른 플레이어를 볼 때 거리가 -1 감소합니다.' },
-      { id: 'SID_KETCHUM',    name: '시드 케첨',       hp: 4, icon: '💉', desc: '손패 2장을 버려 생명력을 1 회복할 수 있습니다.' },
-      { id: 'SLAB_THE_KILLER',name: '슬랩 더 킬러',    hp: 4, icon: '💀', desc: '자신이 쏜 뱅!은 빗나감! 2장을 내야만 피할 수 있습니다.' },
-      { id: 'SUZY_LAFAYETTE', name: '수지 라파예트',   hp: 4, icon: '⚡', desc: '손패가 0장이 되는 즉시 카드 1장을 뽑습니다.' },
-      { id: 'VULTURE_SAM',    name: '벌쳐 샘',         hp: 4, icon: '🦅', desc: '누군가 탈락하면 그 플레이어의 모든 카드를 손으로 가져옵니다.' },
-      { id: 'WILLY_THE_KID',  name: '윌리 더 키드',    hp: 4, icon: '🔫', desc: '자신의 턴에 뱅!을 횟수 제한 없이 사용할 수 있습니다.' }
+      { id: 'BLACK_JACK',     name: '블랙 잭',         hp: 4, icon: '🃏', desc: '차례 시작 시 두 번째로 뽑은 카드가 ♥/♦이면 1장을 추가로 뽑습니다.' },
+      { id: 'CALAMITY_JANET', name: '캘러미티 자넷',   hp: 4, icon: '💃', desc: '뱅!과 빗나감! 카드를 서로 바꾸어 사용할 수 있습니다.' },
+      { id: 'EL_GRINGO',      name: '엘 그링고',       hp: 3, icon: '🌵', desc: '다른 플레이어에게 피해를 1 입을 때마다 그 플레이어의 손에서 카드 1장을 뽑아옵니다.' },
+      { id: 'JESSE_JONES',    name: '제시 존스',       hp: 4, icon: '💰', desc: '카드 가져오기 단계의 첫 카드를 다른 플레이어의 손패에서 뽑을 수 있습니다.' },
+      { id: 'JOURDONNAIS',    name: '주르도네',        hp: 4, icon: '🛢️', desc: '뱅!의 대상이 될 때마다 술통을 장착한 것처럼 카드 펼치기를 할 수 있습니다.' },
+      { id: 'KIT_CARLSON',    name: '킷 칼슨',         hp: 4, icon: '🔍', desc: '카드 가져오기 단계에서 덱 맨 위 3장을 보고 2장을 가져옵니다.' },
+      { id: 'LUCKY_DUKE',     name: '럭키 듀크',       hp: 4, icon: '🍀', desc: '카드 펼치기를 할 때마다 2장을 펼쳐 원하는 1장을 선택합니다.' },
+      { id: 'PAUL_REGRET',    name: '폴 리그레트',     hp: 3, icon: '🐎', desc: '다른 플레이어가 당신을 볼 때 거리가 1 멀어집니다.' },
+      { id: 'PEDRO_RAMIREZ',  name: '페드로 라미레스', hp: 4, icon: '⚰️', desc: '카드 가져오기 단계의 첫 카드를 버린 카드 더미 맨 위에서 가져올 수 있습니다.' },
+      { id: 'ROSE_DOOLAN',    name: '로즈 둘란',       hp: 4, icon: '🔎', desc: '당신이 다른 플레이어를 볼 때 거리가 1 가까워집니다.' },
+      { id: 'SID_KETCHUM',    name: '시드 케첨',       hp: 4, icon: '💉', desc: '손에서 카드 2장을 버려 생명력을 1 회복할 수 있습니다.' },
+      { id: 'SLAB_THE_KILLER',name: '슬랩 더 킬러',    hp: 4, icon: '💀', desc: '당신이 사용한 뱅!을 회피하려면 대상이 빗나감!을 2장 내야 합니다.' },
+      { id: 'SUZY_LAFAYETTE', name: '수지 라파예트',   hp: 4, icon: '⚡', desc: '손에 카드가 0장이 되는 즉시 덱에서 카드 1장을 뽑습니다.' },
+      { id: 'VULTURE_SAM',    name: '벌처 샘',         hp: 4, icon: '🦅', desc: '다른 플레이어가 탈락하면 그 플레이어의 모든 카드를 손으로 가져옵니다.' },
+      { id: 'WILLY_THE_KID',  name: '윌리 더 키드',    hp: 4, icon: '🔫', desc: '당신의 차례에 뱅! 카드를 횟수 제한 없이 사용할 수 있습니다.' }
     ];
 
     const DODGE_CITY_CHARACTERS = [
-      { id: 'APACHE_KID',     name: '아파치 키드',   hp: 3, icon: '🪶', exp: 'DODGE_CITY', desc: '다이아몬드(♦) 문양 카드의 영향을 받지 않습니다.' },
-      { id: 'BELLE_STAR',     name: '벨 스타',       hp: 4, icon: '🌟', exp: 'DODGE_CITY', desc: '자신의 차례 동안 다른 플레이어 앞에 놓인 모든 장비(파란색/초록색 카드)가 무효화됩니다.' },
-      { id: 'BILL_NOFACE',    name: '빌 노페이스',   hp: 4, icon: '🎭', exp: 'DODGE_CITY', desc: '자신의 차례 시작 시 기본 1장 + 잃은 생명력 수만큼 카드를 뽑습니다.' },
-      { id: 'CHUCK_WENGAM',   name: '척 웨검',       hp: 4, icon: '🩸', exp: 'DODGE_CITY', desc: '자신의 차례에 생명력을 1 잃고 카드 2장을 뽑을 수 있습니다. (턴당 횟수 제한 없음)' },
-      { id: 'DOC_HOLIDAY',    name: '독 할리데이',   hp: 4, icon: '🩺', exp: 'DODGE_CITY', desc: '자신의 차례에 한 번, 손패 2장을 버려 사거리 내 적에게 뱅!을 쏠 수 있습니다. (기본 뱅! 제한과 무관)' },
-      { id: 'ELENA_FUENTE',   name: '엘레나 푸엔테', hp: 3, icon: '🌹', exp: 'DODGE_CITY', desc: '자신의 차례가 아닐 때, 손의 아무 카드나 빗나감!으로 사용할 수 있습니다.' },
-      { id: 'GREG_DIGGER',    name: '그렉 디거',     hp: 4, icon: '⛏️', exp: 'DODGE_CITY', desc: '다른 플레이어가 탈락할 때마다 생명력을 2 회복합니다.' },
+      { id: 'APACHE_KID',     name: '아파치 키드',   hp: 3, icon: '🪶', exp: 'DODGE_CITY', desc: '다른 플레이어가 사용하는 다이아몬드(♦) 카드의 영향을 받지 않습니다.' },
+      { id: 'BELLE_STAR',     name: '벨 스타',       hp: 4, icon: '🌟', exp: 'DODGE_CITY', desc: '당신의 차례 동안 다른 플레이어 앞에 놓인 모든 카드의 효과가 무효화됩니다.' },
+      { id: 'BILL_NOFACE',    name: '빌 노페이스',   hp: 4, icon: '🎭', exp: 'DODGE_CITY', desc: '카드 가져오기 단계에서 기본 1장과 잃은 생명력 수만큼 카드를 뽑습니다.' },
+      { id: 'CHUCK_WENGAM',   name: '척 웽검',       hp: 4, icon: '🩸', exp: 'DODGE_CITY', desc: '당신의 차례에 생명력을 1 잃고 카드 2장을 뽑을 수 있습니다.' },
+      { id: 'DOC_HOLIDAY',    name: '도그 할리데이', hp: 4, icon: '🩺', exp: 'DODGE_CITY', desc: '당신의 차례에 한 번, 손패 2장을 버려 사거리 안의 대상에게 뱅!을 발사할 수 있습니다.' },
+      { id: 'ELENA_FUENTE',   name: '엘레나 푸엔테', hp: 3, icon: '🌹', exp: 'DODGE_CITY', desc: '당신의 차례가 아닐 때 손의 아무 카드나 빗나감!으로 사용할 수 있습니다.' },
+      { id: 'GREG_DIGGER',    name: '그레그 디거',   hp: 4, icon: '⛏️', exp: 'DODGE_CITY', desc: '다른 플레이어가 탈락할 때마다 생명력을 2 회복합니다.' },
       { id: 'HERB_HUNTER',    name: '허브 헌터',     hp: 4, icon: '🏹', exp: 'DODGE_CITY', desc: '다른 플레이어가 탈락할 때마다 카드 2장을 추가로 뽑습니다.' },
-      { id: 'JOSE_DELGADO',   name: '호세 델가도',   hp: 4, icon: '🎒', exp: 'DODGE_CITY', desc: '자신의 차례에 한 번, 손의 파란색 카드 1장을 버리고 카드 2장을 뽑습니다.' },
-      { id: 'MOLLY_STARK',    name: '몰리 스타크',   hp: 4, icon: '💫', exp: 'DODGE_CITY', desc: '자신의 차례가 아닐 때 카드를 사용하거나 버릴 때마다 카드 1장을 뽑습니다.' },
-      { id: 'PAT_BRENNAN',    name: '팻 브레넌',     hp: 4, icon: '🧲', exp: 'DODGE_CITY', desc: '자신의 차례 시작 시 카드를 2장 뽑는 대신, 필드에 놓인 장비 카드 1장을 가져올 수 있습니다.' },
-      { id: 'PIXIE_PETE',     name: '픽시 피트',     hp: 3, icon: '🧚', exp: 'DODGE_CITY', desc: '자신의 차례 시작 시 카드를 2장 대신 3장 뽑습니다.' },
-      { id: 'SEAN_MALLORY',   name: '션 말로리',     hp: 3, icon: '🃏', exp: 'DODGE_CITY', desc: '차례 종료 시 남은 생명력과 무관하게 손패를 최대 10장까지 보유할 수 있습니다.' },
-      { id: 'TEQUILA_JOE',    name: '테킬라 죠',     hp: 4, icon: '🍹', exp: 'DODGE_CITY', desc: '맥주 사용 시 생명력을 1 대신 2 회복합니다.' },
-      { id: 'VERA_CUSTER',    name: '베라 쿠스터',   hp: 3, icon: '🪞', exp: 'DODGE_CITY', desc: '매 차례 시작 시 생존한 다른 플레이어 1명의 능력을 복사합니다.' }
+      { id: 'JOSE_DELGADO',   name: '호세 델가도',   hp: 4, icon: '🎒', exp: 'DODGE_CITY', desc: '당신의 차례에 손의 파란색 카드 1장을 버리고 카드 2장을 뽑을 수 있습니다. (최대 2회)' },
+      { id: 'MOLLY_STARK',    name: '몰리 스타크',   hp: 4, icon: '💫', exp: 'DODGE_CITY', desc: '당신의 차례가 아닐 때 카드를 사용하거나 버릴 때마다 카드 1장을 뽑습니다.' },
+      { id: 'PAT_BRENNAN',    name: '페트 브레넌',   hp: 4, icon: '🧲', exp: 'DODGE_CITY', desc: '카드 가져오기 단계에서 2장을 뽑는 대신 필드에 놓인 카드 1장을 가져올 수 있습니다.' },
+      { id: 'PIXIE_PETE',     name: '픽시 피트',     hp: 3, icon: '🧚', exp: 'DODGE_CITY', desc: '카드 가져오기 단계에서 카드를 2장 대신 3장 뽑습니다.' },
+      { id: 'SEAN_MALLORY',   name: '션 말로리',     hp: 3, icon: '🃏', exp: 'DODGE_CITY', desc: '차례를 마칠 때 손에 카드를 최대 10장까지 들고 있을 수 있습니다.' },
+      { id: 'TEQUILA_JOE',    name: '테킬라 죠',     hp: 4, icon: '🍹', exp: 'DODGE_CITY', desc: '맥주 카드를 사용할 때마다 생명력을 1 대신 2 회복합니다.' },
+      { id: 'VERA_CUSTER',    name: '베라 쿠스터',   hp: 3, icon: '🪞', exp: 'DODGE_CITY', desc: '매 차례 시작 시 생존한 다른 플레이어 1명의 인물 능력을 복사합니다.' }
     ];
 
     const SHADOW_VALLEY_CHARACTERS = [
@@ -2538,43 +2664,64 @@
       { id: 'JOHN_PAIN',      name: '존 페인',        hp: 4, icon: '🃏', exp: 'WILD_WEST_SHOW', desc: '손패가 6장 미만일 때, 게임 중 공개되는 모든 판정 카드를 손패로 가져갑니다.' },
       { id: 'LEE_VAN_KLIFF',  name: '리 반 클리프',   hp: 4, icon: '⚡', exp: 'WILD_WEST_SHOW', desc: '자신의 차례에 한 번, 방금 사용한 뱅! 카드를 한 번 더 뱅!으로 사용할 수 있습니다.' },
       { id: 'TEREN_KILL',     name: '테렌 킬',        hp: 3, icon: '💀', exp: 'WILD_WEST_SHOW', desc: '탈락할 때마다 판정하여 스페이드(♠)가 아니면 생명력 1로 부활하고 카드 1장을 뽑습니다.' },
-      { id: 'YOUL_GRINNER',   name: '유울 그리너',    hp: 4, icon: '😈', exp: 'WILD_WEST_SHOW', desc: '차례 시작 시 자신보다 손패가 많은 모든 플레이어로부터 카드를 1장씩 받습니다.' }
+      { id: 'YOUL_GRINNER',   name: '율 그리너',      hp: 4, icon: '😈', exp: 'WILD_WEST_SHOW', desc: '차례 시작 시 자신보다 손패가 많은 모든 플레이어로부터 카드를 1장씩 받습니다.' }
     ];
 
     const GOLD_RUSH_CHARACTERS = [
-      { id: 'DON_BELL',       name: '돈 벨',               hp: 4, icon: '🔔', exp: 'GOLD_RUSH', desc: '차례 시작 시 판정하여 하트(♥) 또는 다이아몬드(♦)가 나오면 금덩이 +1 및 카드 1장을 뽑습니다.' },
-      { id: 'DUTCH_WILL',     name: '더치 윌',             hp: 4, icon: '⛏️', exp: 'GOLD_RUSH', desc: '매 차례 시작 시 금덩이 1개를 획득합니다.' },
-      { id: 'JACKY_MURIETA',  name: '재키 무리에타',       hp: 4, icon: '🔫', exp: 'GOLD_RUSH', desc: '자신의 차례에 금덩이 2개를 버리면 뱅!을 1회 추가로 사용할 수 있습니다.' },
-      { id: 'JOSH_MCCLOUD',   name: '조쉬 맥클라우드',     hp: 4, icon: '🏪', exp: 'GOLD_RUSH', desc: '상점 장비를 구매할 때마다 금덩이 1개를 돌려받습니다.' },
-      { id: 'MADAME_YTO',     name: '마담 이토',           hp: 4, icon: '🍺', exp: 'GOLD_RUSH', desc: '누군가 맥주를 사용할 때마다 카드를 1장 뽑습니다.' },
-      { id: 'PRETTY_LUZENA',  name: '프리티 루제나(루즈)', hp: 4, icon: '💎', exp: 'GOLD_RUSH', desc: '상점의 모든 장비를 금덩이 1개 할인된 가격에 구매합니다.' },
-      { id: 'RADDIE_SNAKE',   name: '래디 스네이크',       hp: 4, icon: '🐍', exp: 'GOLD_RUSH', desc: '자신의 차례에 금덩이 1개를 버릴 때마다 카드 1장을 뽑습니다. (턴당 최대 2회)' },
-      { id: 'SIMEON_PICOS',   name: '시메온 피코스',       hp: 4, icon: '🪙', exp: 'GOLD_RUSH', desc: '생명력 피해를 1 입을 때마다 금덩이 1개를 획득합니다.' }
+      { id: 'DON_BELL',       name: '돈 벨',         hp: 4, icon: '🔔', exp: 'GOLD_RUSH', desc: '차례가 끝날 때 카드 펼치기를 하여 ♥ 또는 ♦가 나오면 차례를 한 번 더 진행합니다. (연속 불가)' },
+      { id: 'DUTCH_WILL',     name: '더치 윌',       hp: 4, icon: '⛏️', exp: 'GOLD_RUSH', desc: '카드 가져오기 단계에서 2장을 뽑은 뒤 그중 1장을 버리고 금덩이 1개를 획득합니다.' },
+      { id: 'JACKY_MURIETA',  name: '재키 무리에타', hp: 4, icon: '🔫', exp: 'GOLD_RUSH', desc: '자신의 차례에 금덩이 2개를 버리면 뱅! 카드를 쓰지 않고 추가로 뱅!을 발사할 수 있습니다.' },
+      { id: 'JOSH_MCCLOUD',   name: '조시 맥클라우드',hp: 4, icon: '🏪', exp: 'GOLD_RUSH', desc: '자신의 차례에 금덩이 2개를 버려 장비 상점 더미 맨 위 카드 1장을 가져올 수 있습니다.' },
+      { id: 'MADAME_YTO',     name: '마담 이토',     hp: 4, icon: '🍺', exp: 'GOLD_RUSH', desc: '맥주 카드가 사용될 때마다 덱에서 카드 1장을 뽑습니다.' },
+      { id: 'PRETTY_LUZENA',  name: '프리티 루제나', hp: 4, icon: '💎', exp: 'GOLD_RUSH', desc: '차례에 한 번, 상점 장비를 금덩이 1개 할인된 가격에 구매할 수 있습니다.' },
+      { id: 'RADDIE_SNAKE',   name: '래디 스네이크', hp: 4, icon: '🐍', exp: 'GOLD_RUSH', desc: '자신의 차례에 최대 2회, 금덩이 1개를 버리고 카드 1장을 뽑을 수 있습니다.' },
+      { id: 'SIMEON_PICOS',   name: '시메온 피코스', hp: 4, icon: '🪙', exp: 'GOLD_RUSH', desc: '생명력을 1 잃을 때마다 금덩이 1개를 획득합니다.' }
     ];
 
     const LEGENDS_CHARACTERS = [
-      { id: 'LEG_BART_CASSIDY',   name: '[전설] 바트 캐시디',   hp: 4, icon: '👑', exp: 'LEGENDS', desc: '피해 1당 카드 2장을 뽑습니다.' },
-      { id: 'LEG_BLACK_JACK',     name: '[전설] 블랙 잭',       hp: 4, icon: '👑', exp: 'LEGENDS', desc: '턴 시작 시 항상 카드 3장을 뽑습니다.' },
-      { id: 'LEG_CALAMITY_JANET', name: '[전설] 캘러미티 재닛', hp: 4, icon: '👑', exp: 'LEGENDS', desc: '뱅!/빗나감! 호환 + 공격 성공 시 1장 드로우.' },
-      { id: 'LEG_EL_GRINGO',      name: '[전설] 엘 그링고',     hp: 3, icon: '👑', exp: 'LEGENDS', desc: '피해 1당 공격자 손패에서 최대 2장 강탈.' },
-      { id: 'LEG_JESSE_JONES',    name: '[전설] 제시 존스',     hp: 4, icon: '👑', exp: 'LEGENDS', desc: '턴 시작 시 타인 손패에서 1장 강탈 + 2장 드로우.' },
-      { id: 'LEG_JOURDONNAIS',    name: '[전설] 주르도네',      hp: 4, icon: '👑', exp: 'LEGENDS', desc: '항상 강화 술통(♥/♦ 판정 시 뱅! 회피) 보유.' },
-      { id: 'LEG_KIT_CARLSON',    name: '[전설] 킷 칼슨',       hp: 4, icon: '👑', exp: 'LEGENDS', desc: '턴 시작 시 덱 위 4장을 보고 3장을 가져옵니다.' },
-      { id: 'LEG_LUCKY_DUKE',     name: '[전설] 럭키 듀크',     hp: 4, icon: '👑', exp: 'LEGENDS', desc: '판정 시 3장을 뒤집어 유리한 1장을 선택합니다.' },
-      { id: 'LEG_PAUL_REGRET',    name: '[전설] 폴 리그렛',     hp: 3, icon: '👑', exp: 'LEGENDS', desc: '남들이 나를 볼 때 거리 +2 (전설 야생마).' },
-      { id: 'LEG_PEDRO_RAMIREZ',  name: '[전설] 페드로 라미레스',hp: 4, icon: '👑', exp: 'LEGENDS', desc: '턴 시작 시 버림 더미 1장 + 덱 2장 드로우.' },
-      { id: 'LEG_ROSE_DOOLAN',    name: '[전설] 로즈 둘란',     hp: 4, icon: '👑', exp: 'LEGENDS', desc: '남들을 볼 때 거리 -2 (전설 조준경).' },
-      { id: 'LEG_SID_KETCHUM',    name: '[전설] 시드 케첨',     hp: 4, icon: '👑', exp: 'LEGENDS', desc: '턴에 2장 버리면 체력 +2 회복 + 빈사 구출.' },
-      { id: 'LEG_SLAB_THE_KILLER',name: '[전설] 슬랩 더 킬러',  hp: 4, icon: '👑', exp: 'LEGENDS', desc: '자신의 뱅!은 빗나감! 2장 필요 + 명중 시 +1장.' },
-      { id: 'LEG_SUZY_LAFAYETTE', name: '[전설] 수지 라파예트', hp: 4, icon: '👑', exp: 'LEGENDS', desc: '손패가 1장 이하가 되면 즉시 2장까지 보충.' },
-      { id: 'LEG_VULTURE_SAM',    name: '[전설] 벌쳐 샘',       hp: 4, icon: '👑', exp: 'LEGENDS', desc: '누군가 탈락 시 모든 카드 흡수 + 체력 +2 회복.' },
-      { id: 'LEG_WILLY_THE_KID',  name: '[전설] 윌리 더 키드',  hp: 4, icon: '👑', exp: 'LEGENDS', desc: '뱅! 무제한 + 사거리 +1 기본 보너스.' }
+      { id: 'LEG_BART_CASSIDY',   name: '바트 캐시디',   hp: 4, icon: '🍺', exp: 'LEGENDS', isLegendCard: true, desc: '생명력을 1 잃을 때마다 덱에서 카드 2장을 뽑습니다.' },
+      { id: 'LEG_BLACK_JACK',     name: '블랙 잭',       hp: 4, icon: '🃏', exp: 'LEGENDS', isLegendCard: true, desc: '카드 가져오기 단계에서 합이 21을 넘을 때까지 펼쳐 모두 가져옵니다. (J/Q/K=10, A=11)' },
+      { id: 'LEG_CALAMITY_JANET', name: '캘러미티 자넷', hp: 4, icon: '💃', exp: 'LEGENDS', isLegendCard: true, desc: '손의 모든 카드를 뱅! 또는 빗나감!으로 사용할 수 있습니다.' },
+      { id: 'LEG_EL_GRINGO',      name: '엘 그링고',     hp: 3, icon: '🌵', exp: 'LEGENDS', isLegendCard: true, desc: '타인에게 생명력을 잃을 때마다 그 손패 1장과 피해를 준 카드도 가져옵니다. (위업 피해는 손패만)' },
+      { id: 'LEG_JESSE_JONES',    name: '제시 존스',     hp: 4, icon: '💰', exp: 'LEGENDS', isLegendCard: true, desc: '카드 가져오기 단계에서 상대 손패를 모두 보고 원하는 1장을 가져온 뒤 덱에서 1장을 뽑습니다.' },
+      { id: 'LEG_JOURDONNAIS',    name: '주르도네',      hp: 4, icon: '🛢️', exp: 'LEGENDS', isLegendCard: true, desc: '모든 갈색 카드의 대상이 될 때 펼치기를 할 수 있습니다. J/Q/K/A가 나오면 무효화합니다.' },
+      { id: 'LEG_KIT_CARLSON',    name: '킷 칼슨',       hp: 4, icon: '🔍', exp: 'LEGENDS', isLegendCard: true, desc: '카드 가져오기 단계에서 덱 맨 위 3장을 가져온 뒤 그중 1장을 원하는 플레이어에게 줍니다.' },
+      { id: 'LEG_LUCKY_DUKE',     name: '럭키 듀크',     hp: 4, icon: '🍀', exp: 'LEGENDS', isLegendCard: true, desc: '카드 펼치기 시 2장 중 1장을 선택하며, 자신의 차례라면 효과를 해결한 뒤 그 카드를 손으로 가져옵니다.' },
+      { id: 'LEG_PAUL_REGRET',    name: '폴 리그레트',   hp: 3, icon: '🐎', exp: 'LEGENDS', isLegendCard: true, desc: '다른 플레이어가 당신을 볼 때 거리가 1 멀어지며, 당신에게 뱅!을 쓰려면 카드 1장을 추가로 버려야 합니다.' },
+      { id: 'LEG_PEDRO_RAMIREZ',  name: '페드로 라미레스',hp: 4, icon: '⚰️', exp: 'LEGENDS', isLegendCard: true, desc: '카드 가져오기 단계에서 버린 카드 더미 맨 위 1장과 덱에서 2장(총 3장)을 가져옵니다.' },
+      { id: 'LEG_ROSE_DOOLAN',    name: '로즈 둘란',     hp: 4, icon: '🔎', exp: 'LEGENDS', isLegendCard: true, desc: '모든 플레이어와 거리 1로 봅니다. 차례당 1회 손패 또는 내 앞 카드 1장을 버려 강탈!로 사용할 수 있습니다.' },
+      { id: 'LEG_SID_KETCHUM',    name: '시드 케첨',     hp: 4, icon: '💉', exp: 'LEGENDS', isLegendCard: true, desc: '카드 2장을 버려 회복하거나 어떤 방법으로든 생명력을 회복할 때마다 무료 뱅!을 1회 발사할 수 있습니다.' },
+      { id: 'LEG_SLAB_THE_KILLER',name: '슬랩 더 킬러',  hp: 4, icon: '💀', exp: 'LEGENDS', isLegendCard: true, desc: '당신의 뱅!은 막을 수 없으며(빈사 맥주 제외), 위업을 차지할 때 상대의 마지막 생명력 1도 깎을 수 있습니다.' },
+      { id: 'LEG_SUZY_LAFAYETTE', name: '수지 라파예트', hp: 4, icon: '⚡', exp: 'LEGENDS', isLegendCard: true, desc: '손에 남은 카드가 2장보다 적으면 즉시 2장이 되도록 덱에서 카드를 뽑습니다.' },
+      { id: 'LEG_VULTURE_SAM',    name: '벌처 샘',       hp: 4, icon: '🦅', exp: 'LEGENDS', isLegendCard: true, desc: '타인 탈락 시 모든 카드를 가져오며, 자신이 탈락하면 생명력 1의 일반 벌처 샘으로 1회 부활합니다.' },
+      { id: 'LEG_WILLY_THE_KID',  name: '윌리 더 키드',  hp: 4, icon: '🔫', exp: 'LEGENDS', isLegendCard: true, desc: '뱅!을 무제한 사용할 수 있으며, 위업 차지 대신 무료 뱅!을 1회 사용할 수 있습니다.' }
     ];
+
+    const LEGENDS_FEATS_CATALOG = [
+      { id: 'FEAT_DISCARD_ALL',  name: '빈손의 결단',       icon: '💨', crossroads: true,  preDrawOk: false, desc: '손에 든 카드를 모두 버립니다. (0장이어도 가능)' },
+      { id: 'FEAT_RANGE2_BANG',  name: '장거리 사격',       icon: '🔭', crossroads: false, preDrawOk: false, desc: '거리 2 이상에 있는 대상에게 뱅!을 사용합니다.' },
+      { id: 'FEAT_OVER_LIMIT',   name: '과적 정리',         icon: '🗑️', crossroads: false, preDrawOk: false, desc: '차례가 끝날 때 손패 한도를 초과해 카드를 1장 이상 버립니다.' },
+      { id: 'FEAT_LONELY',       name: '론리 브레이브',     icon: '🛡️', crossroads: true,  preDrawOk: false, desc: '자기 앞에 놓인 파란색 카드 1장을 버립니다.' },
+      { id: 'FEAT_FULLHP_HIT',   name: '선제 일격',         icon: '🎯', crossroads: false, preDrawOk: false, desc: '체력이 가득 찬 상태인 적에게 뱅!을 명중시킵니다.' },
+      { id: 'FEAT_MISSED_BLOCK', name: '빗나간 총알',       icon: '💨', crossroads: false, preDrawOk: false, desc: '다른 플레이어가 당신의 뱅!을 빗나감!으로 막습니다.' },
+      { id: 'FEAT_SELF_WOUND',   name: '피의 서약',         icon: '🩸', crossroads: true,  preDrawOk: false, desc: '마지막 체력이 아닌 자신의 생명력을 1 잃습니다.' },
+      { id: 'FEAT_REVEAL_PAIR',  name: '같은 문양의 증표',  icon: '🃏', crossroads: true,  preDrawOk: false, desc: '손에서 빗나감! 1장과 같은 문양 카드 1장(총 2장)을 공개합니다.' },
+      { id: 'FEAT_PACIFIST',     name: '평화주의자',        icon: '🕊️', crossroads: true,  preDrawOk: false, desc: '손에서 뱅! 카드 1장을 버립니다.' },
+      { id: 'FEAT_ARMS_DEALER',  name: '무기 수집가',       icon: '⚙️', crossroads: false, preDrawOk: false, desc: '무기 카드를 새로 장착하거나 버립니다.' },
+      { id: 'FEAT_SAME_NAME',    name: '쌍둥이 카드',       icon: '👯', crossroads: true,  preDrawOk: false, desc: '카드를 1장 버리고 그 카드와 이름이 같은 카드를 사용합니다.' },
+      { id: 'FEAT_SKIP_DRAW1',   name: '절제된 탐욕',       icon: '✋', crossroads: true,  preDrawOk: false, desc: '카드 가져오기 단계에서 첫 번째 카드를 가져오지 않습니다.' },
+      { id: 'FEAT_SALOON_REG',   name: '주점의 단골',       icon: '🍺', crossroads: true,  preDrawOk: false, desc: '손에서 맥주 카드 1장을 버립니다.' },
+      { id: 'FEAT_LOSE_DUEL',    name: '명예로운 패배',     icon: '⚔️', crossroads: false, preDrawOk: false, desc: '결투에서 패배합니다.' },
+      { id: 'FEAT_HIT_TWO',      name: '광역 사격',         icon: '💥', crossroads: false, preDrawOk: false, desc: '한 차례에 두 명 이상의 플레이어에게 피해를 줍니다.' },
+      { id: 'FEAT_315',          name: '결단의 3시 15분',   icon: '🕒', crossroads: false, preDrawOk: true,  desc: '자신이나 다른 플레이어가 카드 펼치기를 수행합니다. (턴 시작 포함)' }
+    ];
+    const FAME_TOKEN_STYLES = ['🔴', '🔵', '🟢', '🟡', '🟣', '🟠', '⚪', '🩷', '🩵', '🟤', '⭐', '💎'];
 
     const CHARACTER_EXPANSIONS = ['DODGE_CITY', 'SHADOW_VALLEY', 'WILD_WEST_SHOW', 'GOLD_RUSH', 'LEGENDS'];
 
     function hasChar(player, charId) {
       if (!player) return false;
+      if (G.activeEvent?.id === 'HANGOVER') return false;
       if (player.copiedCharId && player.copiedCharId === charId) return true;
       if (Array.isArray(player.copiedCharIds) && player.copiedCharIds.includes(charId)) return true;
       if (Array.isArray(player.extraCharIds) && player.extraCharIds.includes(charId)) return true;
@@ -2695,9 +2842,11 @@
         ? getWeaponArtSpec(card)
         : (CARD_ART_MAP[card.code] || (card.name === '뱅!' ? CARD_ART_MAP.BANG : null));
       const fallback = card.icon || '🃏';
-      if (!spec) return `<span class="inline-block leading-none">${fallback}</span>`;
+      const hueHash = Array.from(String(card.code || '') + String(card.name || '')).reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 0);
+      const bgStyle = `background:radial-gradient(circle, hsla(${hueHash},70%,55%,0.22) 0%, transparent 72%); border-radius:9999px;`;
+      if (!spec) return `<span style="${bgStyle}" class="inline-flex items-center justify-center p-1 leading-none">${fallback}</span>`;
       const url = `https://api.iconify.design/game-icons/${spec.slug}.svg?color=${spec.color}`;
-      return `<img src="${url}" alt="${escapeHtml(card.name || '')}" loading="lazy" class="${sizeCls} mx-auto object-contain drop-shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${fallback}</span>`;
+      return `<div style="${bgStyle}" class="inline-flex items-center justify-center p-0.5"><img src="${url}" alt="${escapeHtml(card.name || '')}" loading="lazy" class="${sizeCls} mx-auto object-contain drop-shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${fallback}</span></div>`;
     }
 
     function renderRoleArt(role, sizeCls = 'w-10 h-10') {
@@ -2710,10 +2859,11 @@
     function renderCharArt(charObj, sizeCls = 'w-9 h-9') {
       if (!charObj) return '';
       const seed = encodeURIComponent(`BangWest_${charObj.id || charObj.name}`);
-      const isLegend = String(charObj.id || '').startsWith('LEG_');
+      const isLegend = !!charObj.isLegendCard || String(charObj.id || '').startsWith('LEG_');
       const bg = isLegend ? 'fde68a' : 'e7d3b0';
       const url = `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=${bg}&radius=16`;
-      return `<img src="${url}" alt="${escapeHtml(charObj.name || '')}" loading="lazy" class="${sizeCls} mx-auto rounded-md object-cover border border-amber-900/40 shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${charObj.icon || '🤠'}</span>`;
+      const lBadge = isLegend ? '<span class="absolute -top-1 -left-1 px-1 rounded bg-yellow-400 text-stone-950 font-black text-[9px] leading-tight shadow border border-amber-700">L</span>' : '';
+      return `<div class="relative inline-block ${isLegend ? 'legend-gold-border rounded-md' : ''}"><img src="${url}" alt="${escapeHtml(charObj.name || '')}" loading="lazy" class="${sizeCls} mx-auto rounded-md object-cover border border-amber-900/40 shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${charObj.icon || '🤠'}</span>${lBadge}</div>`;
     }
 
     function renderPlayerCharArt(player, sizeCls = 'w-8 h-8') {
@@ -2748,7 +2898,7 @@
         if (expansions.includes('SHADOW_VALLEY')) expPool.push(...SHADOW_VALLEY_CHARACTERS);
         if (expansions.includes('WILD_WEST_SHOW')) expPool.push(...WILD_WEST_SHOW_CHARACTERS);
         if (expansions.includes('GOLD_RUSH')) expPool.push(...GOLD_RUSH_CHARACTERS);
-        if (expansions.includes('LEGENDS')) expPool.push(...LEGENDS_CHARACTERS);
+        // In official BANG! Legends, players start on normal side and awaken to LEGENDS_CHARACTERS via Fame Tokens!
       }
       const skipBase = !!excludeBaseChars && expPool.length > 0;
       const excludedSet = new Set(Array.isArray(excludedCharIds) ? excludedCharIds : []);
@@ -2768,109 +2918,105 @@
       const specs = [
         // 25 BANG!
         ...['♠A','♦A','♦2','♦3','♦4','♦5','♦6','♦7','♦8','♦9','♦10','♦J','♦Q','♦K','♣2','♣3','♣4','♣5','♣6','♣7','♣8','♣9','♥Q','♥K','♥A'].map(sr => ({
-          code: 'BANG', name: '뱅!', type: 'brown', icon: '🎯', desc: '사거리 내 대상 1 피해', sr
+          code: 'BANG', name: '뱅!', type: 'brown', icon: '🎯', desc: '사거리 안의 대상 1명을 공격합니다. 대상이 빗나감!을 내지 못하면 생명력을 1 잃습니다.', sr
         })),
         // 12 MISSED!
         ...['♠2','♠3','♠4','♠5','♠6','♠7','♠8','♣10','♣J','♣Q','♣K','♣A'].map(sr => ({
-          code: 'MISSED', name: '빗나감!', type: 'brown', icon: '🛡️', desc: '뱅! 공격을 회피', sr
+          code: 'MISSED', name: '빗나감!', type: 'brown', icon: '🛡️', desc: '당신이 뱅!의 대상이 되었을 때 즉시 사용하여 공격을 무효화합니다.', sr
         })),
         // 6 BEER
         ...['♥6','♥7','♥8','♥9','♥10','♥J'].map(sr => ({
-          code: 'BEER', name: '맥주', type: 'brown', icon: '🍺', desc: '체력 +1 회복 (2인 불가)', sr
+          code: 'BEER', name: '맥주', type: 'brown', icon: '🍺', desc: '당신의 생명력을 1 회복합니다. 생존자가 2명 이하일 때는 효과를 발휘하지 않습니다.', sr
         })),
         // 1 SALOON
-        { code: 'SALOON', name: '주점', type: 'brown', icon: '🍻', desc: '생존자 전원 체력 +1', sr: '♥5' },
+        { code: 'SALOON', name: '주점', type: 'brown', icon: '🍻', desc: '모든 생존 플레이어의 생명력을 1 회복합니다.', sr: '♥5' },
         // 2 STAGECOACH
-        ...['♠9','♠9'].map(sr => ({ code: 'STAGECOACH', name: '역마차', type: 'brown', icon: '🐴', desc: '카드 2장 뽑기', sr })),
+        ...['♠9','♠9'].map(sr => ({ code: 'STAGECOACH', name: '역마차', type: 'brown', icon: '🐴', desc: '덱에서 카드 2장을 뽑아 손으로 가져옵니다.', sr })),
         // 1 WELLS FARGO
-        { code: 'WELLS_FARGO', name: '웰스 파고', type: 'brown', icon: '💰', desc: '카드 3장 뽑기', sr: '♥3' },
+        { code: 'WELLS_FARGO', name: '웰스 파고 은행', type: 'brown', icon: '💰', desc: '덱에서 카드 3장을 뽑아 손으로 가져옵니다.', sr: '♥3' },
         // 4 PANIC!
-        ...['♥J','♥Q','♥A','♦8'].map(sr => ({ code: 'PANIC', name: '강탈!', type: 'brown', icon: '🤏', desc: '거리 1 이내 대상의 카드 1장 강탈', sr })),
+        ...['♥J','♥Q','♥A','♦8'].map(sr => ({ code: 'PANIC', name: '강탈!', type: 'brown', icon: '🤏', desc: '거리 1 이내의 대상 1명에게서 카드 1장을 선택해 가져옵니다.', sr })),
         // 4 CAT BALOU
-        ...['♥K','♦9','♦10','♦J'].map(sr => ({ code: 'CAT_BALOU', name: '캣 발루', type: 'brown', icon: '🔥', desc: '아무 대상의 카드 1장 제거', sr })),
+        ...['♥K','♦9','♦10','♦J'].map(sr => ({ code: 'CAT_BALOU', name: '캣 벌로우', type: 'brown', icon: '🔥', desc: '원하는 대상 1명의 손패 또는 앞에 놓인 카드 중 1장을 버리게 합니다.', sr })),
         // 3 DUEL
-        ...['♦Q','♠J','♣8'].map(sr => ({ code: 'DUEL', name: '결투', type: 'brown', icon: '⚔️', desc: '번갈아 뱅!을 내며 승부', sr })),
+        ...['♦Q','♠J','♣8'].map(sr => ({ code: 'DUEL', name: '결투', type: 'brown', icon: '⚔️', desc: '대상과 번갈아 뱅!을 버립니다. 먼저 버리지 못한 플레이어가 생명력을 1 잃습니다.', sr })),
         // 2 INDIANS!
-        ...['♦K','♦A'].map(sr => ({ code: 'INDIANS', name: '인디언!', type: 'brown', icon: '🪓', desc: '타인 전원 뱅! 미제출 시 1 피해', sr })),
+        ...['♦K','♦A'].map(sr => ({ code: 'INDIANS', name: '인디언!', type: 'brown', icon: '🪓', desc: '당신을 제외한 모든 플레이어는 뱅!을 1장 버려야 합니다. 버리지 못하면 생명력을 1 잃습니다.', sr })),
         // 1 GATLING
-        { code: 'GATLING', name: '기관총', type: 'brown', icon: '💣', desc: '타인 전원에게 1 피해 난사', sr: '♥10' },
+        { code: 'GATLING', name: '기관총', type: 'brown', icon: '💣', desc: '당신을 제외한 모든 플레이어에게 뱅! 공격을 가합니다. 빗나감!으로 회피할 수 있습니다.', sr: '♥10' },
         // 2 GENERAL STORE
-        ...['♣9','♠Q'].map(sr => ({ code: 'GENERAL_STORE', name: '잡화점', type: 'brown', icon: '🎪', desc: '공개 카드 1장씩 순서대로 획득', sr })),
+        ...['♣9','♠Q'].map(sr => ({ code: 'GENERAL_STORE', name: '잡화점', type: 'brown', icon: '🎪', desc: '생존자 수만큼 카드를 공개한 뒤, 당신부터 시계 방향으로 1장씩 가져옵니다.', sr })),
         // 8 WEAPONS (Blue)
-        ...['♠10','♣10'].map(sr => ({ code: 'WEAPON', name: '볼캐닉', type: 'blue', range: 1, volcanic: true, icon: '💥', desc: '사거리 1 · 뱅! 횟수 무제한', sr })),
-        ...['♣J','♣Q','♠K'].map(sr => ({ code: 'WEAPON', name: '스코필드', type: 'blue', range: 2, icon: '🔫', desc: '사거리 2 리볼버', sr })),
-        { code: 'WEAPON', name: '레밍턴', type: 'blue', range: 3, icon: '🔫', desc: '사거리 3 소총', sr: '♣K' },
-        { code: 'WEAPON', name: '리바이브 카빈', type: 'blue', range: 4, icon: '🔫', desc: '사거리 4 소총', sr: '♣A' },
-        { code: 'WEAPON', name: '윈체스터', type: 'blue', range: 5, icon: '🔫', desc: '사거리 5 장총', sr: '♠8' },
+        ...['♠10','♣10'].map(sr => ({ code: 'WEAPON', name: '볼캐닉', type: 'blue', range: 1, volcanic: true, icon: '💥', desc: '이 카드를 당신 앞에 놓습니다. 사거리 1이며 한 차례에 뱅!을 무제한 사용할 수 있습니다.', sr })),
+        ...['♣J','♣Q','♠K'].map(sr => ({ code: 'WEAPON', name: '스코필드', type: 'blue', range: 2, icon: '🔫', desc: '이 카드를 당신 앞에 놓습니다. 사거리가 2가 됩니다.', sr })),
+        { code: 'WEAPON', name: '레밍턴', type: 'blue', range: 3, icon: '🔫', desc: '이 카드를 당신 앞에 놓습니다. 사거리가 3이 됩니다.', sr: '♣K' },
+        { code: 'WEAPON', name: '카빈', type: 'blue', range: 4, icon: '🔫', desc: '이 카드를 당신 앞에 놓습니다. 사거리가 4가 됩니다.', sr: '♣A' },
+        { code: 'WEAPON', name: '윈체스터', type: 'blue', range: 5, icon: '🔫', desc: '이 카드를 당신 앞에 놓습니다. 사거리가 5가 됩니다.', sr: '♠8' },
         // 9 BLUE EQUIPMENT
-        ...['♠Q','♠K'].map(sr => ({ code: 'BARREL', name: '술통', type: 'blue', icon: '🛢️', desc: '피격 시 ♥ 판정이면 회피', sr })),
-        ...['♥8','♥9'].map(sr => ({ code: 'MUSTANG', name: '야생마', type: 'blue', icon: '🐎', desc: '남들이 나를 볼 때 거리 +1', sr })),
-        { code: 'SCOPE', name: '조준경', type: 'blue', icon: '🔎', desc: '내가 남을 볼 때 거리 -1', sr: '♠A' },
-        ...['♠J','♥4','♠10'].map(sr => ({ code: 'JAIL', name: '감옥', type: 'blue', icon: '🔒', desc: '♥ 탈출 실패 시 턴 스킵', sr })),
-        { code: 'DYNAMITE', name: '다이너마이트', type: 'blue', icon: '🧨', desc: '♠2~9 폭발(3피해), 아니면 이동', sr: '♥2' }
+        ...['♠Q','♠K'].map(sr => ({ code: 'BARREL', name: '술통', type: 'blue', icon: '🛢️', desc: '뱅!의 대상이 되었을 때 카드 펼치기를 할 수 있습니다. ♥가 나오면 빗나감!으로 간주합니다.', sr })),
+        ...['♥8','♥9'].map(sr => ({ code: 'MUSTANG', name: '야생마', type: 'blue', icon: '🐎', desc: '이 카드를 당신 앞에 놓습니다. 다른 플레이어가 당신을 볼 때 거리가 1 멀어집니다.', sr })),
+        { code: 'SCOPE', name: '조준경', type: 'blue', icon: '🔎', desc: '이 카드를 당신 앞에 놓습니다. 당신이 다른 플레이어를 볼 때 거리가 1 가까워집니다.', sr: '♠A' },
+        ...['♠J','♥4','♠10'].map(sr => ({ code: 'JAIL', name: '감옥', type: 'blue', icon: '🔒', desc: '보안관 외의 대상 앞에 놓습니다. 차례 시작 시 펼치기에서 ♥가 나오지 않으면 차례를 건너뜁니다.', sr })),
+        { code: 'DYNAMITE', name: '다이너마이트', type: 'blue', icon: '🧨', desc: '차례 시작 시 펼치기를 합니다. ♠2~9이면 폭발해 생명력을 3 잃고, 아니면 다음 플레이어에게 넘깁니다.', sr: '♥2' }
       ];
 
-      // Dodge City Expansion Cards (40 Cards: Green Cards + New Brown & Blue Cards)
+      // Dodge City Expansion Cards (Official Names & Removals applied: no Binoculars, no Punch)
       if (Array.isArray(expansions) && expansions.includes('DODGE_CITY')) {
         specs.push(
-          // Dodge City Brown Cards
-          ...['♠10','♦J','♣K','♥A'].map(sr => ({ code: 'BANG', name: '뱅!', type: 'brown', icon: '🎯', desc: '사거리 내 대상 1 피해', sr })),
-          { code: 'MISSED', name: '빗나감!', type: 'brown', icon: '🛡️', desc: '뱅! 공격을 회피', sr: '♦8' },
-          ...['♥6','♠6'].map(sr => ({ code: 'BEER', name: '맥주', type: 'brown', icon: '🍺', desc: '체력 +1 회복', sr })),
-          { code: 'PUNCH', name: '펀치', type: 'brown', icon: '👊', desc: '거리 1 이내 대상에게 1 피해', sr: '♠10' },
-          { code: 'SPRINGFIELD', name: '스프링필드', type: 'brown', icon: '🎯', desc: '손패 1장 추가 버리고 아무 대상 1 피해', sr: '♠K' },
-          ...['♦7','♥K'].map(sr => ({ code: 'DODGE', name: '회피', type: 'brown', icon: '💨', desc: '뱅! 회피 + 카드 1장 뽑기', sr })),
-          { code: 'WHISKY', name: '위스키', type: 'brown', icon: '🥃', desc: '손패 1장 추가 버리고 체력 +2 회복', sr: '♥Q' },
-          { code: 'TEQUILA', name: '데킬라', type: 'brown', icon: '🍹', desc: '손패 1장 추가 버리고 지정 플레이어 체력 +1', sr: '♣9' },
-          { code: 'BRAWL', name: '난투', type: 'brown', icon: '💥', desc: '손패 1장 버리고 타인 전원 카드 1장씩 제거', sr: '♠J' },
-          { code: 'RAG_TIME', name: '래그타임', type: 'brown', icon: '🎻', desc: '손패 1장 추가 버리고 아무 대상 카드 1장 강탈', sr: '♥9' },
-          // Dodge City Blue Cards
-          { code: 'BINOCULARS', name: '쌍안경', type: 'blue', icon: '🔭', desc: '내가 남을 볼 때 거리 -1', sr: '♦10' },
-          { code: 'HIDEOUT', name: '은신처', type: 'blue', icon: '🏚️', desc: '남들이 나를 볼 때 거리 +1', sr: '♦K' },
-          { code: 'DYNAMITE', name: '다이너마이트', type: 'blue', icon: '🧨', desc: '♠2~9 폭발(3피해), 아니면 이동', sr: '♣10' },
-          { code: 'BARREL', name: '술통', type: 'blue', icon: '🛢️', desc: '피격 시 ♥ 판정이면 회피', sr: '♣A' },
-          { code: 'MUSTANG', name: '야생마', type: 'blue', icon: '🐎', desc: '남들이 나를 볼 때 거리 +1', sr: '♥5' },
-          { code: 'WEAPON', name: '레밍턴', type: 'blue', range: 3, icon: '🔫', desc: '사거리 3 소총', sr: '♦6' },
-          { code: 'WEAPON', name: '카빈', type: 'blue', range: 4, icon: '🔫', desc: '사거리 4 소총', sr: '♠5' },
-          // Dodge City Green Cards (Placed face-up; active from next turn)
-          ...['♣7','♠8'].map(sr => ({ code: 'DERRINGER', name: '데린저', type: 'green', icon: '🔫', desc: '[초록] 다음 턴부터 거리 1 사격 + 1장 드로우', sr })),
-          { code: 'HOWITZER', name: '곡사포', type: 'green', icon: '💣', desc: '[초록] 다음 턴부터 타인 전원에게 1 피해 난사', sr: '♠9' },
-          { code: 'PEPPERBOX', name: '페퍼박스', type: 'green', icon: '💥', desc: '[초록] 다음 턴부터 사거리 내 뱅! 발사', sr: '♥A' },
-          { code: 'BUFFALO_RIFLE', name: '버팔로 라이플', type: 'green', icon: '🎯', desc: '[초록] 다음 턴부터 거리 무제한 뱅! 발사', sr: '♣Q' },
-          { code: 'KNIFE', name: '단검', type: 'green', icon: '🗡️', desc: '[초록] 다음 턴부터 거리 1 대상에게 1 피해', sr: '♥8' },
-          { code: 'CAN_CAN', name: '캉캉', type: 'green', icon: '💃', desc: '[초록] 다음 턴부터 아무 대상 카드 1장 제거', sr: '♣J' },
-          { code: 'CONESTOGA', name: '포장마차', type: 'green', icon: '🛒', desc: '[초록] 다음 턴부터 아무 대상 카드 1장 강탈', sr: '♦9' },
-          { code: 'PONY_EXPRESS', name: '조랑말 특급', type: 'green', icon: '🐎', desc: '[초록] 다음 턴부터 버리고 카드 3장 뽑기', sr: '♦Q' },
-          { code: 'CANTEEN', name: '수통', type: 'green', icon: '🍶', desc: '[초록] 다음 턴부터 버리고 체력 +1 회복', sr: '♥7' },
-          ...['♥Q','♠4'].map(sr => ({ code: 'SOMBRERO', name: '솜브레로', type: 'green', icon: '👒', desc: '[초록] 다음 턴부터 피격 시 빗나감!으로 방어', sr })),
-          { code: 'IRON_PLATE', name: '철판 갑옷', type: 'green', icon: '🛡️', desc: '[초록] 다음 턴부터 피격 시 빗나감!으로 방어', sr: '♦A' },
-          { code: 'TEN_GALLON_HAT', name: '텐갤런 모자', type: 'green', icon: '🤠', desc: '[초록] 다음 턴부터 피격 시 빗나감!으로 방어', sr: '♦J' },
-          { code: 'BIBLE', name: '성경', type: 'green', icon: '📖', desc: '[초록] 다음 턴부터 빗나감! 방어 + 1장 드로우', sr: '♥10' }
+          ...['♠10','♦J','♣K','♥A'].map(sr => ({ code: 'BANG', name: '뱅!', type: 'brown', icon: '🎯', desc: '사거리 안의 대상 1명을 공격합니다. 대상이 빗나감!을 내지 못하면 생명력을 1 잃습니다.', sr })),
+          { code: 'MISSED', name: '빗나감!', type: 'brown', icon: '🛡️', desc: '당신이 뱅!의 대상이 되었을 때 즉시 사용하여 공격을 무효화합니다.', sr: '♦8' },
+          ...['♥6','♠6'].map(sr => ({ code: 'BEER', name: '맥주', type: 'brown', icon: '🍺', desc: '당신의 생명력을 1 회복합니다. 생존자가 2명 이하일 때는 효과를 발휘하지 않습니다.', sr })),
+          { code: 'SPRINGFIELD', name: '스프링필드', type: 'brown', icon: '🎯', desc: '손에서 카드 1장을 추가로 버리고 거리와 무관하게 대상 1명에게 뱅! 공격을 가합니다.', sr: '♠K' },
+          ...['♦7','♥K'].map(sr => ({ code: 'DODGE', name: '회피', type: 'brown', icon: '💨', desc: '뱅! 공격을 무효화하고 덱에서 카드 1장을 뽑습니다.', sr })),
+          { code: 'WHISKY', name: '위스키', type: 'brown', icon: '🥃', desc: '손에서 카드 1장을 추가로 버리고 당신의 생명력을 2 회복합니다.', sr: '♥Q' },
+          { code: 'TEQUILA', name: '데킬라', type: 'brown', icon: '🍹', desc: '손에서 카드 1장을 추가로 버리고 지정한 플레이어 1명의 생명력을 1 회복합니다.', sr: '♣9' },
+          { code: 'BRAWL', name: '난투극', type: 'brown', icon: '💥', desc: '손에서 카드 1장을 추가로 버리고 당신을 제외한 모든 플레이어의 카드를 1장씩 버리게 합니다.', sr: '♠J' },
+          { code: 'RAG_TIME', name: '재즈 피아노', type: 'brown', icon: '🎹', desc: '손에서 카드 1장을 추가로 버리고 지정한 플레이어의 카드 1장을 뽑아 가져옵니다.', sr: '♥9' },
+          { code: 'HIDEOUT', name: '은폐', type: 'blue', icon: '🏚️', desc: '이 카드를 당신 앞에 놓습니다. 다른 플레이어가 당신을 볼 때 거리가 1 멀어집니다.', sr: '♦K' },
+          { code: 'DYNAMITE', name: '다이너마이트', type: 'blue', icon: '🧨', desc: '차례 시작 시 펼치기를 합니다. ♠2~9이면 폭발해 생명력을 3 잃고, 아니면 다음 플레이어에게 넘깁니다.', sr: '♣10' },
+          { code: 'BARREL', name: '술통', type: 'blue', icon: '🛢️', desc: '뱅!의 대상이 되었을 때 카드 펼치기를 할 수 있습니다. ♥가 나오면 빗나감!으로 간주합니다.', sr: '♣A' },
+          { code: 'MUSTANG', name: '야생마', type: 'blue', icon: '🐎', desc: '이 카드를 당신 앞에 놓습니다. 다른 플레이어가 당신을 볼 때 거리가 1 멀어집니다.', sr: '♥5' },
+          { code: 'WEAPON', name: '레밍턴', type: 'blue', range: 3, icon: '🔫', desc: '이 카드를 당신 앞에 놓습니다. 사거리가 3이 됩니다.', sr: '♦6' },
+          { code: 'WEAPON', name: '카빈', type: 'blue', range: 4, icon: '🔫', desc: '이 카드를 당신 앞에 놓습니다. 사거리가 4가 됩니다.', sr: '♠5' },
+          // Dodge City Green Cards
+          ...['♣7','♠8'].map(sr => ({ code: 'DERRINGER', name: '데린저', type: 'green', icon: '🔫', desc: '앞에 놓은 다음 차례부터 버려 거리 1 이내 대상에게 뱅!을 가하고 1장을 뽑습니다.', sr })),
+          { code: 'HOWITZER', name: '대포', type: 'green', icon: '💣', desc: '앞에 놓은 다음 차례부터 버려 당신을 제외한 모든 플레이어에게 뱅! 공격을 가합니다.', sr: '♠9' },
+          { code: 'PEPPERBOX', name: '페퍼박스', type: 'green', icon: '💥', desc: '앞에 놓은 다음 차례부터 버려 사거리 안의 대상 1명에게 뱅! 공격을 가합니다.', sr: '♥A' },
+          { code: 'BUFFALO_RIFLE', name: '버팔로 라이플', type: 'green', icon: '🎯', desc: '앞에 놓은 다음 차례부터 버려 거리와 무관하게 대상 1명에게 뱅! 공격을 가합니다.', sr: '♣Q' },
+          { code: 'KNIFE', name: '나이프', type: 'green', icon: '🗡️', desc: '앞에 놓은 다음 차례부터 버려 거리 1 이내 대상 1명에게 뱅! 공격을 가합니다.', sr: '♥8' },
+          { code: 'CAN_CAN', name: '캉캉', type: 'green', icon: '💃', desc: '앞에 놓은 다음 차례부터 버려 원하는 대상 1명의 카드 1장을 버리게 합니다.', sr: '♣J' },
+          { code: 'CONESTOGA', name: '포장마차', type: 'green', icon: '🛒', desc: '앞에 놓은 다음 차례부터 버려 원하는 대상 1명의 카드 1장을 가져옵니다.', sr: '♦9' },
+          { code: 'PONY_EXPRESS', name: '포니 익스프레스', type: 'green', icon: '🐎', desc: '앞에 놓은 다음 차례부터 버려 덱에서 카드 3장을 뽑습니다.', sr: '♦Q' },
+          { code: 'CANTEEN', name: '물통', type: 'green', icon: '🍶', desc: '앞에 놓은 다음 차례부터 버려 당신의 생명력을 1 회복합니다.', sr: '♥7' },
+          ...['♥Q','♠4'].map(sr => ({ code: 'SOMBRERO', name: '솜브레로', type: 'green', icon: '👒', desc: '앞에 놓은 다음 차례부터 버려 빗나감!으로 사용할 수 있습니다.', sr })),
+          { code: 'IRON_PLATE', name: '철판 갑옷', type: 'green', icon: '🛡️', desc: '앞에 놓은 다음 차례부터 버려 빗나감!으로 사용할 수 있습니다.', sr: '♦A' },
+          { code: 'TEN_GALLON_HAT', name: '카우보이 모자', type: 'green', icon: '🤠', desc: '앞에 놓은 다음 차례부터 버려 빗나감!으로 사용할 수 있습니다.', sr: '♦J' },
+          { code: 'BIBLE', name: '성서', type: 'green', icon: '📖', desc: '앞에 놓은 다음 차례부터 버려 빗나감!으로 사용하고 카드 1장을 뽑습니다.', sr: '♥10' }
         );
       }
 
-      // The Valley of Shadows Expansion Cards (12 New Card Types)
+      // The Valley of Shadows Expansion Cards (12 Official Cards)
       if (Array.isArray(expansions) && expansions.includes('SHADOW_VALLEY')) {
         specs.push(
-          { code: 'TOMAHAWK',    name: '토마호크',   type: 'brown', icon: '🪓', desc: '거리 2 이내 대상에게 1 피해', sr: '♦A' },
-          { code: 'LAST_CALL',   name: '라스트 콜',  type: 'brown', icon: '🥃', desc: '2인 생존 시에도 체력 +1 회복', sr: '♥8' },
-          { code: 'AIM',         name: '조준',       type: 'brown', icon: '🎯', desc: '뱅! 1장 추가 소모해 사거리 내 2 피해', sr: '♣6' },
-          { code: 'BACKFIRE',    name: '역화',       type: 'brown', icon: '🔥', desc: '빗나감!으로 방어 + 공격자에게 반격 뱅!', sr: '♣Q' },
-          { code: 'ESCAPE',      name: '구출 회피',  type: 'brown', icon: '🏃', desc: '단일 대상 갈색 카드 무효화 / 빗나감! 대체', sr: '♥3' },
-          { code: 'TORNADO',     name: '토네이도',   type: 'brown', icon: '🌪️', desc: '모든 생존자 1장 버리고 2장 드로우', sr: '♣A' },
-          { code: 'POKER',       name: '포커',       type: 'brown', icon: '🃏', desc: '타인 1장씩 공개 · A 없으면 최대 2장 획득', sr: '♥J' },
-          { code: 'BANDIDOS',    name: '산적단',     type: 'brown', icon: '🏴‍☠️', desc: '타인 전원 카드 2장 버리거나 1 피해', sr: '♦Q' },
-          { code: 'WEAPON',      name: '산탄총',     type: 'blue', range: 1, shotgun: true, icon: '🔫', desc: '사거리 1 · 뱅! 명중 시 대상 카드 1장 제거', sr: '♠K' },
-          { code: 'WEAPON',      name: '르매트 권총',type: 'blue', range: 1, lemat: true, icon: '🔫', desc: '사거리 1 · 방어/특수 카드를 뱅!으로 사용 가능', sr: '♦4' },
-          { code: 'RATTLESNAKE', name: '방울뱀',     type: 'blue', icon: '🐍', desc: '대상 앞 배치 · 매 턴 ♠ 판정 시 1 피해', sr: '♥7' },
-          { code: 'BOUNTY',      name: '현상금',     type: 'blue', icon: '💰', desc: '대상 앞 배치 · 뱅! 명중 시 공격자 1장 드로우', sr: '♣7' }
+          { code: 'TOMAHAWK',    name: '토마호크',   type: 'brown', icon: '🪓', desc: '거리 2 이내의 대상 1명에게 뱅! 공격을 가합니다.', sr: '♦A' },
+          { code: 'LAST_CALL',   name: '마지막 한잔',type: 'brown', icon: '🥃', desc: '당신의 생명력을 1 회복합니다. 2인 생존 상황에서도 사용할 수 있습니다.', sr: '♥8' },
+          { code: 'AIM',         name: '정조준',     type: 'brown', icon: '🎯', desc: '손의 뱅! 1장과 함께 사용하여 사거리 안의 대상에게 생명력 2 피해를 가합니다.', sr: '♣6' },
+          { code: 'BACKFIRE',    name: '역화',       type: 'brown', icon: '🔥', desc: '빗나감!으로 방어하고 공격자에게 즉시 반격 뱅!을 가합니다.', sr: '♣Q' },
+          { code: 'ESCAPE',      name: '회피',       type: 'brown', icon: '🏃', desc: '당신을 지정한 단일 대상 갈색 카드 효과를 무효화합니다.', sr: '♥3' },
+          { code: 'TORNADO',     name: '토네이도',   type: 'brown', icon: '🌪️', desc: '모든 생존 플레이어는 카드 1장을 버린 뒤 덱에서 2장을 뽑습니다.', sr: '♣A' },
+          { code: 'POKER',       name: '포커',       type: 'brown', icon: '🃏', desc: '다른 플레이어가 1장씩 공개합니다. A가 없으면 최대 2장을 가져올 수 있습니다.', sr: '♥J' },
+          { code: 'BANDIDOS',    name: '마적단',     type: 'brown', icon: '🏴‍☠️', desc: '당신을 제외한 모든 플레이어는 카드 2장을 버리거나 생명력을 1 잃습니다.', sr: '♦Q' },
+          { code: 'WEAPON',      name: '산탄총',     type: 'blue', range: 1, shotgun: true, icon: '🔫', desc: '사거리 1입니다. 뱅!이 명중할 때마다 대상의 카드 1장을 버리게 합니다.', sr: '♠K' },
+          { code: 'WEAPON',      name: '레마트',     type: 'blue', range: 1, lemat: true, icon: '🔫', desc: '사거리 1입니다. 당신의 차례에 다른 카드를 뱅!으로 사용할 수 있습니다.', sr: '♦4' },
+          { code: 'RATTLESNAKE', name: '방울뱀',     type: 'blue', icon: '🐍', desc: '대상 앞에 놓습니다. 차례 시작 시 펼치기에서 ♠가 나오면 생명력을 1 잃습니다.', sr: '♥7' },
+          { code: 'BOUNTY',      name: '현상금',     type: 'blue', icon: '💰', desc: '대상 앞에 놓습니다. 이 대상이 뱅!에 명중하면 공격자가 카드 1장을 뽑습니다.', sr: '♣7' }
         );
       }
 
       if (includeFinale) {
         specs.push(
-          { code: 'FINALE', name: '종결', type: 'mythic', icon: '🌌', desc: '모든 카드 중 1장을 골라 그 효과로 즉시 사용', sr: '♠A' },
-          { code: 'FINALE', name: '종결', type: 'mythic', icon: '🌌', desc: '모든 카드 중 1장을 골라 그 효과로 즉시 사용', sr: '♥A' }
+          { code: 'FINALE', name: '종결', type: 'mythic', icon: '🌌', desc: '모든 카드 중 1장을 지정하여 그 효과로 즉시 사용합니다.', sr: '♠A' },
+          { code: 'FINALE', name: '종결', type: 'mythic', icon: '🌌', desc: '모든 카드 중 1장을 지정하여 그 효과로 즉시 사용합니다.', sr: '♥A' }
         );
       }
 
@@ -2933,43 +3079,56 @@
       AUGMENTS: '⚡증강'
     };
 
-    // Wild West Show Event Deck (triggered by Stagecoach / Wells Fargo)
+    // Wild West Show Event Deck (Official 9 Events + Finale)
     const WWS_EVENTS = [
-      { id: 'WWS_MISS_SUSANNA',    name: '미스 수잔나',     icon: '💃', desc: '와웨쇼! 턴 시작 시 카드를 1장 추가로 더 뽑습니다.' },
-      { id: 'WWS_SHOWDOWN',        name: '쇼다운',          icon: '🔫', desc: '와웨쇼! 이번 이벤트 동안 한 턴에 뱅!을 최대 2회 사용 가능.' },
-      { id: 'WWS_DARLING',         name: '달링 발렌타인',   icon: '💘', desc: '와웨쇼! 이벤트 공개 시 모든 생존자가 체력을 +1 회복합니다.' },
-      { id: 'WWS_DOROTHY',         name: '도로시 레이지',   icon: '😡', desc: '와웨쇼! 모든 생존자가 손패 1장을 버리고 2장을 뽑습니다.' },
-      { id: 'WWS_GAG',             name: '재갈',            icon: '🤐', desc: '와웨쇼! 이번 이벤트 동안 모든 판정 카드가 ♥로 취급됩니다.' },
-      { id: 'WWS_BONE_ORCHARD',    name: '공동묘지',        icon: '⚰️', desc: '와웨쇼! 탈락자가 있으면 가장 체력 낮은 생존자가 2장 드로우.' },
-      { id: 'WWS_HELENA',          name: '헬레나 존테로',   icon: '🎪', desc: '와웨쇼! 모든 생존자가 카드 1장씩 즉시 보너스 드로우.' },
-      { id: 'WWS_SACAGAWEYA',      name: '사카가웨아',      icon: '🪶', desc: '와웨쇼! 이번 이벤트 동안 모든 플레이어 간 거리가 1 감소.' },
-      { id: 'WWS_LADY_ROSA',       name: '레이디 로사',     icon: '🌹', desc: '와웨쇼! 턴 시작 시 체력이 2 이하인 플레이어는 +1 HP 회복.' }
+      { id: 'WWS_BONE_ORCHARD',    name: '공동묘지',          icon: '⚰️', desc: '탈락했던 모든 플레이어가 생명력 1, 손패 0장 상태로 부활합니다.' },
+      { id: 'WWS_DARLING',         name: '내 사랑 발렌타인',  icon: '💘', desc: '차례 시작 시 현재 손패를 모두 버리고 그 장수만큼 덱에서 새로 뽑습니다.' },
+      { id: 'WWS_DOROTHY',         name: '도로시 레이지',     icon: '😡', desc: '차례에 다른 플레이어 1명을 지목해 특정 카드를 사용하도록 강요할 수 있습니다.' },
+      { id: 'WWS_GAG',             name: '재갈',              icon: '🤐', desc: '모든 플레이어는 채팅 및 이모티콘 사용이 금지됩니다. 어기면 즉시 생명력을 1 잃습니다.' },
+      { id: 'WWS_HELENA',          name: '헬레나 존테로',     icon: '🎪', desc: '공개 즉시 펼치기를 합니다. ♥/♦면 보안관 외 모든 플레이어의 직업을 다시 섞어 배정합니다.' },
+      { id: 'WWS_LADY_ROSA',       name: '텍사스의 레이디 로즈',icon: '🌹', desc: '자신의 차례에 오른쪽 플레이어와 자리를 바꿀 수 있으며, 바꾸면 차례가 즉시 넘어갑니다.' },
+      { id: 'WWS_MISS_SUSANNA',    name: '미스 수잔나',       icon: '💃', desc: '자기 차례에 카드를 3장 이상 사용하지 못하고 차례를 마치면 생명력을 1 잃습니다.' },
+      { id: 'WWS_SACAGAWEYA',      name: '새커거웨이',        icon: '🪶', desc: '모든 플레이어는 자신의 손패를 앞면으로 공개한 채 게임을 진행합니다.' },
+      { id: 'WWS_SHOWDOWN',        name: '최후의 결전',       icon: '🔫', desc: '모든 카드를 뱅!으로 사용할 수 있으며, 모든 뱅!은 빗나감!으로 사용할 수 있습니다.' }
     ];
-    const WWS_FINALE = { id: 'WWS_FINALE', name: '와일드 웨스트 쇼 (최종)', icon: '🎪', desc: '최종 쇼! 직업 목표와 관계없이 최후의 1인이 승리합니다!' };
+    const WWS_FINALE = { id: 'WWS_FINALE', name: '와일드 웨스트 쇼 (최종)', icon: '🎪', desc: '기존 진영 승리가 사라지고 최후까지 살아남는 단 1명만 승리하는 배틀로얄이 됩니다.' };
 
     function buildWwsEventDeck() {
-      const mid = [...WWS_EVENTS].sort(() => Math.random() - 0.5).slice(0, 7);
+      const mid = [...WWS_EVENTS].sort(() => Math.random() - 0.5);
       return [WWS_FINALE, ...mid];
     }
 
-    // Gold Rush Shop Items Deck
+    // Gold Rush Shop Items Deck (Official 24-card Shop: Brown disposable + Black equipment)
     const GOLD_RUSH_SHOP_ITEMS = [
-      { id: 'GR_BOOTS',     name: '박차 부츠',     cost: 2, icon: '🥾', desc: '즉시 카드 2장을 뽑습니다.', instant: true },
-      { id: 'GR_RUM',       name: '럼주',          cost: 3, icon: '🍾', desc: '즉시 체력을 +2 회복합니다.', instant: true },
-      { id: 'GR_CALUMET',   name: '평화의 담뱃대', cost: 3, icon: '🪶', desc: '영구 장착: ♦ 카드의 피해를 무시합니다.', equip: true },
-      { id: 'GR_BELT',      name: '총알 벨트',     cost: 3, icon: '🔫', desc: '영구 장착: 한 턴에 뱅! +1회 추가 발사.', equip: true },
-      { id: 'GR_GOLD_WATCH',name: '황금 시계',     cost: 3, icon: '⌚', desc: '영구 장착: 매 턴 시작 시 1장 추가 드로우.', equip: true },
-      { id: 'GR_LUCKY_CHARM',name: '행운의 부적',  cost: 2, icon: '🍀', desc: '영구 장착: 피해를 입을 때마다 금덩이 +1.', equip: true },
-      { id: 'GR_HORSESHOE', name: '황금 말발굽',   cost: 2, icon: '🧲', desc: '영구 장착: 남들이 나를 볼 때 거리 +1.', equip: true },
-      { id: 'GR_SHOTGUN_A', name: '황금 조준기',   cost: 2, icon: '🔭', desc: '영구 장착: 내가 남을 볼 때 거리 -1.', equip: true },
-      { id: 'GR_PICKAXE',   name: '금광 곡괭이',   cost: 2, icon: '⛏️', desc: '영구 장착: 매 턴 시작 시 금덩이 +1 획득.', equip: true },
-      { id: 'GR_BADGE',     name: '황금 배지',     cost: 4, icon: '⭐', desc: '즉시 최대 체력 +1 및 체력 +1 회복.', instant: true },
-      { id: 'GR_SATCHEL',   name: '황금 가방',     cost: 2, icon: '🎒', desc: '즉시 카드 3장을 뽑습니다.', instant: true },
-      { id: 'GR_WHISKY_K',  name: '황금 위스키 통',cost: 2, icon: '🥃', desc: '즉시 체력 +1 회복 + 카드 1장 드로우.', instant: true }
+      // Brown Disposable Items
+      { id: 'GR_SHOT',       name: '독한 한 잔',          cost: 1, count: 3, icon: '🥃', type: 'brown', desc: '자신을 포함한 플레이어 1명의 생명력을 1 회복합니다.' },
+      { id: 'GR_BOTTLE',     name: '술병',                cost: 2, count: 3, icon: '🍾', type: 'brown', desc: '강탈!, 뱅!, 맥주 중 1가지 효과로 선택해 사용합니다.' },
+      { id: 'GR_PARTNER',    name: '공범',                cost: 2, count: 3, icon: '🤝', type: 'brown', desc: '잡화점, 캣 벌로우, 결투 중 1가지 효과로 선택해 사용합니다.' },
+      { id: 'GR_UNION_PAC',  name: '유니온 퍼시픽 철도',  cost: 4, count: 1, icon: '🚂', type: 'brown', desc: '덱에서 카드 4장을 뽑아 손으로 가져옵니다.' },
+      { id: 'GR_RUM',        name: '럼주',                cost: 3, count: 2, icon: '🍹', type: 'brown', desc: '카드 4장을 펼쳐 서로 다른 문양의 개수만큼 생명력을 회복합니다.' },
+      { id: 'GR_GOLD_RUSH',  name: '골드러쉬',            cost: 5, count: 1, icon: '🌟', type: 'brown', desc: '차례를 즉시 종료하고 생명력을 모두 회복한 뒤 새 차례를 진행합니다.' },
+      // Black Equipment Items (Bounty x3, others x1)
+      { id: 'GR_BELT',       name: '벨트',                cost: 2, count: 1, icon: '🎗️', type: 'black', equip: true, desc: '차례를 마칠 때 손패 유지 한도가 8장이 됩니다.' },
+      { id: 'GR_PICKAXE',    name: '곡괭이',              cost: 4, count: 1, icon: '⛏️', type: 'black', equip: true, desc: '카드 가져오기 단계에서 카드를 1장 추가로 뽑습니다.' },
+      { id: 'GR_BACKPACK',   name: '배낭',                cost: 3, count: 1, icon: '🎒', type: 'black', equip: true, desc: '자신의 차례에 금덩이 2개를 버려 생명력을 1 회복할 수 있습니다.' },
+      { id: 'GR_CALUMET',    name: '칼루멧',              cost: 3, count: 1, icon: '🪶', type: 'black', equip: true, desc: '다른 플레이어가 사용하는 다이아몬드(♦) 카드의 효과를 무시합니다.' },
+      { id: 'GR_HORSESHOE',  name: '말발굽',              cost: 2, count: 1, icon: '🧲', type: 'black', equip: true, desc: '카드 펼치기를 할 때마다 1장을 추가로 뽑아 원하는 카드를 선택합니다.' },
+      { id: 'GR_GOLD_PAN',   name: '사금 접시',           cost: 3, count: 1, icon: '🥣', type: 'black', equip: true, desc: '자신의 차례에 최대 2회, 금덩이 1개를 버려 카드 1장을 뽑을 수 있습니다.' },
+      { id: 'GR_BOUNTY',     name: '현상금',              cost: 2, count: 3, icon: '💰', type: 'black', equip: true, targetEquip: true, desc: '플레이어 1명 앞에 놓습니다. 이 대상을 처치하면 카드 2장과 금덩이 2개를 얻습니다.' },
+      { id: 'GR_BOOTS',      name: '부츠',                cost: 3, count: 1, icon: '🥾', type: 'black', equip: true, desc: '생명력을 1 잃을 때마다 덱에서 카드 1장을 뽑습니다.' },
+      { id: 'GR_LUCKY_CHARM',name: '행운의 부적',         cost: 3, count: 1, icon: '🍀', type: 'black', equip: true, desc: '생명력을 1 잃을 때마다 금덩이 1개를 획득합니다.' }
     ];
 
     function buildGoldShopDeck() {
-      return [...GOLD_RUSH_SHOP_ITEMS].map((item, idx) => ({ ...item, uid: `${item.id}_${idx}` })).sort(() => Math.random() - 0.5);
+      const deck = [];
+      let uidSeq = 0;
+      GOLD_RUSH_SHOP_ITEMS.forEach(item => {
+        const cnt = item.count || 1;
+        for (let i = 0; i < cnt; i++) {
+          deck.push({ ...item, uid: `${item.id}_${uidSeq++}` });
+        }
+      });
+      return deck.sort(() => Math.random() - 0.5);
     }
 
     function refillGoldShopDisplay() {
@@ -3051,15 +3210,35 @@
           <div class="flex flex-col gap-1.5">
             <button onclick="buyGoldShopItem(${idx})" ${canBuy ? '' : 'disabled'}
               class="w-full py-2 bg-yellow-500 hover:bg-yellow-400 disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-black text-xs rounded-xl transition">
-              ${canBuy ? `🪙 ${price} 구매하기` : (isMyTurn ? '금덩이 부족' : '내 턴에만 구매 가능')}
-            </button>
-            <button onclick="rerollGoldShopItem(${idx})" ${isMyTurn && (me.gold || 0) >= 1 ? '' : 'disabled'}
-              class="w-full py-1.5 bg-stone-800 hover:bg-amber-700 disabled:opacity-40 text-amber-200 border border-amber-700/70 font-bold text-[11px] rounded-xl transition">
-              🎲 리롤 (🪙 1)
+              ${canBuy ? `🪙 ${price} 구매하기 (손패로)` : (isMyTurn ? '금덩이 부족' : '내 턴에만 구매 가능')}
             </button>
           </div>`;
         grid.appendChild(card);
       });
+      // Official Gold Rush: unlimited Beer -> 1 Gold exchange button
+      if (me && isMyTurn && me.hand.some(c => c.code === 'BEER')) {
+        const exBtn = document.createElement('div');
+        exBtn.className = 'col-span-full mt-1';
+        exBtn.innerHTML = `<button onclick="exchangeBeerForGold()" class="w-full py-2 bg-amber-900/80 hover:bg-amber-800 border border-amber-500 text-amber-100 font-black text-xs rounded-xl transition">🍺 맥주 1장 버리고 🪙 금덩이 1개 교환 (횟수 무제한 · 남은 풀 ${G.goldPool ?? 30}/30)</button>`;
+        grid.appendChild(exBtn);
+      }
+    }
+
+    async function exchangeBeerForGold() {
+      const me = G.players[G.mySeatIndex];
+      if (!me || G.turnIndex !== G.mySeatIndex || G.isBusy || !me.isAlive) return;
+      const bIdx = me.hand.findIndex(c => c.code === 'BEER');
+      if (bIdx < 0) { showToast('손에 맥주 카드가 없습니다.'); return; }
+      if ((G.goldPool ?? 30) <= 0) { showToast('남은 금덩이가 없습니다.'); return; }
+      const beer = me.hand.splice(bIdx, 1)[0];
+      G.discardPile.push(beer);
+      me.gold = (me.gold || 0) + 1;
+      G.goldPool = Math.max(0, (G.goldPool ?? 30) - 1);
+      SFX.playEquip();
+      FX.showFloatText(me.id, '🍺→🪙 +1', '#facc15');
+      logBattle(`🪙 ${me.name}이(가) 맥주 1장을 버리고 금덩이 1개와 교환했습니다.`);
+      checkSuzyLafayette(me);
+      updateWwsAndShopHUD(); syncAllBoards(); renderHand(); renderGoldShopModal(); broadcastGameState(true);
     }
 
     async function rerollGoldShopItem(idx) {
@@ -3126,73 +3305,83 @@
     async function executeBuyShopItem(player, idx) {
       const item = G.shopDisplay[idx];
       if (!item) return;
-      const discount = hasChar(player, 'PRETTY_LUZENA') ? 1 : 0;
-      const price = Math.max(1, item.cost - discount);
+      const canDisc = hasChar(player, 'PRETTY_LUZENA') && !G.luzenaDiscountUsed;
+      const price = Math.max(1, item.cost - (canDisc ? 1 : 0));
       if ((player.gold || 0) < price) return;
 
       player.gold = (player.gold || 0) - price;
-      if (hasChar(player, 'JOSH_MCCLOUD')) {
-        player.gold += 1;
+      G.goldPool = Math.min(30, (G.goldPool ?? 30) + price);
+      if (canDisc) {
+        G.luzenaDiscountUsed = true;
         player.abilityRevealed = true;
       }
       G.shopDisplay.splice(idx, 1);
       refillGoldShopDisplay();
       SFX.playEquip();
 
-      if (item.id === 'GR_BOOTS') {
-        drawCards(player, 2, true);
-      } else if (item.id === 'GR_RUM') {
-        player.hp = Math.min(player.maxHp, player.hp + 2);
-        FX.showFloatText(player.id, '+2 HP 🍾', '#4ade80');
-      } else if (item.id === 'GR_BADGE') {
-        player.maxHp += 1;
-        player.hp += 1;
-        FX.showFloatText(player.id, '최대HP +1 ⭐', '#fbbf24');
-      } else if (item.id === 'GR_SATCHEL') {
-        drawCards(player, 3, true);
-      } else if (item.id === 'GR_WHISKY_K') {
-        player.hp = Math.min(player.maxHp, player.hp + 1);
-        drawCards(player, 1, true);
-      } else if (item.equip) {
-        player.equipment.push({
-          id: `shop_${item.uid}_${Date.now()}`,
-          code: item.id,
-          name: item.name,
-          type: 'blue',
-          icon: item.icon,
-          desc: item.desc,
-          suit: '♦',
-          rank: 'A'
-        });
-      }
-      logBattle(`🏪 ${player.name}이(가) 상점에서 [${item.icon} ${item.name}]을(를) 금덩이 ${price}개로 구매했습니다!`);
+      // Official Gold Rush Rule: purchased item enters player's HAND (not instant equip!)
+      player.hand.push({
+        id: `shop_${item.uid}_${Date.now()}`,
+        code: item.id,
+        name: item.name,
+        type: item.equip ? 'blue' : 'brown',
+        isBlackEquip: !!item.equip,
+        shopCost: item.cost,
+        targetEquip: !!item.targetEquip,
+        icon: item.icon,
+        desc: item.desc,
+        suit: '♦',
+        rank: 'A'
+      });
+      logBattle(`🏪 ${player.name}이(가) 상점에서 [${item.icon} ${item.name}]을(를) 금덩이 ${price}개로 구매해 손으로 가져왔습니다.`);
       updateWwsAndShopHUD();
       syncAllBoards();
       renderHand();
     }
 
-    // High Noon & A Fistful of Cards (Combined Set) Round Events
-    const HIGH_NOON_FISTFUL_EVENTS = [
-      { id: 'BLESSING',   name: '축복 (하이눈)',       icon: '🙏', desc: '이번 라운드 모든 판정 카드의 문양이 ♥(하트)로 취급됩니다.' },
-      { id: 'CURSE',      name: '저주 (하이눈)',       icon: '🦇', desc: '이번 라운드 모든 판정 카드의 문양이 ♠(스페이드)로 취급됩니다.' },
-      { id: 'SHOOTOUT',   name: '총격전 (하이눈)',     icon: '🔫', desc: '이번 라운드 한 턴에 뱅!을 최대 2번까지 사용할 수 있습니다.' },
-      { id: 'THE_DOCTOR', name: '의사 (하이눈)',       icon: '🩺', desc: '이벤트 공개 시 체력이 가장 낮은 생존자들이 체력을 +1 회복합니다.' },
-      { id: 'THE_DALTONS',name: '달튼 형제 (하이눈)',  icon: '🤠', desc: '이벤트 공개 시 파란 장비를 가진 플레이어는 장비 1장을 버립니다.' },
-      { id: 'THIRST',     name: '갈증 (하이눈)',       icon: '🏜️', desc: '이번 라운드 턴 시작 시 카드를 2장 대신 1장만 뽑습니다.' },
-      { id: 'GOLD_RUSH',  name: '골드 러시 (한줌)',    icon: '💰', desc: '이번 라운드 턴 시작 시 카드를 1장 추가로 더 뽑습니다.' },
-      { id: 'AMBUSH',     name: '매복 (한줌)',         icon: '🎯', desc: '이번 라운드 모든 플레이어 간의 거리가 1로 고정됩니다.' },
-      { id: 'SNIPER',     name: '저격수 (한줌)',       icon: '🔭', desc: '이번 라운드 모든 뱅!을 막으려면 빗나감!이 2장 필요합니다.' },
-      { id: 'RANCH',      name: '목장 (한줌)',         icon: '🏡', desc: '이번 라운드 각 플레이어는 턴 시작 시 체력을 1 회복합니다.' }
+    // High Noon (13) & A Fistful of Cards (14) + Official Finales
+    const HIGH_NOON_EVENTS = [
+      { id: 'BLESSING',    pack: 'HN', name: '축복',             icon: '🙏', desc: '이번 라운드 동안 모든 카드의 문양이 하트(♥)인 것으로 간주합니다.' },
+      { id: 'CURSE',       pack: 'HN', name: '저주',             icon: '🦇', desc: '이번 라운드 동안 모든 카드의 문양이 스페이드(♠)인 것으로 간주합니다.' },
+      { id: 'GHOST_TOWN',  pack: 'HN', name: '유령 마을',        icon: '👻', desc: '이번 라운드 동안 탈락했던 플레이어가 유령(HP 0, 3장 드로우)으로 차례를 진행합니다.' },
+      { id: 'HN_GOLDRUSH', pack: 'HN', name: '골드 러쉬',        icon: '🔄', desc: '이번 라운드 동안 턴 진행 방향이 시계 반대 방향으로 바뀝니다.' },
+      { id: 'HANGOVER',    pack: 'HN', name: '숙취',             icon: '🍺', desc: '이번 라운드 동안 모든 플레이어는 자신의 캐릭터 특수 능력을 잃습니다.' },
+      { id: 'SHOOTOUT',    pack: 'HN', name: '한낮의 결투',      icon: '🔫', desc: '이번 라운드 동안 모든 플레이어는 자기 차례에 뱅! 카드를 최대 2장까지 사용할 수 있습니다.' },
+      { id: 'THE_DOCTOR',  pack: 'HN', name: '의사',             icon: '🩺', desc: '공개 즉시 현재 생명력이 가장 적은 플레이어(동률 포함)는 모두 생명력을 1 회복합니다.' },
+      { id: 'THE_DALTONS', pack: 'HN', name: '댈턴 갱단',        icon: '🤠', desc: '공개 즉시 파란색 장착 카드가 있는 모든 플레이어는 그중 1장을 선택해 버립니다.' },
+      { id: 'SERMON',      pack: 'HN', name: '설교',             icon: '⛪', desc: '이번 라운드 동안 모든 플레이어는 자기 차례에 뱅! 카드를 사용할 수 없습니다.' },
+      { id: 'THIRST',      pack: 'HN', name: '갈증',             icon: '🏜️', desc: '이번 라운드 동안 모든 플레이어는 1단계에서 카드를 2장 대신 1장만 뽑습니다.' },
+      { id: 'TRAIN_ARRIVE',pack: 'HN', name: '기차 도착',        icon: '🚂', desc: '이번 라운드 동안 모든 플레이어는 1단계에서 카드를 2장 대신 3장 뽑습니다.' },
+      { id: 'REVEREND',    pack: 'HN', name: '목사',             icon: '✝️', desc: '이번 라운드 동안 모든 플레이어는 맥주 카드를 사용할 수 없습니다.' }
+    ];
+    const FISTFUL_EVENTS = [
+      { id: 'DEAD_MAN',    pack: 'FF', name: '돌아온 망자',      icon: '🧟', desc: '게임에서 최초 탈락한 2인이 카드 2장, 생명력 2 상태로 부활합니다.' },
+      { id: 'AMBUSH',      pack: 'FF', name: '습격',             icon: '🎯', desc: '이번 라운드 동안 모든 플레이어 간의 거리가 1로 고정됩니다.' },
+      { id: 'SNIPER',      pack: 'FF', name: '저격수',           icon: '🔭', desc: '뱅! 2장을 묶어 발사할 수 있으며 피하려면 빗나감! 2장이 필요합니다.' },
+      { id: 'LASSO',       pack: 'FF', name: '올가미',           icon: '🪢', desc: '이번 라운드 동안 플레이어 앞에 내려놓은 카드의 효과가 모두 사라집니다.' },
+      { id: 'ABANDONED',   pack: 'FF', name: '폐광',             icon: '⛏️', desc: '카드 가져오기는 버린 카드 더미에서, 버리기는 덱에 뒤집어 놓습니다.' },
+      { id: 'RUSSIAN_ROUL',pack: 'FF', name: '러시안 룰렛',      icon: '🔫', desc: '보안관부터 순서대로 빗나감!을 1장씩 버립니다. 못 버리면 생명력을 2 잃고 종료됩니다.' },
+      { id: 'RANCH',       pack: 'FF', name: '목장',             icon: '🏡', desc: '카드 가져오기 후 원하는 카드를 버리고 그 장수만큼 새로 뽑습니다.' },
+      { id: 'BLOOD_BRO',   pack: 'FF', name: '피를 나눈 형제',   icon: '🩸', desc: '차례 시작 시 생명력이 2 이상이면 자신의 생명력 1을 원하는 사람에게 줄 수 있습니다.' },
+      { id: 'PEYOTE',      pack: 'FF', name: '피요테 선인장',    icon: '🌵', desc: '카드 가져오기 단계를 빨강/검정 색 맞추기로 변경하며 틀릴 때까지 반복합니다.' },
+      { id: 'LAW_WEST',    pack: 'FF', name: '서부의 법칙',      icon: '⚖️', desc: '카드 가져오기한 카드를 공개하고 사용할 수 있다면 반드시 사용해야 합니다.' },
+      { id: 'LIQUOR',      pack: 'FF', name: '증류주',           icon: '🥃', desc: '원한다면 카드 가져오기를 생략하고 생명력을 1 회복할 수 있습니다.' },
+      { id: 'JUDGE',       pack: 'FF', name: '판사',             icon: '👨‍⚖️', desc: '이번 라운드 동안 자신이나 다른 플레이어 앞에 카드를 내려놓을 수 없습니다.' },
+      { id: 'RICOCHET',    pack: 'FF', name: '튕겨내기',         icon: '💥', desc: '다른 플레이어 앞의 카드에 뱅!을 쏠 수 있으며 빗나감!을 못 내면 그 카드를 버립니다.' },
+      { id: 'VENDETTA',    pack: 'FF', name: '피의 복수',        icon: '🔥', desc: '차례 종료 시 펼치기에서 ♥가 나오면 차례를 한 번 더 진행합니다. (연속 불가)' }
     ];
     const HIGH_NOON_FINALE_EVENTS = [
-      { id: 'HIGH_NOON',       name: '하이눈 (최종)',      icon: '☀️', desc: '최종 이벤트! 매 턴 시작 시 체력을 1 잃습니다.' },
-      { id: 'FISTFUL_OF_CARDS',name: '한 줌의 카드 (최종)',icon: '🃏', desc: '최종 이벤트! 턴 시작 시 손패가 4장 이상이면 1 피해를 입습니다.' }
+      { id: 'HIGH_NOON',       pack: 'HN', name: '하이 눈 (최종)',      icon: '☀️', desc: '영구 유지! 모든 플레이어는 차례 시작 전 생명력을 1씩 잃습니다.' },
+      { id: 'FISTFUL_OF_CARDS',pack: 'FF', name: '한 줌의 카드 (최종)', icon: '🃏', desc: '영구 유지! 차례 시작 전 현재 손패 장수만큼 뱅! 공격의 대상이 됩니다.' }
     ];
 
-    function buildEventDeck() {
-      const mid = [...HIGH_NOON_FISTFUL_EVENTS].sort(() => Math.random() - 0.5).slice(0, 8);
-      const finale = HIGH_NOON_FINALE_EVENTS[Math.floor(Math.random() * HIGH_NOON_FINALE_EVENTS.length)];
-      return [finale, ...mid];
+    function buildEventDeck(sub = null) {
+      const useHN = !sub || sub.highNoon !== false;
+      const useFF = !sub || sub.fistful !== false;
+      const pool = [...(useHN ? HIGH_NOON_EVENTS : []), ...(useFF ? FISTFUL_EVENTS : [])].sort(() => Math.random() - 0.5);
+      const finales = HIGH_NOON_FINALE_EVENTS.filter(f => (f.pack === 'HN' && useHN) || (f.pack === 'FF' && useFF));
+      const finale = finales[Math.floor(Math.random() * finales.length)] || HIGH_NOON_FINALE_EVENTS[0];
+      return [finale, ...pool];
     }
 
     function updateEventHUD() {
@@ -3410,7 +3599,24 @@
     }
     function closeCreateRoomModal() { document.getElementById('modal-create-room').classList.add('hidden'); }
 
-    function onExpansionSelectionChange() {
+    function hasExpansionUnlocked(expId) {
+      if (Prefs.allExpUnlocked || localStorage.getItem('bang_all_exp_unlocked') === '1') return true;
+      const owned = Account.user?.ownedItems || [];
+      return owned.includes(`plus:exp_${expId}`);
+    }
+
+    function onExpansionSelectionChange(changedCb = null) {
+      if (changedCb && changedCb.checked && !hasExpansionUnlocked(changedCb.value)) {
+        changedCb.checked = false;
+        showToast('🔒 이 확장판은 [💎 상점 → 📜 규칙 추가]에서 해금하거나 TESTPOWER 코드를 입력해 해제할 수 있습니다.');
+        return;
+      }
+      document.querySelectorAll('.exp-pack-checkbox').forEach(el => {
+        const sub = document.getElementById(`sub-exp-${el.value}`);
+        if (sub) sub.classList.toggle('hidden', !el.checked);
+        const lk = document.getElementById(`exp-lock-${el.value}`);
+        if (lk) lk.classList.toggle('hidden', hasExpansionUnlocked(el.value));
+      });
       const exps = Array.from(document.querySelectorAll('.exp-pack-checkbox:checked')).map(el => el.value);
       const enabled = hasCharacterExpansion(exps);
       const chk = document.getElementById('opt-exclude-base-chars');
@@ -4325,6 +4531,9 @@
       G.activeWwsEvent = null;
       G.shopDeck = G.settings.expansions.includes('GOLD_RUSH') ? buildGoldShopDeck() : [];
       G.shopDisplay = [];
+      G.featDeck = G.settings.expansions.includes('LEGENDS') ? buildLegendsFeatDeck() : [];
+      G.featDiscard = [];
+      G.activeFeats = G.featDeck.length > 0 ? [G.featDeck.pop()] : [];
       G.battleLogs = [];
       G.eliminationOrder = [];
       G.gameOverRecorded = false;
@@ -4352,7 +4561,10 @@
         const characters = idx === 0 ? p0List : (ceremony.charOptionsBySeat[idx] || []).slice(0, pickCount);
         const character = characters[0];
         const maxHp = calcStartingMaxHp(characters, role, G.settings);
-        const startDraw = characters.some(c => c.id === 'BIG_SPENCER') ? 5 : maxHp;
+        const isLegendsMode = G.settings.expansions.includes('LEGENDS');
+        const startDraw = isLegendsMode
+          ? ((ceremony.activeSlots.length >= 6 && idx >= 5) ? 5 : 4)
+          : (characters.some(c => c.id === 'BIG_SPENCER') ? 5 : maxHp);
         const hand = drawStartingHandForSeat(startDraw, idx === 0 && G.settings.superAllBlueStart);
         return {
           id: idx,
@@ -4371,6 +4583,10 @@
           hp: maxHp,
           maxHp,
           gold: 0,
+          fameTokens: isLegendsMode ? 5 : 0,
+          isLegend: false,
+          vultureRevived: false,
+          tokenStyle: FAME_TOKEN_STYLES[idx % FAME_TOKEN_STYLES.length],
           hand,
           equipment: [],
           isAlive: true,
@@ -4407,6 +4623,9 @@
       G.activeWwsEvent = null;
       G.shopDeck = G.settings.expansions.includes('GOLD_RUSH') ? buildGoldShopDeck() : [];
       G.shopDisplay = [];
+      G.featDeck = G.settings.expansions.includes('LEGENDS') ? buildLegendsFeatDeck() : [];
+      G.featDiscard = [];
+      G.activeFeats = G.featDeck.length > 0 ? [G.featDeck.pop()] : [];
       G.battleLogs = [];
       G.eliminationOrder = [];
       G.gameOverRecorded = false;
@@ -4430,7 +4649,10 @@
         if (characters.length === 0) characters = (cData.charOptionsBySeat[idx] || []).slice(0, pickCount);
         const character = characters[0];
         const maxHp = calcStartingMaxHp(characters, role, G.settings);
-        const startDraw = characters.some(c => c.id === 'BIG_SPENCER') ? 5 : maxHp;
+        const isLegendsMode = G.settings.expansions.includes('LEGENDS');
+        const startDraw = isLegendsMode
+          ? ((cData.activeSlots.length >= 6 && idx >= 5) ? 5 : 4)
+          : (characters.some(c => c.id === 'BIG_SPENCER') ? 5 : maxHp);
         const hand = drawStartingHandForSeat(startDraw, idx === hostSeat && G.settings.superAllBlueStart);
         return {
           id: idx,
@@ -4438,6 +4660,10 @@
           avatar: slot.isAI ? '🤖' : (slot.avatar || '🤠'),
           frame: slot.isAI ? '' : (slot.frame || ''),
           profile: slot.profile || null,
+          fameTokens: isLegendsMode ? 5 : 0,
+          isLegend: false,
+          vultureRevived: false,
+          tokenStyle: FAME_TOKEN_STYLES[idx % FAME_TOKEN_STYLES.length],
           stats: { hits: 0, dodges: 0, heals: 0, survivedDynamite: false },
           hasGiftedCard: false,
           copiedCharId: null,
@@ -4650,7 +4876,9 @@
               logBattle(`🌌 ${actor.name}이(가) [종결] 카드로 [${playCard.name}] 효과를 발동합니다!`);
             }
           }
+          G._pendingTargetCardPick = act.targetCardPick || null;
           await playCardAction(actor, playCard, act.targetSeat ?? null);
+          G._pendingTargetCardPick = null;
           broadcastGameState(true);
         }
       } else if (act.type === 'PLAY_GREEN') {
@@ -5388,6 +5616,7 @@
     function getHandEndTurnLimit(player) {
       if (!player) return 0;
       if (hasChar(player, 'SEAN_MALLORY')) return 10;
+      if (G.settings?.expansions?.includes('LEGENDS') && player.hp === 1) return 2;
       return Math.max(0, player.hp);
     }
 
@@ -5456,6 +5685,9 @@
       }
       if (me.augment?.id === 'AUG_FORCE' && me.hand.some(c => c.type === 'blue')) {
         return { id: 'TUCO_FORCE', label: '⚡ 강요하기: 파랑 버리고 무료 뱅!' };
+      }
+      if (hasChar(me, 'LEG_WILLY_THE_KID') && !G.legendClaimedOrWillyBang) {
+        return { id: 'LEG_WILLY_BANG', label: '👑 전설 윌리: 무료 뱅! (위업 차지 대신)' };
       }
       return null;
     }
@@ -5819,10 +6051,18 @@
           || (hasLemat && ['MISSED', 'DODGE', 'BACKFIRE', 'ESCAPE'].includes(effectiveCard.code));
         const needsTarget = isEffectiveBang || ['PANIC', 'CAT_BALOU', 'DUEL', 'JAIL', 'PUNCH', 'SPRINGFIELD', 'TEQUILA', 'RAG_TIME', 'TOMAHAWK', 'AIM', 'RATTLESNAKE', 'BOUNTY'].includes(effectiveCard.code);
         let targetSeat = null;
+        let targetCardPick = null;
         if (needsTarget) {
           const target = await selectTargetPlayer(player, effectiveCard, isEffectiveBang);
           if (!target) return;
           targetSeat = target.id;
+          if (['PANIC', 'CAT_BALOU', 'RAG_TIME'].includes(effectiveCard.code) && (target.hand.length > 0 || target.equipment.length > 0)) {
+            const opts = [];
+            if (target.hand.length > 0) opts.push({ label: `🃏 손패 무작위 1장 (${target.hand.length}장)`, value: { from: 'hand' } });
+            target.equipment.forEach((eq, idx) => opts.push({ label: `${eq.icon} 장착 [${eq.name}]`, value: { from: 'equip', idx } }));
+            targetCardPick = await openChoiceModal(`${effectiveCard.icon} ${target.name} 대상 카드 선택`, '지정할 카드를 선택하십시오.', opts);
+            if (!targetCardPick) return;
+          }
         }
         await patchRoom(lobby.activeRoomId, {
           guestAction: {
@@ -5831,6 +6071,7 @@
             seat: G.mySeatIndex,
             cardId: card.id,
             targetSeat,
+            targetCardPick,
             finaleKey
           }
         });
@@ -5988,15 +6229,15 @@
       let dist = Math.min(Math.abs(a - b), alive.length - Math.abs(a - b));
       const attacker = G.players[fromIdx];
       const defender = G.players[toIdx];
+      // Official Legend Rose Doolan: sees ALL other players at distance 1 (ignores Mustang & Paul Regret!)
+      if (hasChar(attacker, 'LEG_ROSE_DOOLAN')) return 1;
       if (hasChar(attacker, 'ROSE_DOOLAN')) dist -= 1;
-      if (hasChar(attacker, 'LEG_ROSE_DOOLAN')) dist -= 2;
       if (G.activeWwsEvent?.id === 'WWS_SACAGAWEYA') dist -= 1;
       if (!isEquipmentNegatedByBelleStar(attacker)) {
         const scopes = attacker.equipment.filter(e => e.code === 'SCOPE' || e.code === 'BINOCULARS' || e.code === 'GR_SHOTGUN_A').length;
         dist -= scopes;
       }
-      if (hasChar(defender, 'PAUL_REGRET')) dist += 1;
-      if (hasChar(defender, 'LEG_PAUL_REGRET')) dist += 2;
+      if (hasChar(defender, 'PAUL_REGRET') || hasChar(defender, 'LEG_PAUL_REGRET')) dist += 1;
       if (!isEquipmentNegatedByBelleStar(defender)) {
         const mustangs = defender.equipment.filter(e => e.code === 'MUSTANG' || e.code === 'HIDEOUT' || e.code === 'GR_HORSESHOE').length;
         dist += mustangs;
@@ -6005,19 +6246,27 @@
     }
 
     function checkSuzyLafayette(player) {
-      if (player && player.isAlive && hasCharOrLegend(player, 'SUZY_LAFAYETTE') && player.hand.length === 0) {
+      if (player && player.isAlive && player.hand.length === 0 && player.id === G.turnIndex) {
+        checkAndTriggerLegendFeat(player, 'FEAT_DISCARD_ALL');
+      }
+      if (player && player.isAlive && hasChar(player, 'LEG_SUZY_LAFAYETTE') && player.hand.length < 2) {
         player.abilityRevealed = true;
-        const amt = hasChar(player, 'LEG_SUZY_LAFAYETTE') ? 2 : 1;
-        drawCards(player, amt, true);
-        FX.showFloatText(player.id, `⚡ 수지 +${amt}장!`, '#fbbf24');
-        logBattle(`⚡ 수지 라파예트 능력 발동! 손패 0장이 되어 즉시 ${amt}장을 뽑습니다.`);
+        const need = 2 - player.hand.length;
+        drawCards(player, need, true);
+        FX.showFloatText(player.id, `⚡ 수지 +${need}장!`, '#fbbf24');
+        logBattle(`⚡ 수지 라파예트(L) 능력 발동! 손패가 2장 미만이라 즉시 ${need}장을 뽑습니다.`);
+      } else if (player && player.isAlive && hasChar(player, 'SUZY_LAFAYETTE') && player.hand.length === 0) {
+        player.abilityRevealed = true;
+        drawCards(player, 1, true);
+        FX.showFloatText(player.id, '⚡ 수지 +1장!', '#fbbf24');
+        logBattle(`⚡ 수지 라파예트 능력 발동! 손패가 0장이 되어 즉시 1장을 뽑습니다.`);
       }
     }
 
     async function performDrawCheck(player, label, successFn) {
       const isLegLucky = hasChar(player, 'LEG_LUCKY_DUKE');
       const isLucky = isLegLucky || hasChar(player, 'LUCKY_DUKE');
-      const count = isLegLucky ? 3 : (isLucky ? 2 : 1);
+      const count = isLucky ? 2 : 1;
       const drawn = [];
       for (let i = 0; i < count; i++) {
         if (G.drawPile.length === 0 && G.discardPile.length > 0) {
@@ -6034,16 +6283,19 @@
         else {
           chosen = await openChoiceModal(
             `🍀 럭키 듀크 판정 (${label})`,
-            `${drawn.length}장의 판정 카드 중 적용할 1장을 선택하세요!`,
+            `${drawn.length}장의 판정 카드 중 적용할 1장을 선택하세요!${isLegLucky ? ' (전설: 선택한 카드를 손으로 가져옵니다!)' : ''}`,
             drawn.map(c => ({ card: c, value: c }))
           );
         }
         logBattle(`🍀 럭키 듀크 능력 발동! [${drawn.map(c => c.suit + c.rank).join(', ')}] 중 [${chosen.suit}${chosen.rank}] 선택!`);
       }
-      // John Pain (WWS): if alive with < 6 cards, takes the flipped check card
+      // John Pain (WWS) or Legend Lucky Duke takes the chosen check card into hand
       const johnPain = G.players.find(p => p.isAlive && hasChar(p, 'JOHN_PAIN') && p.hand.length < 6);
       drawn.forEach(c => {
-        if (johnPain && c.id === chosen.id) {
+        if (isLegLucky && c.id === chosen.id) {
+          player.hand.push(c);
+          logBattle(`👑 [전설] 럭키 듀크! 선택한 판정 카드 [${c.name}]을(를) 손으로 가져왔습니다.`);
+        } else if (johnPain && c.id === chosen.id) {
           johnPain.abilityRevealed = true;
           johnPain.hand.push(c);
           logBattle(`🃏 존 페인 능력 발동! 판정 카드 [${c.name}]을(를) 손패로 가져갔습니다.`);
@@ -6058,6 +6310,10 @@
           : chosen;
       const success = successFn(effectiveCard);
       await FX.playDrawCheck(effectiveCard, label, success);
+      // Official Legends FAQ: 3:15 to Decision triggers even on pre-draw Jail/Dynamite checks!
+      if (player.id === G.turnIndex) {
+        await checkAndTriggerLegendFeat(player, 'FEAT_315', { preDraw: true });
+      }
       return { success, card: effectiveCard };
     }
 
@@ -6185,6 +6441,7 @@
           if (card.type === 'green') card.ready = false;
           player.equipment.push(card);
           SFX.playEquip();
+          if (card.code === 'WEAPON') await checkAndTriggerLegendFeat(player, 'FEAT_ARMS_DEALER');
           logBattle(card.type === 'green'
             ? `🌿 ${player.name}이(가) 초록 카드 [${card.name}]을 앞에 배치했습니다. (다음 턴부터 발동 가능)`
             : `🛡️ ${player.name}이(가) [${card.name}]을 장착했습니다.`);
@@ -6296,6 +6553,9 @@
         player.stats = player.stats || { hits: 0, dodges: 0, heals: 0, survivedDynamite: false };
         player.stats.heals += 1;
           logBattle(`${card.icon} ${player.name}이(가) [${card.name}]로 체력을 ${healAmt} 회복했습니다 (HP: ${player.hp}/${player.maxHp}).`);
+          if (card.code === 'BEER') await checkAndTriggerLegendFeat(player, 'FEAT_SALOON_REG');
+          await checkAndTriggerLegendFeat(player, 'FEAT_SURVIVOR');
+          if (hasChar(player, 'LEG_SID_KETCHUM') && player.id === G.turnIndex) await triggerLegendSidFreeBang(player);
 
           // Madame Yto (Gold Rush): draw 1 whenever anyone plays Beer
           if (card.code === 'BEER') {
@@ -6436,24 +6696,36 @@
           player.hp = Math.min(player.maxHp, player.hp + 2);
           FX.showFloatText(player.id, '+2 HP 🥃', '#4ade80');
           logBattle(`🥃 ${player.name}이(가) 위스키로 체력을 2 회복했습니다 (HP: ${player.hp}/${player.maxHp}).`);
+          await checkAndTriggerLegendFeat(player, 'FEAT_SURVIVOR');
+          if (hasChar(player, 'LEG_SID_KETCHUM') && player.id === G.turnIndex) await triggerLegendSidFreeBang(player);
         } else if (card.code === 'SALOON') {
           await FX.playBeer(card, player.id);
           G.discardPile.push(card);
+          let healedSelf = false, healedOther = false;
           G.players.forEach(p => {
-            if (p.isAlive && p.hp < p.maxHp) { p.hp++; FX.showFloatText(p.id, '+1 HP 🍻', '#4ade80'); }
+            if (p.isAlive && p.hp < p.maxHp) {
+              p.hp++;
+              FX.showFloatText(p.id, '+1 HP 🍻', '#4ade80');
+              if (p.id === player.id) healedSelf = true; else healedOther = true;
+            }
           });
           logBattle(`🍻 ${player.name}이(가) 주점을 열어 생존자 전원 체력을 +1 회복했습니다!`);
+          if (healedSelf) await checkAndTriggerLegendFeat(player, 'FEAT_SURVIVOR');
+          if (healedOther) await checkAndTriggerLegendFeat(player, 'FEAT_SHERIFF_AID');
+          if (healedSelf && hasChar(player, 'LEG_SID_KETCHUM') && player.id === G.turnIndex) await triggerLegendSidFreeBang(player);
         } else if (card.code === 'STAGECOACH') {
           G.discardPile.push(card);
           await FX.flyCard(card, 'center', 'discard', 300);
           drawCards(player, 2, true);
           logBattle(`🐴 ${player.name}이(가) 역마차로 카드 2장을 뽑았습니다.`);
+          await checkAndTriggerLegendFeat(player, 'FEAT_STAGE_ROB');
           await triggerWwsEventIfNeeded();
         } else if (card.code === 'WELLS_FARGO') {
           G.discardPile.push(card);
           await FX.flyCard(card, 'center', 'discard', 300);
           drawCards(player, 3, true);
           logBattle(`💰 ${player.name}이(가) 웰스 파고로 카드 3장을 뽑았습니다.`);
+          await checkAndTriggerLegendFeat(player, 'FEAT_STAGE_ROB');
           await triggerWwsEventIfNeeded();
         } else if (card.code === 'BRAWL') {
           G.discardPile.push(card);
@@ -6468,6 +6740,7 @@
           await FX.playGatling(card);
           G.discardPile.push(card);
           logBattle(`💣 ${player.name}이(가) 기관총을 난사합니다!`);
+          await checkAndTriggerLegendFeat(player, 'FEAT_INDIANS_ATK');
           for (let off = 1; off < G.players.length; off++) {
             const p = G.players[(player.id + off) % G.players.length];
             if (p.isAlive) {
@@ -6491,6 +6764,7 @@
           await FX.playIndians(card);
           G.discardPile.push(card);
           logBattle(`🪓 ${player.name}이(가) 인디언 습격을 개시했습니다!`);
+          await checkAndTriggerLegendFeat(player, 'FEAT_INDIANS_ATK');
           for (let off = 1; off < G.players.length; off++) {
             const p = G.players[(player.id + off) % G.players.length];
             if (p.isAlive) {
@@ -6507,6 +6781,7 @@
           G.autoTargetIndex = null; applyCameraTransform();
         } else if (card.code === 'GENERAL_STORE') {
           G.discardPile.push(card);
+          await checkAndTriggerLegendFeat(player, 'FEAT_SHERIFF_AID');
           logBattle(`🎪 ${player.name}이(가) 잡화점을 열었습니다.`);
           await executeGeneralStore(player.id);
         }
@@ -6629,8 +6904,19 @@
         return;
       }
 
-      // Escape card or Mick Defender blocking non-BANG single-target brown cards
+      // Escape card, Mick Defender, or Legend Jourdonnais blocking non-BANG single-target brown cards
       if (!isEffectiveBang && ['PANIC', 'CAT_BALOU', 'RAG_TIME', 'DUEL'].includes(card.code)) {
+        if (hasChar(target, 'LEG_JOURDONNAIS')) {
+          target.abilityRevealed = true;
+          const ljRes = await performDrawCheck(target, '주르도네(L) 판정 (J/Q/K/A)', c => ['J','Q','K','A'].includes(c.rank));
+          if (ljRes.success) {
+            G.discardPile.push(card);
+            FX.showFloatText(target.id, '🛢️ 주르도네 무효!', '#38bdf8');
+            logBattle(`🛢️ 주르도네(L) 능력 발동! J/Q/K/A 판정으로 [${card.name}] 효과를 무효화했습니다.`);
+            G.autoTargetIndex = null; applyCameraTransform(); syncAllBoards();
+            return;
+          }
+        }
         const hasEscape = target.hand.some(c => c.code === 'ESCAPE');
         const isMick = hasChar(target, 'MICK_DEFENDER');
         if (hasEscape || isMick) {
@@ -6661,6 +6947,7 @@
           }
           G.bangsPlayedThisTurn++;
           G.lastBangUsedThisTurn = true;
+          if (G.bangsPlayedThisTurn >= 2) await checkAndTriggerLegendFeat(attacker, 'FEAT_GUNSLINGER');
           if (G.bangsPlayedThisTurn > 1 && hasChar(attacker, 'WILLY_THE_KID')) attacker.abilityRevealed = true;
         }
         if (hasChar(attacker, 'ROSE_DOOLAN') && !attacker.abilityRevealed) {
@@ -6672,6 +6959,23 @@
 
         let unavoidable = false;
         const attWeapon = attacker.equipment.find(e => e.code === 'WEAPON');
+        // Legend Paul Regret: attacker must discard 1 extra card from hand to use BANG! against him
+        if ((isEffectiveBang || card.code === 'BANG') && hasChar(target, 'LEG_PAUL_REGRET')) {
+          target.abilityRevealed = true;
+          const paid = await discardExtraCostCard(attacker, '👑 [전설] 폴 리그레트 추가 비용');
+          if (!paid) {
+            G.discardPile.push(card);
+            FX.showFloatText(target.id, '👑 추가 비용 부족!', '#38bdf8');
+            logBattle(`👑 [전설] 폴 리그레트! ${attacker.name}이(가) 추가 카드 1장을 버리지 못해 공격이 무산되었습니다.`);
+            G.autoTargetIndex = null; applyCameraTransform(); syncAllBoards();
+            return;
+          }
+        }
+        if ((isEffectiveBang || card.code === 'BANG') && hasChar(attacker, 'LEG_SLAB_THE_KILLER')) {
+          attacker.abilityRevealed = true;
+          unavoidable = true;
+          logBattle(`👑 [전설] 슬랩 더 킬러! 회피 불가능한 뱅! 일격!`);
+        }
         if ((isEffectiveBang || card.code === 'BANG') && attWeapon && attWeapon.sniperAug) {
           unavoidable = true;
           logBattle(`🎯 [저격총] 회피 불가능한 저격 일격!`);
@@ -6733,7 +7037,7 @@
             logBattle(`💥 [샷건] 2배 피해(${dmg}) 적용!`);
           }
           await FX.playBangHit(card, attacker.id, target.id, false);
-          applyDamage(target, dmg, attacker);
+          applyDamage(target, dmg, attacker, card);
           // Shotgun effect: discard 1 card from hit target
           if ((isEffectiveBang || card.code === 'BANG') && target.isAlive && attacker.isAlive &&
               attacker.equipment.some(e => e.shotgun) && !isEquipmentNegatedByBelleStar(attacker) &&
@@ -6753,17 +7057,20 @@
         G.discardPile.push(card);
         await stealCardFromPlayer(attacker, target, !attacker.isAI && attacker.id === G.mySeatIndex);
         logBattle(`🤏 ${attacker.name}이(가) [${card.name}]으로 ${target.name}의 카드를 강탈했습니다.`);
+        await checkAndTriggerLegendFeat(attacker, 'FEAT_BANDIT');
         await checkHenryBlockCounter(target, attacker, card);
       } else if (card.code === 'CAT_BALOU') {
         await FX.flyCard(card, attacker.id, target.id, 380);
         G.discardPile.push(card);
         await discardCardFromPlayer(target, !attacker.isAI && attacker.id === G.mySeatIndex);
         logBattle(`🔥 ${attacker.name}이(가) ${target.name}의 카드를 캣 벌로우로 제거했습니다.`);
+        await checkAndTriggerLegendFeat(attacker, 'FEAT_BANDIT');
         await checkHenryBlockCounter(target, attacker, card);
       } else if (card.code === 'DUEL') {
         await FX.playCenterSpinAndHold(card, attacker.id);
         G.discardPile.push(card);
         logBattle(`⚔️ ${attacker.name}과(와) ${target.name}의 결투가 시작되었습니다!`);
+        await checkAndTriggerLegendFeat(attacker, 'FEAT_DUELIST');
         await executeDuel(attacker, target);
       }
       G.autoTargetIndex = null;
@@ -7145,7 +7452,7 @@
     /* ===================================================================
        11. DAMAGE, NEAR-DEATH RESCUE, DEATH REWARD/PENALTY & VICTORY
        =================================================================== */
-    function applyDamage(player, amount, attacker = null) {
+    function applyDamage(player, amount, attacker = null, sourceCard = null) {
       if (!player.isAlive) return;
       let rem = amount;
       if ((player.shieldHp || 0) > 0 && rem > 0) {
@@ -7202,6 +7509,21 @@
           checkSuzyLafayette(player);
         }
 
+        if (player.hp <= 0 && hasChar(player, 'LEG_VULTURE_SAM') && !player.vultureRevived) {
+          player.vultureRevived = true;
+          player.isLegend = false;
+          const baseSam = BASE_CHARACTERS.find(c => c.id === 'VULTURE_SAM');
+          if (baseSam) {
+            player.character = { ...baseSam };
+            if (Array.isArray(player.characters) && player.characters.length > 0) player.characters[0] = { ...baseSam };
+          }
+          player.abilityRevealed = true;
+          player.hp = 1;
+          SFX.playGulp();
+          FX.showFloatText(player.id, '🦅 일반 벌처 샘 부활 (HP 1)!', '#facc15');
+          logBattle(`🦅 벌처 샘(L) 능력 발동! 제거 위기에서 생명력 1의 일반 벌처 샘으로 부활했습니다! (토큰 재획득 불가)`);
+        }
+
         if (player.hp <= 0) {
           player.hp = 0;
           handlePlayerDeath(player, attacker);
@@ -7213,6 +7535,10 @@
       if (attacker && attacker.id !== player.id) {
         attacker.stats = attacker.stats || { hits: 0, dodges: 0, heals: 0, survivedDynamite: false };
         attacker.stats.hits += 1;
+        if (attacker.id === G.turnIndex) {
+          G.damageDealtThisTurn = true;
+          checkAndTriggerLegendFeat(attacker, 'FEAT_OUTLAW_HONOR');
+        }
       }
       if (player.isAI && player.isAlive && Math.random() < 0.35) {
         const reactEm = player.hp <= 1 ? '😱' : (Math.random() < 0.5 ? '😡' : '😱');
@@ -7240,15 +7566,24 @@
         drawCards(player, drawAmt, true);
         logBattle(`🍺 ${player.character.name} 능력 발동! 카드 ${drawAmt}장 드로우.`);
       }
-      if ((hasChar(player, 'EL_GRINGO') || hasChar(player, 'LEG_EL_GRINGO')) && attacker && attacker.id !== player.id && attacker.hand.length > 0 && player.isAlive) {
+      if ((hasChar(player, 'EL_GRINGO') || hasChar(player, 'LEG_EL_GRINGO')) && attacker && attacker.id !== player.id && player.isAlive) {
         player.abilityRevealed = true;
-        const stealAmt = hasChar(player, 'LEG_EL_GRINGO') ? amount * 2 : amount;
-        for (let i = 0; i < stealAmt && attacker.hand.length > 0; i++) {
+        const isLegGringo = hasChar(player, 'LEG_EL_GRINGO');
+        for (let i = 0; i < amount && attacker.hand.length > 0; i++) {
           const rIdx = Math.floor(Math.random() * attacker.hand.length);
           const stolen = attacker.hand.splice(rIdx, 1)[0];
           player.hand.push(stolen);
           FX.flyCard(stolen, attacker.id, player.id, 340, true);
           checkSuzyLafayette(attacker);
+        }
+        if (isLegGringo && sourceCard) {
+          const dIdx = G.discardPile.findIndex(c => c.id === sourceCard.id);
+          if (dIdx >= 0) {
+            const dmgCard = G.discardPile.splice(dIdx, 1)[0];
+            player.hand.push(dmgCard);
+            FX.flyCard(dmgCard, 'discard', player.id, 320);
+            logBattle(`👑 [전설] 엘 그링고! 피해를 준 카드 [${dmgCard.name}]도 손으로 가져왔습니다!`);
+          }
         }
         logBattle(`🌵 ${player.character.name} 능력 발동! ${attacker.name}의 손패를 빼앗았습니다.`);
       }
@@ -7564,11 +7899,15 @@
       }
     }
 
-    function nextTurn() {
+    async function nextTurn() {
       stopTurnTimer();
       if (G.isAdvancingTurn) return;
       if (!document.getElementById('modal-game-over').classList.contains('hidden')) return;
       G.isAdvancingTurn = true;
+      const endingP = G.players[G.turnIndex];
+      if (G.settings?.expansions?.includes('LEGENDS') && endingP && endingP.isAlive && !endingP.isLegend && !G.featAchievedThisTurn) {
+        await offerOrPerformLegendBoast(endingP);
+      }
       G.turnSeq++;
       let next = (G.turnIndex + 1) % G.players.length;
       let guard = 0;
@@ -7668,6 +8007,10 @@
       G.raddieUsedThisTurn = 0;
       G.leeUsedThisTurn = false;
       G.lastBangUsedThisTurn = false;
+      G.featAchievedThisTurn = false;
+      G.legendClaimedOrWillyBang = false;
+      G.damageDealtThisTurn = false;
+      G.turnDrawDone = false;
       curP.copiedCharId = null;
       curP.copiedCharIds = [];
       G.autoTargetIndex = null;
@@ -7781,7 +8124,7 @@
             }
           });
         }
-        if (hasChar(curP, 'LEG_BLACK_JACK') || curP.equipment.some(e => e.code === 'GR_GOLD_WATCH') || G.activeWwsEvent?.id === 'WWS_MISS_SUSANNA') {
+        if (curP.equipment.some(e => e.code === 'GR_GOLD_WATCH') || G.activeWwsEvent?.id === 'WWS_MISS_SUSANNA') {
           drawCards(curP, 1, true);
         }
         if (G.activeEvent?.id === 'RANCH' && curP.hp < curP.maxHp) {
@@ -7831,18 +8174,48 @@
           broadcastGameState(true);
         }
 
-        // Jail Check (handles multiple stacked jails; failing any skips turn)
+        // Jail Check (handles multiple stacked jails; Legends allows discarding 1 ♥ card to escape!)
         let jailLoopGuard = 0;
         while (curP.equipment.some(e => e.code === 'JAIL') && jailLoopGuard++ < 10) {
           const jailIdx = curP.equipment.findIndex(e => e.code === 'JAIL');
           const jailCard = curP.equipment.splice(jailIdx, 1)[0];
           G.discardPile.push(jailCard);
-          const res = await performDrawCheck(curP, '감옥 탈출 판정', c => c.suit === '♥');
-          if (!res.success) {
-            logBattle(`🔒 감옥 탈출 실패! ${curP.name}의 이번 턴을 스킵합니다.`);
-            syncAllBoards(); broadcastGameState(true); G.isBusy = false; await sleep(450); nextTurn(); return;
+          const heartCards = curP.hand.filter(c => c.suit === '♥');
+          let escapedByHeart = false;
+          if (G.settings.expansions.includes('LEGENDS') && heartCards.length > 0) {
+            let pickHeart = null;
+            if (!curP.isAI && curP.id === G.mySeatIndex) {
+              pickHeart = await openChoiceModal(
+                '🔒 감옥 탈출 방법 선택 (전설 규칙)',
+                '카드 펼치기를 시도하거나, 손의 하트(♥) 카드 1장을 버리고 즉시 탈출할 수 있습니다.',
+                [
+                  ...heartCards.map(hc => ({ label: `♥ [${hc.name}] 버리고 즉시 탈출`, value: hc })),
+                  { label: '🃏 기존 규칙대로 카드 펼치기!', value: null }
+                ]
+              );
+            } else if (curP.isAI && curP.hand.length >= 3) {
+              pickHeart = heartCards[0];
+            }
+            if (pickHeart) {
+              curP.hand = curP.hand.filter(c => c.id !== pickHeart.id);
+              G.discardPile.push(pickHeart);
+              await FX.flyCard(pickHeart, curP.id, 'discard', 260);
+              logBattle(`♥️ [전설 규칙] ${curP.name}이(가) 하트 카드 [${pickHeart.name}]을 버리고 감옥에서 즉시 탈출했습니다!`);
+              escapedByHeart = true;
+            }
           }
-          logBattle(`✨ 감옥 탈출 성공(♥)!`);
+          if (!escapedByHeart) {
+            const res = await performDrawCheck(curP, '감옥 탈출 판정', c => c.suit === '♥');
+            if (!res.success) {
+              logBattle(`🔒 감옥 탈출 실패! ${curP.name}의 이번 턴을 스킵합니다.`);
+              // Official Legends: even when skipped by Jail, player may Boast at end of turn!
+              if (G.settings.expansions.includes('LEGENDS') && !curP.isLegend && !G.featAchievedThisTurn) {
+                await offerOrPerformLegendBoast(curP);
+              }
+              syncAllBoards(); broadcastGameState(true); G.isBusy = false; await sleep(450); nextTurn(); return;
+            }
+            logBattle(`✨ 감옥 탈출 성공(♥)!`);
+          }
           syncAllBoards();
         }
 
@@ -7892,26 +8265,62 @@
         // Turn Start Draw
         if (patBrennanUsed) {
           // Already took 1 equipped card via Pat Brennan
+        } else if (hasChar(curP, 'LEG_BLACK_JACK')) {
+          // Official Legend Black Jack: reveal cards one by one until sum > 21, take ALL revealed cards!
+          curP.abilityRevealed = true;
+          const rankVal = r => r === 'A' ? 11 : (['J','Q','K'].includes(r) ? 10 : (parseInt(r, 10) || 10));
+          let sum = 0;
+          const rev = [];
+          while (sum <= 21 && rev.length < 10) {
+            if (G.drawPile.length === 0 && G.discardPile.length > 0) { G.drawPile = G.discardPile.sort(() => Math.random() - 0.5); G.discardPile = []; }
+            if (G.drawPile.length === 0) break;
+            const c = G.drawPile.pop();
+            rev.push(c);
+            curP.hand.push(c);
+            sum += rankVal(c.rank);
+          }
+          SFX.playCardDraw();
+          FX.showFloatText(curP.id, `👑 합계 ${sum} (+${rev.length}장!)`, '#facc15');
+          logBattle(`👑 [전설] 블랙 잭! [${rev.map(c => c.suit + c.rank).join(', ')}] 합계 ${sum} → 총 ${rev.length}장 획득!`);
         } else if (hasCharOrLegend(curP, 'KIT_CARLSON')) {
           curP.abilityRevealed = true;
+          const isLegKit = hasChar(curP, 'LEG_KIT_CARLSON');
           const top3 = [];
           for (let i = 0; i < 3; i++) {
             if (G.drawPile.length === 0 && G.discardPile.length > 0) { G.drawPile = G.discardPile.sort(() => Math.random() - 0.5); G.discardPile = []; }
             if (G.drawPile.length > 0) top3.push(G.drawPile.pop());
           }
-          if (curP.isAI || curP.id !== G.mySeatIndex || top3.length <= 2) {
+          if (isLegKit && top3.length > 0) {
+            const others = G.players.filter(p => p.id !== curP.id && p.isAlive);
+            if (others.length > 0) {
+              let giveCard = top3[top3.length - 1];
+              let receiver = others[0];
+              if (!curP.isAI && curP.id === G.mySeatIndex) {
+                giveCard = await openChoiceModal('👑 [전설] 킷 칼슨 (1/2)', '3장 중 다른 플레이어에게 줄 1장을 선택하세요.', top3.map(c => ({ card: c, value: c })));
+                receiver = others.length === 1 ? others[0] : await openChoiceModal('👑 [전설] 킷 칼슨 (2/2)', `[${giveCard.name}]을(를) 건네줄 플레이어를 선택하세요.`, others.map(o => ({ label: o.name, value: o })));
+              }
+              receiver.hand.push(giveCard);
+              top3.filter(c => c.id !== giveCard.id).forEach(c => curP.hand.push(c));
+              FX.flyCard(giveCard, curP.id, receiver.id, 300, true);
+              logBattle(`👑 [전설] 킷 칼슨! 3장을 뽑아 1장을 ${receiver.name}에게 건네주었습니다.`);
+            } else {
+              top3.forEach(c => curP.hand.push(c));
+            }
+          } else if (curP.isAI || curP.id !== G.mySeatIndex || top3.length <= 2) {
             if (top3.length === 3) G.drawPile.push(top3.pop());
             top3.forEach(c => curP.hand.push(c));
+            logBattle(`🔍 킷 칼슨 능력 발동! 3장 중 2장을 선택했습니다.`);
           } else {
             const putBack = await openChoiceModal('🔍 킷 칼슨 — 덱 위로 돌려놓을 1장 선택', '선택한 1장을 덱에 돌려놓고 나머지 2장을 가져갑니다.', top3.map(c => ({ card: c, value: c })));
             G.drawPile.push(putBack);
             top3.filter(c => c.id !== putBack.id).forEach(c => curP.hand.push(c));
+            logBattle(`🔍 킷 칼슨 능력 발동! 3장 중 2장을 선택했습니다.`);
           }
           SFX.playCardDraw();
-          logBattle(`🔍 킷 칼슨 능력 발동! 3장 중 2장을 선택했습니다.`);
         } else if (hasCharOrLegend(curP, 'PEDRO_RAMIREZ') && G.discardPile.length > 0) {
-          let useDisc = curP.isAI || curP.id !== G.mySeatIndex;
-          if (!curP.isAI && curP.id === G.mySeatIndex) {
+          const isLegPedro = hasChar(curP, 'LEG_PEDRO_RAMIREZ');
+          let useDisc = isLegPedro || curP.isAI || curP.id !== G.mySeatIndex;
+          if (!isLegPedro && !curP.isAI && curP.id === G.mySeatIndex) {
             const top = G.discardPile[G.discardPile.length - 1];
             useDisc = await openChoiceModal('⚰️ 페드로 라미레스 능력', `첫 카드를 버림 더미 [${top.name}]에서 가져오시겠습니까?`, [
               { label: `⚰️ 버림 더미 [${top.name}] 가져오기`, value: true },
@@ -7923,26 +8332,39 @@
             const c = G.discardPile.pop();
             curP.hand.push(c);
             await FX.flyCard(c, 'discard', curP.id, 340);
-            drawCards(curP, 1, true);
-            logBattle(`⚰️ 페드로 라미레스 능력 발동! 버림 더미에서 [${c.name}] 획득.`);
+            drawCards(curP, isLegPedro ? 2 : 1, true);
+            logBattle(isLegPedro
+              ? `👑 [전설] 페드로 라미레스! 덱에서 2장 + 버림 더미 [${c.name}] 총 3장 획득!`
+              : `⚰️ 페드로 라미레스 능력 발동! 버림 더미에서 [${c.name}] 획득.`);
           } else drawCards(curP, 2, true);
         } else if (hasCharOrLegend(curP, 'JESSE_JONES') && G.players.some(p => p.id !== curP.id && p.isAlive && p.hand.length > 0)) {
+          const isLegJesse = hasChar(curP, 'LEG_JESSE_JONES');
           const victims = G.players.filter(p => p.id !== curP.id && p.isAlive && p.hand.length > 0);
           let victim = (curP.isAI || curP.id !== G.mySeatIndex)
             ? victims[Math.floor(Math.random() * victims.length)]
-            : await openChoiceModal('💰 제시 존스 능력', '첫 카드를 타인의 손패에서 뽑아오시겠습니까?', [
-                ...victims.map(v => ({ label: `💰 ${v.name} 손패에서 1장 (${v.hand.length}장)`, value: v })),
+            : await openChoiceModal(isLegJesse ? '👑 [전설] 제시 존스 능력' : '💰 제시 존스 능력',
+                isLegJesse ? '손패를 모두 확인하고 원하는 1장을 가져올 대상을 선택하세요.' : '첫 카드를 타인의 손패에서 뽑아오시겠습니까?', [
+                ...victims.map(v => ({ label: `💰 ${v.name} 손패 (${v.hand.length}장)`, value: v })),
                 { label: '🃏 덱에서 2장 뽑기', value: null }
               ]);
           if (victim) {
             curP.abilityRevealed = true;
-            const rIdx = Math.floor(Math.random() * victim.hand.length);
-            const stolen = victim.hand.splice(rIdx, 1)[0];
-            curP.hand.push(stolen);
-            await FX.flyCard(stolen, victim.id, curP.id, 360, true);
-            checkSuzyLafayette(victim);
+            let stolen = null;
+            if (isLegJesse && !curP.isAI && curP.id === G.mySeatIndex && victim.hand.length > 0) {
+              const chosenCard = await openChoiceModal(`👑 [전설] 제시 존스 — ${victim.name}의 손패`, '원하는 카드 1장을 골라 가져오세요!', victim.hand.map(c => ({ card: c, value: c })));
+              const cIdx = victim.hand.findIndex(c => c.id === chosenCard?.id);
+              stolen = cIdx >= 0 ? victim.hand.splice(cIdx, 1)[0] : victim.hand.pop();
+            } else {
+              const rIdx = Math.floor(Math.random() * victim.hand.length);
+              stolen = victim.hand.splice(rIdx, 1)[0];
+            }
+            if (stolen) {
+              curP.hand.push(stolen);
+              await FX.flyCard(stolen, victim.id, curP.id, 360, true);
+              checkSuzyLafayette(victim);
+            }
             drawCards(curP, 1, true);
-            logBattle(`💰 제시 존스 능력 발동! ${victim.name}의 손패에서 1장 획득.`);
+            logBattle(`${isLegJesse ? '👑 [전설] ' : '💰 '}제시 존스 능력 발동! ${victim.name}의 손패에서 1장 + 덱 1장 획득.`);
           } else drawCards(curP, 2, true);
         } else {
           let drawAmt = 2;
@@ -8004,10 +8426,13 @@
             }
           }
         }
+        G.turnDrawDone = true;
       } finally {
         G.isBusy = false;
         syncAllBoards();
         renderHand();
+        updateLegendsFeatsHUD();
+        saveAutoResumeRound();
         broadcastGameState(true);
       }
 
@@ -8401,6 +8826,20 @@
         }
         await executeActiveCharAbilityOnHost(me, { abilityId: 'TUCO_FORCE', cardId: pick.id, targetSeat: target.id });
         broadcastGameState(true);
+        return;
+      }
+      if (spec.id === 'LEG_WILLY_BANG') {
+        const virtualBang = { id: `lwilly_${Date.now()}`, code: 'BANG', name: '[전설] 윌리 무료 뱅!', type: 'brown', icon: '👑', suit: '♠', rank: 'A' };
+        const targets = G.players.filter(p => p.id !== me.id && p.isAlive && isValidTargetForCard(me, p, virtualBang, true));
+        if (targets.length === 0) { showToast('사거리 내 공격 가능한 대상이 없습니다.'); return; }
+        const target = targets.length === 1 ? targets[0] : await openChoiceModal('👑 [전설] 윌리 더 키드', '위업 차지 대신 무료 뱅!을 쏠 대상을 선택하세요.', targets.map(t => ({ label: `${t.name} (HP ${t.hp})`, value: t })));
+        if (!target) return;
+        if (Net.online && !Net.isHost) {
+          await patchRoom(lobby.activeRoomId, { guestAction: { id: `act_${Date.now()}`, type: 'CHAR_ABILITY', seat: G.mySeatIndex, turnSeq: G.turnSeq, abilityId: 'LEG_WILLY_BANG', targetSeat: target.id } });
+          return;
+        }
+        await executeActiveCharAbilityOnHost(me, { abilityId: 'LEG_WILLY_BANG', targetSeat: target.id });
+        broadcastGameState(true);
       }
     }
 
@@ -8478,6 +8917,17 @@
         await executeTargetedCard(actor, target, freeBang, true, true);
         G.isBusy = false;
         checkSuzyLafayette(actor);
+        syncAllBoards(); renderHand();
+      } else if (act.abilityId === 'LEG_WILLY_BANG' && hasChar(actor, 'LEG_WILLY_THE_KID') && !G.legendClaimedOrWillyBang) {
+        const target = G.players[act.targetSeat];
+        if (!target || !target.isAlive) return;
+        actor.abilityRevealed = true;
+        G.legendClaimedOrWillyBang = true;
+        const freeBang = { id: `lwilly_${Date.now()}`, code: 'BANG', name: '[전설] 윌리 무료 뱅!', type: 'brown', icon: '👑', suit: '♠', rank: 'A' };
+        logBattle(`👑 [전설] 윌리 더 키드! 위업 차지 대신 ${target.name}에게 무료 뱅!을 발사합니다!`);
+        G.isBusy = true;
+        await executeTargetedCard(actor, target, freeBang, true, true);
+        G.isBusy = false;
         syncAllBoards(); renderHand();
       }
     }
@@ -8605,6 +9055,434 @@
       }
     }
 
+    /* ===================================================================
+       13C. BANG! LEGENDS FEATS ENGINE, PWA FULLSCREEN & AUTO-SAVE RESUME
+       =================================================================== */
+    function buildLegendsFeatDeck() {
+      return LEGENDS_FEATS_CATALOG.map(f => ({ ...f, tokens: {} })).sort(() => Math.random() - 0.5);
+    }
+
+    function drawNextLegendFeatCard() {
+      if (!G.featDeck) G.featDeck = [];
+      if (!G.featDiscard) G.featDiscard = [];
+      if (G.featDeck.length === 0 && G.featDiscard.length > 0) {
+        G.featDeck = G.featDiscard.map(f => ({ ...f, tokens: {} })).sort(() => Math.random() - 0.5);
+        G.featDiscard = [];
+        logBattle('📜 위업 더미가 비어 버린 위업 카드를 다시 섞었습니다.');
+      }
+      return G.featDeck.length > 0 ? G.featDeck.pop() : null;
+    }
+
+    function updateLegendsFeatsHUD() {
+      const pill = document.getElementById('hud-feats-pill');
+      const isLeg = !!G.settings?.expansions?.includes('LEGENDS');
+      if (pill) {
+        pill.classList.toggle('hidden', !isLeg);
+        if (isLeg) {
+          const me = G.players[G.mySeatIndex];
+          const tokText = !me ? '' : (me.isLegend ? '👑 전설' : `⭐${me.fameTokens ?? 0}`);
+          pill.innerText = `🏆 위업(${(G.activeFeats || []).length}) · ${tokText}`;
+        }
+      }
+      const modal = document.getElementById('modal-legends-feats');
+      if (modal && !modal.classList.contains('hidden')) renderLegendsFeatsModal();
+    }
+
+    function openLegendsFeatsModal() {
+      if (!G.settings?.expansions?.includes('LEGENDS')) return;
+      renderLegendsFeatsModal();
+      document.getElementById('modal-legends-feats')?.classList.remove('hidden');
+    }
+
+    function closeLegendsFeatsModal() {
+      document.getElementById('modal-legends-feats')?.classList.add('hidden');
+    }
+
+    function renderLegendsFeatsModal() {
+      const me = G.players[G.mySeatIndex];
+      const badge = document.getElementById('feats-my-token-badge');
+      if (badge && me) {
+        badge.innerText = me.isLegend ? '👑 전설 각성 완료!' : `${me.tokenStyle || '⭐'} 명성 토큰 ${me.fameTokens ?? 0} / 5`;
+      }
+      const grid = document.getElementById('legends-feats-grid');
+      if (!grid) return;
+      const feats = G.activeFeats || [];
+      const isMyTurn = me && me.isAlive && G.turnIndex === G.mySeatIndex && !G.isBusy && G.turnDrawDone;
+      grid.innerHTML = feats.map(f => {
+        const tokEntries = Object.entries(f.tokens || {}).map(([seatStr, cnt]) => {
+          const pl = G.players[Number(seatStr)];
+          return pl ? `<span class="px-1.5 py-0.5 rounded bg-stone-800 text-[10px] font-bold text-amber-200">${pl.tokenStyle || '⭐'}${escapeHtml(pl.name)} ×${cnt}</span>` : '';
+        }).join(' ');
+        const myDone = me && !me.isLegend && (f.tokens?.[me.id] > 0);
+        const canCross = isMyTurn && f.crossroads && !myDone && !(me.isLegend && hasChar(me, 'LEG_WILLY_THE_KID') && G.legendClaimedOrWillyBang);
+        return `
+          <div class="bg-stone-900/95 border-2 ${f.crossroads ? 'border-sky-500/70' : 'border-amber-600/60'} rounded-2xl p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="font-black text-sm text-amber-200">${f.icon} ${f.name}</span>
+                ${f.crossroads ? '<span class="px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/60 text-sky-300 text-[10px] font-black">🔀 교차로</span>' : '<span class="px-1.5 py-0.5 rounded-full bg-stone-800 text-stone-400 text-[10px] font-bold">일반</span>'}
+              </div>
+              <div class="text-xs text-stone-300 leading-relaxed">${f.desc}</div>
+            </div>
+            <div class="space-y-1.5 pt-1 border-t border-stone-800">
+              <div class="flex flex-wrap gap-1 min-h-[20px]">${tokEntries || '<span class="text-[10px] text-stone-500">놓인 명성 토큰 없음</span>'}</div>
+              ${canCross ? `<button type="button" onclick="performCrossroadsFeatAction('${f.id}')" class="w-full py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-stone-950 font-black text-xs transition">🔀 ${me.isLegend ? '교차로 위업 차지하기' : '교차로 위업 달성 (토큰 -2)'}</button>` : (myDone ? '<div class="text-[10px] font-bold text-emerald-400 text-center">✅ 이미 참여 완료</div>' : '')}
+            </div>
+          </div>`;
+      }).join('') || '<div class="col-span-2 text-center text-stone-400 py-8 text-xs">공개된 위업 카드가 없습니다.</div>';
+    }
+
+    async function onLegendTokenCountZero(player) {
+      if (!player || player.isLegend) return;
+      player.fameTokens = 0;
+      player.isLegend = true;
+      const baseId = player.character?.id || '';
+      const legChar = LEGENDS_CHARACTERS.find(c => c.id === 'LEG_' + baseId);
+      if (legChar) {
+        player.character = { ...legChar };
+        if (Array.isArray(player.characters) && player.characters.length > 0) {
+          player.characters[0] = { ...legChar };
+        }
+      }
+      player.abilityRevealed = true;
+      const healedByAwakening = player.hp < 3;
+      if (healedByAwakening) {
+        player.hp = Math.min(Math.max(3, player.maxHp), 3);
+      }
+      SFX.playFanfare?.();
+      FX.showFloatText(player.id, '👑 전설 각성!!', '#facc15');
+      logBattle(`👑 [전설 각성!] ${player.name}이(가) 명성 토큰 5개를 모두 소진해 [${player.character.name}]으로 각성했습니다!${healedByAwakening ? ' (체력 3 회복 보너스!)' : ''}`);
+      await FX.playTurnBanner(`👑 ${player.name} — 서부의 전설 각성!`, false);
+      syncAllBoards(); renderHand(); updateLegendsFeatsHUD();
+      // Official FAQ: if Legend Sid Ketchum healed via awakening bonus on own turn, trigger free BANG!
+      if (healedByAwakening && player.id === G.turnIndex && hasChar(player, 'LEG_SID_KETCHUM')) {
+        await triggerLegendSidFreeBang(player);
+      }
+    }
+
+    async function triggerLegendSidFreeBang(player) {
+      if (!player || !player.isAlive || player.id !== G.turnIndex || !hasChar(player, 'LEG_SID_KETCHUM')) return;
+      const virtualBang = { id: `lsid_${Date.now()}`, code: 'BANG', name: '[전설] 시드 무료 뱅!', type: 'brown', icon: '💉', suit: '♥', rank: 'A' };
+      const targets = G.players.filter(p => p.id !== player.id && p.isAlive && isValidTargetForCard(player, p, virtualBang, true));
+      if (targets.length === 0) return;
+      let target = null;
+      if (player.isAI || player.id !== G.mySeatIndex) {
+        target = targets[0];
+      } else {
+        target = await openChoiceModal('👑 [전설] 시드 케첨 — 회복 보너스 무료 뱅!', '체력을 회복했습니다! 무료 뱅!을 쏠 대상을 선택하세요.', [
+          ...targets.map(t => ({ label: `🔫 ${t.name} (HP ${t.hp})`, value: t })),
+          { label: '건너뛰기', value: null }
+        ]);
+      }
+      if (!target) return;
+      logBattle(`👑 [전설] 시드 케첨! 체력 회복으로 ${target.name}에게 무료 뱅!을 발사합니다!`);
+      await executeTargetedCard(player, target, virtualBang, true, true);
+    }
+
+    async function checkAndTriggerLegendFeat(player, featId, opts = {}) {
+      if (!G.settings?.expansions?.includes('LEGENDS')) return false;
+      if (!player || !player.isAlive || player.id !== G.turnIndex) return false;
+      const feat = (G.activeFeats || []).find(f => f.id === featId);
+      if (!feat) return false;
+      if (opts.preDraw && !feat.preDrawOk) return false;
+      if (!opts.preDraw && !G.turnDrawDone && !feat.preDrawOk) return false;
+
+      if (!player.isLegend) {
+        // Non-Legend: Achieve Feat (spend 2 tokens, once per feat)
+        if (feat.tokens[player.id]) return false;
+        const spend = Math.min(2, player.fameTokens || 0);
+        if (spend <= 0) return false;
+        player.fameTokens -= spend;
+        feat.tokens[player.id] = spend;
+        G.featAchievedThisTurn = true;
+        FX.showFloatText(player.id, `🏆 위업 달성! (-${spend}토큰)`, '#facc15');
+        logBattle(`🏆 [위업 달성] ${player.name}이(가) [${feat.icon} ${feat.name}] 달성! 명성 토큰 ${spend}개 소진 (남은 토큰: ${player.fameTokens}).`);
+        updateLegendsFeatsHUD();
+        if (player.fameTokens <= 0) await onLegendTokenCountZero(player);
+        return true;
+      } else {
+        // Legend: Claim Feat (deal 1 unavoidable damage to another Legend; Slab(L) CAN reduce last 1 HP!)
+        if (hasChar(player, 'LEG_WILLY_THE_KID') && G.legendClaimedOrWillyBang) return false;
+        const canLethal = hasChar(player, 'LEG_SLAB_THE_KILLER');
+        const otherLegends = G.players.filter(p => p.isAlive && p.id !== player.id && p.isLegend && (canLethal || p.hp > 1));
+        let target = null;
+        if (otherLegends.length > 0) {
+          if (player.isAI || player.id !== G.mySeatIndex) target = otherLegends[0];
+          else {
+            target = await openChoiceModal(`👑 위업 차지: ${feat.name}`, `생명력을 1 깎을 다른 전설 플레이어를 선택하십시오. (${canLethal ? '슬랩 더 킬러(L): 마지막 1 HP도 제거 가능!' : '회피 불가 / 마지막 1 HP 불가'})`, [
+              ...otherLegends.map(o => ({ label: `👑 ${o.name} (HP ${o.hp} → ${Math.max(0, o.hp - 1)})`, value: o })),
+              { label: '차지하지 않음', value: null }
+            ]);
+          }
+          if (!target) return false;
+        } else if (!player.isAI && player.id === G.mySeatIndex) {
+          return false;
+        }
+        G.legendClaimedOrWillyBang = true;
+        if (target) {
+          if (canLethal && target.hp <= 1) {
+            applyDamage(target, 1, player);
+          } else {
+            target.hp = Math.max(1, target.hp - 1);
+            SFX.playGunshot();
+            FX.showFloatText(target.id, '👑 위업 견제 -1 HP', '#ef4444');
+          }
+          logBattle(`👑 [위업 차지] ${player.name}이(가) [${feat.name}]을(를) 차지해 전설 ${target.name}의 체력을 1 깎았습니다.`);
+          // Official FAQ: Legend El Gringo steals 1 card from hand (not damaging card)
+          if (target.isAlive && hasChar(target, 'LEG_EL_GRINGO') && player.hand.length > 0) {
+            const rIdx = Math.floor(Math.random() * player.hand.length);
+            const stolen = player.hand.splice(rIdx, 1)[0];
+            target.hand.push(stolen);
+            FX.flyCard(stolen, player.id, target.id, 300, true);
+            logBattle(`🌵 엘 그링고(L)! 위업 차지 피해로 ${player.name}의 손패 1장을 가져왔습니다.`);
+          }
+        }
+        G.activeFeats = G.activeFeats.filter(f => f.id !== feat.id);
+        G.featDiscard.push({ ...feat, tokens: {} });
+        const nextF = drawNextLegendFeatCard();
+        if (nextF) G.activeFeats.push(nextF);
+        syncAllBoards(); renderHand(); updateLegendsFeatsHUD();
+        return true;
+      }
+    }
+
+    async function performCrossroadsFeatAction(featId) {
+      const me = G.players[G.mySeatIndex];
+      if (!me || !me.isAlive || G.turnIndex !== G.mySeatIndex || G.isBusy || !G.turnDrawDone) return;
+      const feat = (G.activeFeats || []).find(f => f.id === featId && f.crossroads);
+      if (!feat) return;
+      if (!me.isLegend && feat.tokens[me.id]) { showToast('이미 참여한 위업입니다.'); return; }
+
+      if (featId === 'FEAT_DISCARD_ALL') {
+        const dropped = [...me.hand];
+        me.hand = [];
+        G.discardPile.push(...dropped);
+        logBattle(`🔀 [L교차로] ${me.name}이(가) 손패 ${dropped.length}장을 모두 버리고 [빈손의 결단] 위업을 수행했습니다.`);
+        checkSuzyLafayette(me);
+      } else if (featId === 'FEAT_LONELY') {
+        const blues = me.equipment.filter(e => e.type === 'blue');
+        if (blues.length === 0) { showToast('앞에 놓인 파란색 카드가 없습니다.'); return; }
+        const pick = blues.length === 1 ? blues[0] : await openChoiceModal('🔀 론리 브레이브', '버릴 파란색 카드를 선택하십시오.', blues.map(c => ({ card: c, value: c })));
+        if (!pick) return;
+        me.equipment = me.equipment.filter(e => e.id !== pick.id);
+        G.discardPile.push(pick);
+        logBattle(`🔀 [L교차로] ${me.name}이(가) [${pick.name}]을 버리고 [론리 브레이브] 위업을 수행했습니다.`);
+      } else if (featId === 'FEAT_SELF_WOUND') {
+        if (me.hp <= 1) { showToast('마지막 생명력(1)은 스스로 잃을 수 없습니다.'); return; }
+        me.hp -= 1;
+        FX.showFloatText(me.id, '🩸 -1 HP (피의 서약)', '#ef4444');
+        logBattle(`🔀 [L교차로] ${me.name}이(가) 스스로 생명력 1을 잃고 [피의 서약] 위업을 수행했습니다.`);
+      } else if (featId === 'FEAT_REVEAL_PAIR') {
+        const missed = me.hand.find(c => c.code === 'MISSED');
+        const mate = missed && me.hand.find(c => c.id !== missed.id && c.suit === missed.suit);
+        if (!missed || !mate) { showToast('손에 빗나감! 1장과 같은 문양 카드 1장이 함께 있어야 합니다.'); return; }
+        logBattle(`🔀 [L교차로] ${me.name}이(가) [${missed.name}(${missed.suit}${missed.rank})] + [${mate.name}(${mate.suit}${mate.rank})]을 공개해 [같은 문양의 증표] 위업을 수행했습니다.`);
+      } else if (featId === 'FEAT_PACIFIST') {
+        const bangs = me.hand.filter(c => c.code === 'BANG');
+        if (bangs.length === 0) { showToast('손에 버릴 뱅! 카드가 없습니다.'); return; }
+        const pick = bangs[0];
+        me.hand = me.hand.filter(c => c.id !== pick.id);
+        G.discardPile.push(pick);
+        checkSuzyLafayette(me);
+        logBattle(`🔀 [L교차로] ${me.name}이(가) 뱅! 1장을 버리고 [평화주의자] 위업을 수행했습니다.`);
+      } else if (featId === 'FEAT_SAME_NAME') {
+        const dup = me.hand.find(c => me.hand.filter(x => x.name === c.name).length >= 2);
+        if (!dup) { showToast('손에 같은 이름의 카드 2장이 필요합니다.'); return; }
+        me.hand = me.hand.filter(c => c.id !== dup.id);
+        G.discardPile.push(dup);
+        checkSuzyLafayette(me);
+        logBattle(`🔀 [L교차로] ${me.name}이(가) [${dup.name}] 1장을 버리고 [쌍둥이 카드] 위업을 수행했습니다.`);
+      } else if (featId === 'FEAT_SKIP_DRAW1') {
+        if (me.hand.length === 0) { showToast('버릴 카드가 없습니다.'); return; }
+        const ret = me.hand.pop();
+        G.drawPile.push(ret);
+        logBattle(`🔀 [L교차로] ${me.name}이(가) 첫 번째 드로우를 포기하고 [절제된 탐욕] 위업을 수행했습니다.`);
+      } else if (featId === 'FEAT_SALOON_REG') {
+        const beers = me.hand.filter(c => c.code === 'BEER');
+        if (beers.length === 0) { showToast('손에 버릴 맥주 카드가 없습니다.'); return; }
+        const pick = beers[0];
+        me.hand = me.hand.filter(c => c.id !== pick.id);
+        G.discardPile.push(pick);
+        checkSuzyLafayette(me);
+        logBattle(`🔀 [L교차로] ${me.name}이(가) 맥주 1장을 버리고 [주점의 단골] 위업을 수행했습니다.`);
+      }
+      closeLegendsFeatsModal();
+      await checkAndTriggerLegendFeat(me, featId);
+      syncAllBoards(); renderHand(); broadcastGameState(true);
+    }
+
+    async function offerOrPerformLegendBoast(player) {
+      if (!player || player.isLegend || (player.fameTokens || 0) <= 0) return;
+      let doBoast = true;
+      if (!player.isAI && player.id === G.mySeatIndex) {
+        doBoast = await openChoiceModal(
+          '✨ 위업 과시하기 (턴 종료)',
+          `이번 턴 위업을 달성하지 못했습니다. 새 위업 1장을 공개하고 명성 토큰 1개를 소진하시겠습니까? (남은 토큰: ${player.fameTokens})`,
+          [
+            { label: '✨ 위업 과시하기 (토큰 -1)', value: true },
+            { label: '건너뛰기', value: false }
+          ]
+        );
+      }
+      if (!doBoast) return;
+      const newFeat = drawNextLegendFeatCard();
+      if (newFeat) {
+        G.activeFeats.push(newFeat);
+        logBattle(`📜 [위업 과시] 새 위업 카드 [${newFeat.icon} ${newFeat.name}] 공개!`);
+      }
+      // Official Rule: if > 4 active feats (5), discard the one with MOST tokens (tie -> boaster chooses!)
+      if (G.activeFeats.length > 4) {
+        const countTok = f => Object.values(f.tokens || {}).reduce((s, n) => s + n, 0);
+        let maxT = -1;
+        G.activeFeats.forEach(f => { const c = countTok(f); if (c > maxT) maxT = c; });
+        const tied = G.activeFeats.filter(f => countTok(f) === maxT);
+        let toDrop = tied[0];
+        if (tied.length > 1 && !player.isAI && player.id === G.mySeatIndex) {
+          toDrop = await openChoiceModal(
+            '📜 공개 위업 4장 초과 — 버릴 위업 선택 (동률)',
+            '명성 토큰이 가장 많이 놓인 위업이 동률입니다. 버릴 위업 1장을 선택하세요.',
+            tied.map(f => ({ label: `${f.icon} ${f.name} (토큰 ${countTok(f)}개)`, value: f }))
+          ) || tied[0];
+        }
+        G.activeFeats = G.activeFeats.filter(f => f.id !== toDrop.id);
+        G.featDiscard.push({ ...toDrop, tokens: {} });
+        logBattle(`🗑️ 공개 위업이 4장을 초과해 [${toDrop.name}] 위업이 버려졌습니다.`);
+      }
+      // Place 1 token on any active feat without player's token
+      const avail = G.activeFeats.filter(f => !f.tokens[player.id]);
+      if (avail.length > 0) {
+        let pickFeat = avail[0];
+        if (avail.length > 1 && !player.isAI && player.id === G.mySeatIndex) {
+          pickFeat = await openChoiceModal(
+            '✨ 위업 과시 — 토큰 1개를 올릴 위업 선택',
+            '조건과 상관없이 내 명성 토큰 1개를 올릴 위업을 선택하세요.',
+            avail.map(f => ({ label: `${f.icon} ${f.name} — ${f.desc}`, value: f }))
+          ) || avail[0];
+        }
+        player.fameTokens = Math.max(0, (player.fameTokens || 1) - 1);
+        pickFeat.tokens[player.id] = 1;
+        FX.showFloatText(player.id, '✨ 위업 과시 (-1토큰)', '#c084fc');
+        logBattle(`✨ [위업 과시] ${player.name}이(가) [${pickFeat.name}]에 명성 토큰 1개를 올렸습니다. (남은 토큰: ${player.fameTokens})`);
+        updateLegendsFeatsHUD();
+        if (player.fameTokens <= 0) await onLegendTokenCountZero(player);
+      }
+    }
+
+    // --- Mobile Fullscreen Toggle (Android/Desktop) + Auto-Save Round Recovery ---
+    function toggleAppFullscreen() {
+      const docEl = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        if (req) {
+          req.call(docEl).catch(() => showToast('iOS Safari에서는 공유 → "홈 화면에 추가" 시 주소창 없는 전체화면으로 실행됩니다.'));
+        } else {
+          showToast('iOS Safari에서는 공유 → "홈 화면에 추가" 시 주소창 없는 전체화면으로 실행됩니다.');
+        }
+      } else {
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        if (ex) ex.call(document).catch(() => {});
+      }
+    }
+
+    const AUTOSAVE_KEY = 'bang_autosave_round_v1';
+    function saveAutoResumeRound() {
+      try {
+        if (Net.online || G.isTutorialMatch || G.gameOverRecorded || !G.players || G.players.length < 2) return;
+        const snap = {
+          savedAt: Date.now(),
+          settings: G.settings,
+          players: G.players,
+          drawPile: G.drawPile,
+          discardPile: G.discardPile,
+          eventDeck: G.eventDeck,
+          activeEvent: G.activeEvent,
+          wwsEventDeck: G.wwsEventDeck,
+          activeWwsEvent: G.activeWwsEvent,
+          shopDeck: G.shopDeck,
+          shopDisplay: G.shopDisplay,
+          featDeck: G.featDeck || [],
+          featDiscard: G.featDiscard || [],
+          activeFeats: G.activeFeats || [],
+          turnIndex: G.turnIndex,
+          roundStarterIndex: G.roundStarterIndex,
+          roundNumber: G.roundNumber,
+          turnSeq: G.turnSeq,
+          mySeatIndex: G.mySeatIndex,
+          eliminationOrder: G.eliminationOrder
+        };
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(snap));
+      } catch (e) {}
+    }
+
+    function clearAutoResumeRound() {
+      try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
+    }
+
+    function checkAutoResumeRoundOnLoad() {
+      try {
+        const raw = localStorage.getItem(AUTOSAVE_KEY);
+        if (!raw) return;
+        const snap = JSON.parse(raw);
+        if (!snap || !Array.isArray(snap.players) || Date.now() - (snap.savedAt || 0) > 6 * 3600 * 1000) {
+          clearAutoResumeRound();
+          return;
+        }
+        const bar = document.getElementById('lobby-autosave-banner');
+        if (bar) bar.classList.remove('hidden');
+      } catch (e) {}
+    }
+
+    function resumeAutoSavedRound() {
+      try {
+        const raw = localStorage.getItem(AUTOSAVE_KEY);
+        if (!raw) return;
+        const snap = JSON.parse(raw);
+        Object.assign(G, {
+          settings: snap.settings,
+          players: snap.players,
+          drawPile: snap.drawPile || [],
+          discardPile: snap.discardPile || [],
+          eventDeck: snap.eventDeck || [],
+          activeEvent: snap.activeEvent || null,
+          wwsEventDeck: snap.wwsEventDeck || [],
+          activeWwsEvent: snap.activeWwsEvent || null,
+          shopDeck: snap.shopDeck || [],
+          shopDisplay: snap.shopDisplay || [],
+          featDeck: snap.featDeck || [],
+          featDiscard: snap.featDiscard || [],
+          activeFeats: snap.activeFeats || [],
+          turnIndex: snap.turnIndex || 0,
+          roundStarterIndex: snap.roundStarterIndex || 0,
+          roundNumber: snap.roundNumber || 0,
+          turnSeq: snap.turnSeq || 0,
+          mySeatIndex: snap.mySeatIndex || 0,
+          eliminationOrder: snap.eliminationOrder || [],
+          isSpectator: false,
+          isBusy: false,
+          isAdvancingTurn: false,
+          turnDrawDone: true,
+          gameOverRecorded: false,
+          _seatCache: {}
+        });
+        document.getElementById('lobby-autosave-banner')?.classList.add('hidden');
+        document.getElementById('screen-lobby')?.classList.add('hidden');
+        document.getElementById('screen-auth-gate')?.classList.add('hidden');
+        document.getElementById('screen-game')?.classList.remove('hidden');
+        updateEventHUD(); updateWwsAndShopHUD(); updateLegendsFeatsHUD();
+        buildSeatButtonsHUD(); buildPlayerSeatsOnce(); initCentralDropZone();
+        computeFitScale(); syncAllBoards(); renderHand(); setCameraMode('auto');
+        showToast('🔄 새로고침 전 진행 중이던 라운드를 복구했습니다!');
+      } catch (e) {
+        clearAutoResumeRound();
+        showToast('저장된 라운드를 복구하지 못했습니다.');
+      }
+    }
+
+    function discardAutoSavedRound() {
+      clearAutoResumeRound();
+      document.getElementById('lobby-autosave-banner')?.classList.add('hidden');
+    }
+
     function startSidHealMode() {
       G.selectionMode = 'sid';
       G.selectedCardIds.clear();
@@ -8726,11 +9604,16 @@
 
     async function stealCardFromPlayer(thief, victim, askHuman = false) {
       let stolen = null;
-      if (askHuman && (victim.hand.length > 0 || victim.equipment.length > 0)) {
+      const preset = G._pendingTargetCardPick;
+      G._pendingTargetCardPick = null;
+      if (preset && (victim.hand.length > 0 || victim.equipment.length > 0)) {
+        if (preset.from === 'equip' && victim.equipment[preset.idx]) stolen = victim.equipment.splice(preset.idx, 1)[0];
+        else if (victim.hand.length > 0) stolen = victim.hand.splice(Math.floor(Math.random() * victim.hand.length), 1)[0];
+      } else if (askHuman && (victim.hand.length > 0 || victim.equipment.length > 0)) {
         const opts = [];
         if (victim.hand.length > 0) opts.push({ label: `🃏 손패 무작위 1장 (${victim.hand.length}장)`, value: { from: 'hand' } });
         victim.equipment.forEach((eq, idx) => opts.push({ label: `${eq.icon} 장착 [${eq.name}]`, value: { from: 'equip', idx } }));
-        const pick = await openChoiceModal(`🤏 ${victim.name} 카드 강탈`, '빼앗아올 카드를 선택하세요.', opts);
+        const pick = await openChoiceModal(`🤏 ${victim.name} 카드 강탈`, '가져올 카드를 선택하십시오.', opts);
         if (pick.from === 'hand' && victim.hand.length > 0) stolen = victim.hand.splice(Math.floor(Math.random() * victim.hand.length), 1)[0];
         else if (pick.from === 'equip') stolen = victim.equipment.splice(pick.idx, 1)[0];
       } else {
@@ -8742,18 +9625,23 @@
         FX.flyCard(stolen, victim.id, thief.id, 300, true);
         FX.showFloatText(victim.id, `🤏 [${stolen.name}] 강탈당함!`, '#f97316');
         FX.showFloatText(thief.id, `🤏 [${stolen.name}] 획득!`, '#4ade80');
-        logBattle(`🤏 ${thief.name}이(가) ${victim.name}에게서 [${stolen.name}] 카드를 강탈했습니다!`);
+        logBattle(`🤏 ${thief.name}이(가) ${victim.name}에게서 [${stolen.name}] 카드를 강탈했습니다.`);
         checkSuzyLafayette(victim);
       }
     }
 
     async function discardCardFromPlayer(victim, askHuman = false) {
       let disc = null;
-      if (askHuman && (victim.hand.length > 0 || victim.equipment.length > 0)) {
+      const preset = G._pendingTargetCardPick;
+      G._pendingTargetCardPick = null;
+      if (preset && (victim.hand.length > 0 || victim.equipment.length > 0)) {
+        if (preset.from === 'equip' && victim.equipment[preset.idx]) disc = victim.equipment.splice(preset.idx, 1)[0];
+        else if (victim.hand.length > 0) disc = victim.hand.splice(Math.floor(Math.random() * victim.hand.length), 1)[0];
+      } else if (askHuman && (victim.hand.length > 0 || victim.equipment.length > 0)) {
         const opts = [];
         if (victim.hand.length > 0) opts.push({ label: `🃏 손패 무작위 1장 (${victim.hand.length}장)`, value: { from: 'hand' } });
         victim.equipment.forEach((eq, idx) => opts.push({ label: `${eq.icon} 장착 [${eq.name}]`, value: { from: 'equip', idx } }));
-        const pick = await openChoiceModal(`🔥 ${victim.name} 카드 제거 (캣 발루)`, '버리게 할 카드를 선택하세요.', opts);
+        const pick = await openChoiceModal(`🔥 ${victim.name} 카드 제거 (캣 벌로우)`, '버리게 할 카드를 선택하십시오.', opts);
         if (pick.from === 'hand' && victim.hand.length > 0) disc = victim.hand.splice(Math.floor(Math.random() * victim.hand.length), 1)[0];
         else if (pick.from === 'equip') disc = victim.equipment.splice(pick.idx, 1)[0];
       } else {
@@ -9004,6 +9892,12 @@
       renderChatMessages();
       spawnChatBubble(msg);
 
+      // Official Wild West Show [재갈]: chatting or emoting deals 1 immediate damage!
+      if (G.activeWwsEvent?.id === 'WWS_GAG' && mePlayer && mePlayer.isAlive && !G.isSpectator) {
+        logBattle(`🤐 [재갈 위반!] ${mePlayer.name}이(가) 채팅/이모티콘을 사용해 즉시 생명력을 1 잃습니다!`);
+        applyDamage(mePlayer, 1, null);
+      }
+
       if (Net.online && lobby.activeRoomId) {
         await patchRoom(lobby.activeRoomId, { chatMessages: updated });
       }
@@ -9115,18 +10009,31 @@
         el.remove();
       },
       async playBangHit(card, attackerIdx, targetIdx, isGatling = false) {
-        broadcastFxEvent('BANG_HIT', { card: { name: card.name, type: card.type, icon: card.icon, suit: card.suit, rank: card.rank }, attackerIdx, targetIdx, isGatling });
+        broadcastFxEvent('BANG_HIT', { card: { code: card.code, name: card.name, type: card.type, icon: card.icon, suit: card.suit, rank: card.rank }, attackerIdx, targetIdx, isGatling });
+        const animMap = {
+          TOMAHAWK: { fx: '🪓 투척 명중!', color: '#f97316', shake: 380 },
+          KNIFE: { fx: '🗡️ 급습!', color: '#ef4444', shake: 300 },
+          AIM: { fx: '🎯 정조준 2피해!', color: '#dc2626', shake: 480 },
+          BUFFALO_RIFLE: { fx: '🔭 장거리 저격!', color: '#a855f7', shake: 420 },
+          DERRINGER: { fx: '🔫 근접 사격!', color: '#fbbf24', shake: 260 },
+          SPRINGFIELD: { fx: '🎯 원거리 사격!', color: '#f59e0b', shake: 360 },
+          HOWITZER: { fx: '💣 대포 포격!', color: '#ef4444', shake: 500 },
+          GATLING: { fx: '💣 기관총 난사!', color: '#ef4444', shake: 420 }
+        };
+        const spec = animMap[card?.code] || { fx: `${card?.icon || '💥'} ${card?.name || '뱅!'} 명중!`, color: '#ef4444', shake: 320 };
         SFX.playGunshot();
         if (!isGatling) await this.flyCard(card, attackerIdx, targetIdx, 260, false);
-        this.triggerScreenShake(320);
-        if (!isGatling) await this.flyCard(card, targetIdx, 'discard', 340, false);
+        this.showFloatText(targetIdx, spec.fx, spec.color);
+        this.triggerScreenShake(spec.shake);
+        if (!isGatling) await this.flyCard(card, targetIdx, 'discard', 320, false);
       },
-      async playBangBlocked(attackCard, attackerIdx, targetIdx) {
-        broadcastFxEvent('BANG_BLOCKED', { card: { name: attackCard.name, type: attackCard.type, icon: attackCard.icon, suit: attackCard.suit, rank: attackCard.rank }, attackerIdx, targetIdx });
+      async playBangBlocked(attackCard, attackerIdx, targetIdx, defenseCard = null) {
+        const def = defenseCard || { code: 'MISSED', name: '빗나감!', type: 'brown', icon: '🛡️', suit: '♥', rank: 'A' };
+        broadcastFxEvent('BANG_BLOCKED', { card: { code: attackCard.code, name: attackCard.name, type: attackCard.type, icon: attackCard.icon, suit: attackCard.suit, rank: attackCard.rank }, def: { code: def.code, name: def.name, type: def.type, icon: def.icon, suit: def.suit, rank: def.rank }, attackerIdx, targetIdx });
         const layer = document.getElementById('fx-layer');
         if (!layer) return;
         const targetPt = this.getPoint(targetIdx);
-        const shieldEl = this.createCardEl({ name: '빗나감!', type: 'brown', icon: '🛡️', suit: '♥', rank: 'A' }, false);
+        const shieldEl = this.createCardEl(def, false);
         shieldEl.style.left = `${targetPt.x}px`;
         shieldEl.style.top = `${targetPt.y - 24}px`;
         shieldEl.style.transform = 'translate(-50%, -50%) scale(1.22)';
@@ -9134,7 +10041,9 @@
         layer.appendChild(shieldEl);
         await this.flyCard(attackCard, attackerIdx, targetIdx, 250, false);
         SFX.playRicochet();
-        shieldEl.style.transform = 'translate(-50%, -50%) scale(1.32) rotate(-14deg)';
+        const blockColor = def.code === 'BACKFIRE' ? '#f97316' : (def.code === 'DODGE' ? '#4ade80' : '#38bdf8');
+        this.showFloatText(targetIdx, `${def.icon || '🛡️'} ${def.name} 방어!`, blockColor);
+        shieldEl.style.transform = 'translate(-50%, -50%) scale(1.34) rotate(-14deg)';
         await sleep(240);
         shieldEl.style.transform = 'translate(-50%, -50%) scale(0.95) rotate(82deg)';
         shieldEl.style.opacity = '0.2';
@@ -9746,8 +10655,15 @@
 
     const COSMETIC_CATALOG = {
       plus: [
-        { id: 'plus_unlock', name: '➕ 플러스(+) 기능 전체 해금', cost: 500, preview: '무제한 인원·덱 만들기·종결·도플갱어·익명·왕따 영구 해금!' },
-        { id: 'custom_gallery', name: '📷 갤러리 이미지 프로필 해금', cost: 300, preview: '내 갤러리 사진을 프로필 아바타로 영구 사용!' }
+        { id: 'plus_unlock', name: '➕ 플러스(+) 규칙 전체 해금', cost: 500, preview: '무제한 인원·덱 만들기·종결·도플갱어·익명·왕따 영구 해금' },
+        { id: 'custom_gallery', name: '📷 갤러리 이미지 프로필 해금', cost: 300, preview: '내 갤러리 사진을 프로필 아바타로 영구 사용' },
+        { id: 'exp_DODGE_CITY', name: '🌵 닷지 시티 확장판 해금', cost: 150, preview: '닷지 시티 인물 15인 + 추가 초록 카드 규칙 해금' },
+        { id: 'exp_HIGH_NOON_SET', name: '☀️ 하이눈 & 한 줌의 카드 해금', cost: 150, preview: '하이눈 13종 + 한 줌의 카드 15종 라운드 이벤트 해금' },
+        { id: 'exp_SHADOW_VALLEY', name: '🌑 그림자 계곡 확장판 해금', cost: 150, preview: '그림자 계곡 인물 8인 + 추가 전략 카드 12종 해금' },
+        { id: 'exp_WILD_WEST_SHOW', name: '🎪 와일드 웨스트 쇼 해금', cost: 180, preview: '와웨쇼 인물 8인 + 와웨쇼 이벤트 카드 10종 해금' },
+        { id: 'exp_GOLD_RUSH', name: '🪙 골드러쉬 확장판 해금', cost: 220, preview: '골드러쉬 인물 8인 + 아이템 상점 + 어둠의 총잡이 해금' },
+        { id: 'exp_LEGENDS', name: '👑 전설적인 무법자들 해금', cost: 250, preview: '인물 전설 진화 + 미션(위업) 16종 + 추가 규칙 해금' },
+        { id: 'exp_AUGMENTS', name: '⚡ 증강 시스템 확장판 해금', cost: 250, preview: '일반 증강 6종 + 캐릭터 전용 증강 9종 해금' }
       ],
       emojiSet: [
         { id: 'default', name: '기본 이모지', cost: 0, preview: '🤠🔫😂😱😡🍺', emotes: [] },
@@ -9919,16 +10835,43 @@
       return getCharacterPool(CHARACTER_EXPANSIONS, false, 0, []);
     }
 
+    function getRankExclusiveTheme(rankPos) {
+      if (rankPos === 1) return { badge: '👑 서부 황제 (1등)', cardCls: 'rank1-emperor-frame border-yellow-300', avCls: 'border-yellow-300 ring-4 ring-yellow-400/80' };
+      if (rankPos === 2) return { badge: '💎 백금 전설 (2등)', cardCls: 'rank2-platinum-frame border-sky-300', avCls: 'border-sky-300 ring-4 ring-sky-400/80' };
+      if (rankPos === 3) return { badge: '🔥 불사조 명사수 (3등)', cardCls: 'rank3-phoenix-frame border-orange-300', avCls: 'border-orange-300 ring-4 ring-orange-400/80' };
+      return null;
+    }
+
+    function setAppLanguage(lang) {
+      Prefs.lang = lang === 'en' ? 'en' : 'ko';
+      try { localStorage.setItem('bang_lang', Prefs.lang); } catch (e) {}
+      const koBtn = document.getElementById('btn-lang-ko');
+      const enBtn = document.getElementById('btn-lang-en');
+      if (koBtn) koBtn.className = Prefs.lang === 'ko'
+        ? 'py-2.5 px-3 rounded-xl border-2 font-black text-center transition border-amber-400 bg-amber-500/20 text-amber-200'
+        : 'py-2.5 px-3 rounded-xl border-2 font-bold text-center transition border-stone-700 bg-stone-900 text-stone-300';
+      if (enBtn) enBtn.className = Prefs.lang === 'en'
+        ? 'py-2.5 px-3 rounded-xl border-2 font-black text-center transition border-amber-400 bg-amber-500/20 text-amber-200'
+        : 'py-2.5 px-3 rounded-xl border-2 font-bold text-center transition border-stone-700 bg-stone-900 text-stone-300';
+      const endBtn = document.getElementById('btn-end-turn');
+      if (endBtn) endBtn.innerText = Prefs.lang === 'en' ? 'End Turn' : '턴 종료';
+      showToast(Prefs.lang === 'en' ? '🌐 Language switched to English (UI labels updated).' : '🌐 언어가 한국어로 설정되었습니다.');
+    }
+
     function buildMyProfileSnapshot() {
       const nick = Account.user?.username || document.getElementById('lobby-nickname')?.value.trim() || '게스트';
+      const rankPos = Account.user?.topRankPos || 0;
+      const rankTheme = getRankExclusiveTheme(rankPos);
       return {
         accId: Account.user?.id || null,
         name: nick,
         avatar: getEquippedAvatarIcon(),
         avatarImg: getEquippedAvatarImg(),
-        avatarFrame: getEquippedFrameClass(),
-        cardBg: getEquippedCardBgClass(),
-        cardFrame: getEquippedCardFrameClass(),
+        avatarFrame: rankTheme ? rankTheme.avCls : getEquippedFrameClass(),
+        cardBg: rankTheme ? rankTheme.cardCls : getEquippedCardBgClass(),
+        cardFrame: rankTheme ? rankTheme.cardCls : getEquippedCardFrameClass(),
+        rankPos,
+        rankBadge: rankTheme ? rankTheme.badge : '',
         wins: Account.user?.wins || 0,
         score: Account.user?.score || 0,
         points: Account.user?.points || 0,
@@ -11151,11 +12094,38 @@
       { id: 'daily_heal', title: '🍺 체력 회복 1회 사용하기', key: 'heals', target: 1, reward: 20 }
     ];
     const ACHIEVEMENTS_DEF = [
-      { id: 'first_win', title: '🏆 서부의 첫 승리', desc: '게임에서 처음으로 1등 달성', reward: 50 },
-      { id: 'renegade_win', title: '💀 고독한 배신자', desc: '배신자로 단독 승리 달성', reward: 150 },
-      { id: 'dynamite_survivor', title: '🧨 불사신', desc: '다이너마이트 폭발에서 살아남기', reward: 100 },
-      { id: 'sharpshooter_5', title: '🔥 서부의 저격수', desc: '한 판에 공격 5회 이상 명중', reward: 80 },
-      { id: 'dodge_master_4', title: '🛡️ 회피 장인', desc: '한 판에 방어/회피 4회 이상 성공', reward: 80 }
+      { id: 'first_win', title: '🏆 서부의 첫 승리', desc: '게임에서 처음으로 1등을 달성합니다.', reward: 50 },
+      { id: 'renegade_win', title: '💀 고독한 배신자', desc: '배신자로 최후까지 생존해 단독 승리합니다.', reward: 150 },
+      { id: 'dynamite_survivor', title: '🧨 불사신', desc: '다이너마이트 폭발 피해를 입고도 생존합니다.', reward: 100 },
+      { id: 'sharpshooter_5', title: '🔥 서부의 저격수', desc: '한 판에 공격을 5회 이상 명중시킵니다.', reward: 80 },
+      { id: 'dodge_master_4', title: '🛡️ 회피 장인', desc: '한 판에 방어·회피를 4회 이상 성공합니다.', reward: 80 },
+      { id: 'flawless_victory', title: '✨ 무결점 보안관', desc: '체력 피해를 단 1도 입지 않고 승리합니다.', reward: 200 },
+      { id: 'hp1_comeback', title: '❤️‍🔥 실낱같은 역전', desc: '생명력 1 상태로 마지막 일격을 가해 승리합니다.', reward: 180 },
+      { id: 'otk_3kills', title: '⚡ 트리플 킬', desc: '한 차례에 3명 이상의 플레이어를 탈락시킵니다.', reward: 250 },
+      { id: 'duel_king_5', title: '⚔️ 끝없는 결투', desc: '한 번의 결투에서 뱅!을 4장 이상 주고받고 승리합니다.', reward: 160 },
+      { id: 'barrel_miracle', title: '🛢️ 기적의 술통', desc: '한 판에 술통 판정으로 3회 이상 연속 회피합니다.', reward: 170 },
+      { id: 'jail_escape_3', title: '🔓 탈옥수', desc: '한 판에 감옥에서 3회 탈출에 성공합니다.', reward: 150 },
+      { id: 'gold_tycoon_10', title: '🪙 황금 재벌', desc: '골드러쉬에서 금덩이를 동시에 10개 이상 보유합니다.', reward: 180 },
+      { id: 'shadow_revenge', title: '👻 원혼의 복수', desc: '어둠의 총잡이 유령 상태에서 적을 처치합니다.', reward: 220 },
+      { id: 'legend_speedrun', title: '👑 초고속 전설', desc: '3턴 이내에 명성 토큰 5개를 모두 소진해 전설로 각성합니다.', reward: 220 },
+      { id: 'legend_slayer', title: '🗡️ 전설 사냥꾼', desc: '전설로 각성한 상대를 2명 이상 처치합니다.', reward: 200 },
+      { id: 'blackjack_21', title: '🃏 퍼펙트 블랙잭', desc: '전설 블랙 잭으로 정확히 합 22로 5장 이상을 뽑습니다.', reward: 190 },
+      { id: 'vulture_phoenix', title: '🦅 불멸의 대머리수리', desc: '전설 벌처 샘으로 부활한 뒤 최종 승리합니다.', reward: 200 },
+      { id: 'gatling_wipe', title: '💣 기관총 대학살', desc: '기관총 1장으로 2명 이상을 동시에 탈락시킵니다.', reward: 240 },
+      { id: 'indians_wipe', title: '🪓 인디언의 심판', desc: '인디언! 1장으로 2명 이상을 동시에 탈락시킵니다.', reward: 240 },
+      { id: 'empty_hand_win', title: '💨 빈손의 마술사', desc: '손패가 0장인 상태로 게임 승리를 확정합니다.', reward: 160 },
+      { id: 'ten_cards_hand', title: '📚 카드 수집가', desc: '자기 차례 중 손패를 동시에 10장 이상 보유합니다.', reward: 140 },
+      { id: 'six_equips', title: '🛡️ 풀 무장 총잡이', desc: '자기 앞에 파란색·검정색 장비를 5개 이상 동시 장착합니다.', reward: 170 },
+      { id: 'beer_baron_5', title: '🍺 주점 VIP', desc: '한 판에 체력을 6회 이상 회복합니다.', reward: 150 },
+      { id: 'pacifist_win', title: '🕊️ 평화의 사도', desc: '게임 내내 뱅!을 단 1번도 명중시키지 않고 팀 승리를 달성합니다.', reward: 260 },
+      { id: 'outlaw_3bounty', title: '💰 현상금 사냥왕', desc: '한 판에 무법자 3명을 혼자 모두 처치합니다.', reward: 250 },
+      { id: 'deputy_hero', title: '🛡️ 충직한 부관', desc: '보안관이 체력 1일 때 살롱/데킬라로 구출 후 승리합니다.', reward: 190 },
+      { id: 'highnoon_survivor', title: '☀️ 최후의 하이 눈', desc: '최종 이벤트 [하이 눈]이 발동된 상태에서 끝까지 생존해 승리합니다.', reward: 210 },
+      { id: 'fistful_survivor', title: '🃏 한 줌의 기적', desc: '최종 이벤트 [한 줌의 카드]에서 4발 이상을 모두 막고 승리합니다.', reward: 230 },
+      { id: 'wws_royale', title: '🎪 쇼의 주인공', desc: '최종 이벤트 [와일드 웨스트 쇼] 배틀로얄에서 최후의 1인으로 승리합니다.', reward: 250 },
+      { id: 'sniper_unavoidable', title: '🎯 백발백중 저격수', desc: '증강 [저격총]으로 3회 이상 적을 명중시킵니다.', reward: 180 },
+      { id: 'bomber_art', title: '🎨 폭발은 예술이다', desc: '증강 [폭탄광] 또는 [폭발은 예술]로 적을 한 방에 처치합니다.', reward: 200 },
+      { id: 'grand_champion_10', title: '🌟 서부의 살아있는 전설', desc: '누적 1등 승리 10회 이상을 달성합니다.', reward: 300 }
     ];
 
     function getTodayDateKey() {
@@ -11268,6 +12238,14 @@
 
     // Expose inline HTML onclick/oninput/onchange handlers from ES module scope
     Object.assign(window, {
+      setAppLanguage,
+      exchangeBeerForGold,
+      openLegendsFeatsModal,
+      closeLegendsFeatsModal,
+      performCrossroadsFeatAction,
+      toggleAppFullscreen,
+      resumeAutoSavedRound,
+      discardAutoSavedRound,
       promptPlusUnlockPurchase,
       onPlusExtraPlayersChange,
       handleCustomAvatarUpload,
@@ -11401,9 +12379,10 @@
     });
 
     if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', bootApp);
+      window.addEventListener('DOMContentLoaded', () => { bootApp(); checkAutoResumeRoundOnLoad(); });
     } else {
       bootApp();
+      checkAutoResumeRoundOnLoad();
     }
   </script>
 </body>

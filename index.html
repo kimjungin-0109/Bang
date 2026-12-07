@@ -68,6 +68,7 @@
     .rank-frame-svg { position: absolute; inset: -16%; width: 132%; height: 132%; pointer-events: none; z-index: 6; filter: drop-shadow(0 0 8px rgba(250,204,21,0.55)); }
     .rank-frame-shine { position: absolute; inset: 0; border-radius: 9999px; overflow: hidden; pointer-events: none; z-index: 5; }
     .rank-frame-shine::after { content: ''; position: absolute; top: -40%; left: -60%; width: 55%; height: 180%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); animation: rankLightSweep 2.8s ease-in-out infinite; }
+    .card-orange { background: linear-gradient(145deg, #fff7ed 0%, #fed7aa 100%) !important; border: 3px solid #ea580c !important; box-shadow: 0 0 12px rgba(234,88,12,0.5) !important; }
     .font-western { font-family: 'Rye', 'Noto Sans KR', serif; }
 
     /* Classic Western Felt Table & Mahogany Rail */
@@ -753,8 +754,14 @@
           <button id="hud-shop-pill" onclick="openGoldShopModal()" class="hidden px-2.5 py-0.5 bg-yellow-950/95 hover:bg-yellow-900 border border-yellow-400/90 rounded-lg text-[11px] md:text-xs font-black text-yellow-200 whitespace-nowrap transition shadow" title="골드러쉬 상점 열기">
             🏪 상점
           </button>
-          <button id="hud-feats-pill" onclick="openLegendsFeatsModal()" class="hidden px-2.5 py-0.5 bg-amber-950/95 hover:bg-amber-900 border border-amber-400/90 rounded-lg text-[11px] md:text-xs font-black text-amber-200 whitespace-nowrap transition shadow" title="전설 위업 & 명성 토큰">
-            🏆 위업 · ⭐5
+          <button id="hud-feats-pill" onclick="openLegendsFeatsModal()" class="hidden px-2.5 py-0.5 bg-amber-950/95 hover:bg-amber-900 border border-amber-400/90 rounded-lg text-[11px] md:text-xs font-black text-amber-200 whitespace-nowrap transition shadow" title="전설 위업 및 명성 토큰">
+            위업 · 5
+          </button>
+          <button id="hud-load-pill" onclick="showLoadTokenInfo()" class="hidden px-2.5 py-0.5 bg-orange-950/95 hover:bg-orange-900 border border-orange-400/90 rounded-lg text-[11px] md:text-xs font-black text-orange-200 whitespace-nowrap transition shadow" title="장전 토큰 보유 현황">
+            장전 0 (풀 32)
+          </button>
+          <button id="hud-train-pill" onclick="openTrainStationModal()" class="hidden px-2.5 py-0.5 bg-sky-950/95 hover:bg-sky-900 border border-sky-400/90 rounded-lg text-[11px] md:text-xs font-black text-sky-200 whitespace-nowrap transition shadow" title="열차 역 및 객차 탑승">
+            열차 역
           </button>
         </div>
       </div>
@@ -1356,6 +1363,34 @@
               </div>
             </div>
 
+            <div class="bg-stone-950/80 border border-orange-600/70 hover:border-orange-400 rounded-lg px-3 py-2.5 transition space-y-1.5">
+              <label class="flex items-start justify-between gap-2 cursor-pointer">
+                <div>
+                  <div class="font-black text-orange-300">무장과 위험 (Armed &amp; Dangerous) <span id="exp-lock-ARMED_DANGEROUS" class="hidden text-[10px] text-amber-400">[상점 해금]</span></div>
+                  <div class="text-[10px] text-stone-400 mt-0.5">장전 토큰 32개 · 주황색 위험 카드 13장 · 강화형 갈색 9장 · 인물 8인</div>
+                </div>
+                <input id="exp-armed-dangerous" type="checkbox" value="ARMED_DANGEROUS" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-orange-500 w-4 h-4 mt-0.5 flex-shrink-0" />
+              </label>
+              <div id="sub-exp-ARMED_DANGEROUS" class="hidden pl-2 pt-1 border-t border-stone-800 flex flex-wrap gap-3 text-[10px] text-stone-300">
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-ad-chars" type="checkbox" checked class="accent-orange-400" /> 인물 카드</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-ad-cards" type="checkbox" checked class="accent-orange-400" /> 추가 카드</label>
+              </div>
+            </div>
+
+            <div class="bg-stone-950/80 border border-sky-600/70 hover:border-sky-400 rounded-lg px-3 py-2.5 transition space-y-1.5">
+              <label class="flex items-start justify-between gap-2 cursor-pointer">
+                <div>
+                  <div class="font-black text-sky-300">위대한 열차 강도 (Great Train Robbery) <span id="exp-lock-TRAIN_ROBBERY" class="hidden text-[10px] text-amber-400">[상점 해금]</span></div>
+                  <div class="text-[10px] text-stone-400 mt-0.5">기관차 2종 · 객차 14종 · 열차 전진 및 탑승 · 추가 카드 16장 · 인물 8인</div>
+                </div>
+                <input id="exp-train-robbery" type="checkbox" value="TRAIN_ROBBERY" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-sky-500 w-4 h-4 mt-0.5 flex-shrink-0" />
+              </label>
+              <div id="sub-exp-TRAIN_ROBBERY" class="hidden pl-2 pt-1 border-t border-stone-800 flex flex-wrap gap-3 text-[10px] text-stone-300">
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-tr-chars" type="checkbox" checked class="accent-sky-400" /> 인물 카드</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input id="sub-tr-cards" type="checkbox" checked class="accent-sky-400" /> 열차 및 추가 카드</label>
+              </div>
+            </div>
+
             <label class="flex items-start justify-between gap-2 bg-stone-950/80 border border-cyan-500/70 hover:border-cyan-400 rounded-lg px-3 py-2.5 cursor-pointer transition">
               <div>
                 <div class="font-black text-cyan-300">⚡ 증강 시스템 (Augments) <span id="exp-lock-AUGMENTS" class="hidden text-[10px] text-amber-400">🔒 상점 해금</span></div>
@@ -1875,6 +1910,21 @@
     </div>
   </div>
 
+  <!-- Great Train Robbery Station Modal -->
+  <div id="modal-train-station" onclick="if(event.target===this) closeTrainStationModal()" class="hidden fixed inset-0 z-[72] bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-stone-950 border-2 border-sky-400 rounded-2xl p-4 sm:p-5 max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between gap-2 border-b border-stone-800 pb-2.5 mb-3">
+        <div>
+          <div class="text-[10px] font-black tracking-widest text-sky-400">THE GREAT TRAIN ROBBERY</div>
+          <h3 class="text-base sm:text-lg font-black text-white">서부 열차 역 — 기관차 및 객차</h3>
+        </div>
+        <button onclick="closeTrainStationModal()" class="px-3 py-1 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-lg text-xs font-bold">닫기</button>
+      </div>
+      <div id="train-locomotive-banner" class="mb-3 p-3 rounded-xl bg-sky-950/70 border border-sky-500/70 text-xs text-sky-100"></div>
+      <div id="train-cars-grid" class="flex-1 overflow-y-auto thin-scroll grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-stone-950/95 border-2 border-amber-400 text-amber-100 px-5 py-2.5 rounded-xl shadow-2xl text-xs font-bold pointer-events-none"></div>
 
@@ -2356,7 +2406,7 @@
         try { localStorage.setItem('bang_all_exp_unlocked', '1'); } catch (e) {}
         if (Account.user) {
           Account.user.ownedItems = Array.isArray(Account.user.ownedItems) ? Account.user.ownedItems : [];
-          ['plus:plus_unlock', 'plus:exp_DODGE_CITY', 'plus:exp_HIGH_NOON_SET', 'plus:exp_SHADOW_VALLEY', 'plus:exp_WILD_WEST_SHOW', 'plus:exp_GOLD_RUSH', 'plus:exp_LEGENDS', 'plus:exp_AUGMENTS'].forEach(k => {
+          ['plus:plus_unlock', 'plus:exp_DODGE_CITY', 'plus:exp_HIGH_NOON_SET', 'plus:exp_SHADOW_VALLEY', 'plus:exp_WILD_WEST_SHOW', 'plus:exp_GOLD_RUSH', 'plus:exp_LEGENDS', 'plus:exp_ARMED_DANGEROUS', 'plus:exp_TRAIN_ROBBERY', 'plus:exp_AUGMENTS'].forEach(k => {
             if (!Account.user.ownedItems.includes(k)) Account.user.ownedItems.push(k);
           });
           await saveAccountToCloud();
@@ -2728,7 +2778,29 @@
     ];
     const FAME_TOKEN_STYLES = ['🔴', '🔵', '🟢', '🟡', '🟣', '🟠', '⚪', '🩷', '🩵', '🟤', '⭐', '💎'];
 
-    const CHARACTER_EXPANSIONS = ['DODGE_CITY', 'SHADOW_VALLEY', 'WILD_WEST_SHOW', 'GOLD_RUSH', 'LEGENDS'];
+    const ARMED_DANGEROUS_CHARACTERS = [
+      { id: 'AL_PREACHER',    name: '알 프리처',     hp: 4, icon: 'A', exp: 'ARMED_DANGEROUS', desc: '다른 플레이어가 파란색 또는 주황색 카드를 내려놓을 때마다 토큰 2개를 지불하고 카드 1장을 뽑을 수 있습니다.' },
+      { id: 'BASS_WILLY',     name: '배스 윌리',     hp: 4, icon: 'B', exp: 'ARMED_DANGEROUS', desc: '자신의 차례에 손패 1장을 버리고 자신의 카드(인물 또는 위험 카드)에 장전 토큰 1개를 올릴 수 있습니다.' },
+      { id: 'BLOODY_MARY',    name: '블러디 메리',   hp: 4, icon: 'M', exp: 'ARMED_DANGEROUS', desc: '자신이 낸 뱅! 카드가 빗나감!으로 막힐 때마다 덱에서 카드 1장을 뽑습니다.' },
+      { id: 'FRANKIE_CANTON', name: '프랭키 칸톤',   hp: 4, icon: 'F', exp: 'ARMED_DANGEROUS', desc: '자신의 차례에 1번, 아무 플레이어의 카드에 있는 장전 토큰 1개를 자신의 인물 카드로 가져올 수 있습니다.' },
+      { id: 'JULIE_CUTTER',   name: '줄리 커터',     hp: 4, icon: 'J', exp: 'ARMED_DANGEROUS', desc: '다른 플레이어 때문에 생명력을 잃을 때마다 펼치기를 합니다. ♥/♦가 나오면 그 대상에게 즉시 뱅!을 가합니다.' },
+      { id: 'MEXICALI_KID',   name: '멕시칼리 키드', hp: 4, icon: 'X', exp: 'ARMED_DANGEROUS', desc: '자신의 차례에 1번, 토큰 2개를 지불하고 뱅! 카드 없이 추가 뱅!을 1발 발사할 수 있습니다.' },
+      { id: 'MS_ABIGAIL',     name: '미스 아비게일', hp: 4, icon: 'G', exp: 'ARMED_DANGEROUS', desc: '자신만 단독 대상으로 하는 갈색 카드 중 숫자가 J, Q, K, A인 카드의 효과를 무시할 수 있습니다.' },
+      { id: 'RED_RING',       name: '레드 링',       hp: 4, icon: 'R', exp: 'ARMED_DANGEROUS', desc: '자신의 인물 카드에 놓인 장전 토큰을 앞에 놓인 위험 카드 위에 있는 것처럼 지불해 사용할 수 있습니다.' }
+    ];
+
+    const TRAIN_ROBBERY_CHARACTERS = [
+      { id: 'BENNY_BRAWLER',  name: '베니 브롤러',   hp: 4, icon: 'B', exp: 'TRAIN_ROBBERY', desc: '자신의 차례에 1번, 손패 1장을 버리고 역에 있는 객차 1장을 원래 비용과 무관하게 가져올 수 있습니다.' },
+      { id: 'EVAN_FELKE',     name: '에반 펠크',     hp: 4, icon: 'E', exp: 'TRAIN_ROBBERY', desc: '어떤 이유로든 열차가 1칸 전진할 때마다 덱에서 카드 1장을 뽑습니다.' },
+      { id: 'JIMMY_SQUINT',   name: '지미 스퀸트',   hp: 4, icon: 'J', exp: 'TRAIN_ROBBERY', desc: '자신의 차례에 1번, 자신이 내는 뱅! 카드 1장을 사거리 무관으로 사용할 수 있습니다.' },
+      { id: 'MANUELITA',      name: '매뉴엘리타',    hp: 4, icon: 'M', exp: 'TRAIN_ROBBERY', desc: '열차의 마지막 객차가 역을 떠나 새 열차가 도착할 때마다 덱에서 카드 2장을 뽑습니다.' },
+      { id: 'SANCHO',         name: '산초',          hp: 4, icon: 'S', exp: 'TRAIN_ROBBERY', desc: '자신의 차례 시작 시 자신 앞에 놓인 객차가 0장이라면 역의 객차 1장을 공짜로 가져올 수 있습니다.' },
+      { id: 'SERGENT',        name: '서전트',        hp: 4, icon: 'G', exp: 'TRAIN_ROBBERY', desc: '자신 앞에 놓인 객차 카드 1장당 다른 플레이어가 자신을 볼 때 거리가 +1 증가합니다. (최대 +2)' },
+      { id: 'SHUTTER',        name: '셔터',          hp: 4, icon: 'H', exp: 'TRAIN_ROBBERY', desc: '자신의 차례에 1번, 다른 플레이어 손패 1장을 확인합니다. 뱅! 또는 빗나감!이면 빼앗아 옵니다.' },
+      { id: 'SNOWBALL',       name: '스노우볼',      hp: 4, icon: 'W', exp: 'TRAIN_ROBBERY', desc: '자신이 객차 탑승 비용으로 카드를 버릴 때마다 덱에서 카드 1장을 뽑습니다.' }
+    ];
+
+    const CHARACTER_EXPANSIONS = ['DODGE_CITY', 'SHADOW_VALLEY', 'WILD_WEST_SHOW', 'GOLD_RUSH', 'LEGENDS', 'ARMED_DANGEROUS', 'TRAIN_ROBBERY'];
 
     function hasChar(player, charId) {
       if (!player) return false;
@@ -2867,56 +2939,152 @@
       return `<img src="${url}" alt="${escapeHtml(role.name || '')}" loading="lazy" class="${sizeCls} mx-auto object-contain drop-shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${role.icon || '⭐'}</span>`;
     }
 
-    // Official BANG! Character Portrait Traits (Matched to real BANG! cards)
-    const BANG_CHAR_TRAITS = {
-      BART_CASSIDY:     'hair=short10&hairColor=562306&skinColor=f2d3b1&eyebrows=variant02&mouth=variant06',
-      BLACK_JACK:       'hair=short04&hairColor=0e0e0e&skinColor=ecad80&eyebrows=variant07&mouth=variant02',
-      CALAMITY_JANET:   'hair=long14&hairColor=e5c158&skinColor=f2d3b1&eyebrows=variant05&mouth=variant04',
-      EL_GRINGO:        'hair=short08&hairColor=0e0e0e&skinColor=c68642&eyebrows=variant09&mouth=variant10',
-      JESSE_JONES:      'hair=short02&hairColor=3c1e0c&skinColor=ecad80&eyebrows=variant06&mouth=variant08',
-      JOURDONNAIS:      'hair=short12&hairColor=562306&skinColor=f2d3b1&eyebrows=variant08&mouth=variant11',
-      KIT_CARLSON:      'hair=long04&hairColor=7a4b2a&skinColor=ecad80&eyebrows=variant03&mouth=variant05',
-      LUCKY_DUKE:       'hair=short06&hairColor=b58143&skinColor=f2d3b1&eyebrows=variant01&mouth=variant01',
-      PAUL_REGRET:      'hair=short14&hairColor=2c1b18&skinColor=d99b66&eyebrows=variant10&mouth=variant09',
-      PEDRO_RAMIREZ:    'hair=short09&hairColor=0e0e0e&skinColor=c68642&eyebrows=variant07&mouth=variant12',
-      ROSE_DOOLAN:      'hair=long08&hairColor=a55728&skinColor=f2d3b1&eyebrows=variant04&mouth=variant03',
-      SID_KETCHUM:      'hair=short03&hairColor=1b1b1b&skinColor=ecad80&eyebrows=variant09&mouth=variant07',
-      SLAB_THE_KILLER:  'hair=short16&hairColor=0e0e0e&skinColor=d99b66&eyebrows=variant12&mouth=variant14',
-      SUZY_LAFAYETTE:   'hair=long18&hairColor=6a4e35&skinColor=f2d3b1&eyebrows=variant02&mouth=variant01',
-      VULTURE_SAM:      'hair=short19&hairColor=9e9e9e&skinColor=d99b66&eyebrows=variant11&mouth=variant13',
-      WILLY_THE_KID:    'hair=short05&hairColor=8d5524&skinColor=f2d3b1&eyebrows=variant05&mouth=variant06',
-      APACHE_KID:       'hair=long06&hairColor=0e0e0e&skinColor=b87333&eyebrows=variant08&mouth=variant07',
-      BELLE_STAR:       'hair=long12&hairColor=2c1b18&skinColor=f2d3b1&eyebrows=variant06&mouth=variant04',
-      BILL_NOFACE:      'hair=short15&hairColor=4a3728&skinColor=d99b66&eyebrows=variant10&mouth=variant12',
-      CHUCK_WENGAM:     'hair=short07&hairColor=562306&skinColor=ecad80&eyebrows=variant04&mouth=variant08',
-      DOC_HOLIDAY:      'hair=short01&hairColor=6a4e35&skinColor=f2d3b1&eyebrows=variant03&mouth=variant02',
-      ELENA_FUENTE:     'hair=long16&hairColor=0e0e0e&skinColor=ecad80&eyebrows=variant02&mouth=variant01',
-      GREG_DIGGER:      'hair=short18&hairColor=7a7a7a&skinColor=d99b66&eyebrows=variant11&mouth=variant09',
-      HERB_HUNTER:      'hair=short11&hairColor=3c1e0c&skinColor=ecad80&eyebrows=variant07&mouth=variant05',
-      JOSE_DELGADO:     'hair=short08&hairColor=1b1b1b&skinColor=c68642&eyebrows=variant06&mouth=variant06',
-      MOLLY_STARK:      'hair=long10&hairColor=b58143&skinColor=f2d3b1&eyebrows=variant01&mouth=variant03',
-      PAT_BRENNAN:      'hair=short04&hairColor=8d5524&skinColor=f2d3b1&eyebrows=variant05&mouth=variant07',
-      PIXIE_PETE:       'hair=short06&hairColor=d4a056&skinColor=f2d3b1&eyebrows=variant02&mouth=variant01',
-      SEAN_MALLORY:     'hair=short13&hairColor=562306&skinColor=ecad80&eyebrows=variant08&mouth=variant04',
-      TEQUILA_JOE:      'hair=short10&hairColor=0e0e0e&skinColor=c68642&eyebrows=variant09&mouth=variant06',
-      VERA_CUSTER:      'hair=long15&hairColor=a55728&skinColor=f2d3b1&eyebrows=variant04&mouth=variant02'
+    // Hand-Crafted Official BANG! Western Portrait Specs (All 71 Characters from 뱅 명령.txt)
+    const BANG_CHAR_PROFILES = {
+      // Base 16
+      BART_CASSIDY:     { g:'m', hat:'cowboy', hatC:'#78350f', hair:'#5c3317', skin:'#eab688', facial:'stubble', outfit:'bandana', coat:'#5c3317' },
+      BLACK_JACK:       { g:'m', hat:'bowler', hatC:'#18181b', hair:'#18181b', skin:'#e5b58a', facial:'goatee', outfit:'suit', coat:'#18181b' },
+      CALAMITY_JANET:   { g:'f', hat:'cowboy', hatC:'#854d0e', hair:'#9a3412', skin:'#f3c69f', facial:'none', outfit:'bandana', coat:'#78350f' },
+      EL_GRINGO:        { g:'m', hat:'sombrero', hatC:'#b45309', hair:'#18181b', skin:'#c68642', facial:'mustache', outfit:'poncho', coat:'#991b1b' },
+      JESSE_JONES:      { g:'m', hat:'cowboy', hatC:'#451a03', hair:'#292524', skin:'#e5b58a', facial:'goatee', outfit:'bandana', coat:'#44403c' },
+      JOURDONNAIS:      { g:'m', hat:'cowboy', hatC:'#27272a', hair:'#3f2305', skin:'#eab688', facial:'mustache', outfit:'suit', coat:'#27272a' },
+      KIT_CARLSON:      { g:'m', hat:'trapper', hatC:'#713f12', hair:'#78350f', skin:'#e5b58a', facial:'beard', outfit:'vest', coat:'#a16207' },
+      LUCKY_DUKE:       { g:'m', hat:'bowler', hatC:'#3f3f46', hair:'#a16207', skin:'#f3c69f', facial:'thin_stache', outfit:'suit', coat:'#1e3a8a' },
+      PAUL_REGRET:      { g:'m', hat:'cowboy', hatC:'#292524', hair:'#292524', skin:'#d99b66', facial:'stubble', outfit:'bandana', coat:'#292524' },
+      PEDRO_RAMIREZ:    { g:'m', hat:'sombrero', hatC:'#92400e', hair:'#18181b', skin:'#c68642', facial:'mustache', outfit:'bandolier', coat:'#78350f' },
+      ROSE_DOOLAN:      { g:'f', hat:'lady_hat', hatC:'#5c3317', hair:'#451a03', skin:'#f3c69f', facial:'none', outfit:'bandana', coat:'#7c2d12' },
+      SID_KETCHUM:      { g:'m', hat:'cowboy', hatC:'#713f12', hair:'#57534e', skin:'#eab688', facial:'beard', outfit:'vest', coat:'#78350f' },
+      SLAB_THE_KILLER:  { g:'m', hat:'cowboy', hatC:'#18181b', hair:'#18181b', skin:'#d99b66', facial:'stubble', outfit:'suit', coat:'#1c1917' },
+      SUZY_LAFAYETTE:   { g:'f', hat:'lady_hat', hatC:'#be123c', hair:'#d4a056', skin:'#f5d0b5', facial:'none', outfit:'shawl', coat:'#9f1239' },
+      VULTURE_SAM:      { g:'m', hat:'undertaker', hatC:'#18181b', hair:'#71717a', skin:'#d6b496', facial:'stubble', outfit:'suit', coat:'#18181b' },
+      WILLY_THE_KID:    { g:'m', hat:'cowboy', hatC:'#92400e', hair:'#854d0e', skin:'#f3c69f', facial:'none', outfit:'bandana', coat:'#b45309' },
+      // Dodge City 15
+      APACHE_KID:       { g:'m', hat:'feather_band', hatC:'#dc2626', hair:'#0f0f0f', skin:'#b87333', facial:'none', outfit:'vest', coat:'#78350f' },
+      BELLE_STAR:       { g:'f', hat:'lady_hat', hatC:'#1e1b4b', hair:'#1c1917', skin:'#f3c69f', facial:'none', outfit:'shawl', coat:'#312e81' },
+      BILL_NOFACE:      { g:'m', hat:'cowboy', hatC:'#18181b', hair:'#18181b', skin:'#d99b66', facial:'mask', outfit:'suit', coat:'#18181b' },
+      CHUCK_WENGAM:     { g:'m', hat:'cowboy', hatC:'#78350f', hair:'#451a03', skin:'#e5b58a', facial:'mustache', outfit:'bandana', coat:'#713f12' },
+      DOC_HOLIDAY:      { g:'m', hat:'bowler', hatC:'#18181b', hair:'#451a03', skin:'#f5e1cf', facial:'thin_stache', outfit:'suit', coat:'#18181b' },
+      ELENA_FUENTE:     { g:'f', hat:'flower', hatC:'#e11d48', hair:'#0f0f0f', skin:'#dfa878', facial:'none', outfit:'shawl', coat:'#be123c' },
+      GREG_DIGGER:      { g:'m', hat:'undertaker', hatC:'#292524', hair:'#57534e', skin:'#d6b496', facial:'beard', outfit:'vest', coat:'#44403c' },
+      HERB_HUNTER:      { g:'m', hat:'cowboy', hatC:'#365314', hair:'#3f2305', skin:'#e5b58a', facial:'beard', outfit:'vest', coat:'#4d7c0f' },
+      JOSE_DELGADO:     { g:'m', hat:'sombrero', hatC:'#a16207', hair:'#18181b', skin:'#c68642', facial:'mustache', outfit:'bandolier', coat:'#78350f' },
+      MOLLY_STARK:      { g:'f', hat:'lady_hat', hatC:'#78350f', hair:'#6b4423', skin:'#f3c69f', facial:'none', outfit:'vest', coat:'#57534e' },
+      PAT_BRENNAN:      { g:'m', hat:'cowboy', hatC:'#b45309', hair:'#78350f', skin:'#eab688', facial:'mustache', outfit:'bandana', coat:'#92400e' },
+      PIXIE_PETE:       { g:'m', hat:'cowboy', hatC:'#854d0e', hair:'#ca8a04', skin:'#f3c69f', facial:'none', outfit:'vest', coat:'#a16207' },
+      SEAN_MALLORY:     { g:'m', hat:'cowboy', hatC:'#44403c', hair:'#5c3317', skin:'#eab688', facial:'stubble', outfit:'suit', coat:'#3f3f46' },
+      TEQUILA_JOE:      { g:'m', hat:'sombrero', hatC:'#ca8a04', hair:'#292524', skin:'#d99b66', facial:'beard', rosy:true, outfit:'poncho', coat:'#b45309' },
+      VERA_CUSTER:      { g:'f', hat:'lady_hat', hatC:'#581c87', hair:'#7c2d12', skin:'#f3c69f', facial:'none', outfit:'shawl', coat:'#6b21a8' },
+      // Wild West Show 8
+      BIG_SPENCER:      { g:'m', hat:'none', hatC:'#78350f', hair:'#451a03', skin:'#eab688', facial:'beard', outfit:'vest', coat:'#78350f' },
+      FLINT_WESTWOOD:   { g:'m', hat:'cowboy', hatC:'#451a03', hair:'#57534e', skin:'#e5b58a', facial:'stubble', cigar:true, outfit:'poncho', coat:'#365314' },
+      GARY_LOOTER:      { g:'m', hat:'cowboy', hatC:'#57534e', hair:'#292524', skin:'#d99b66', facial:'thin_stache', outfit:'vest', coat:'#44403c' },
+      GREGORY_DECK:     { g:'m', hat:'none', hatC:'#18181b', hair:'#18181b', skin:'#f3c69f', facial:'none', outfit:'suit', coat:'#1e293b' },
+      JOHN_PAIN:        { g:'m', hat:'cowboy', hatC:'#18181b', hair:'#18181b', skin:'#d6b496', facial:'stubble', scar:true, outfit:'suit', coat:'#292524' },
+      LEE_VAN_KLIFF:    { g:'m', hat:'cowboy', hatC:'#18181b', hair:'#18181b', skin:'#e5b58a', facial:'thin_stache', outfit:'suit', coat:'#18181b' },
+      TEREN_KILL:       { g:'m', hat:'cowboy', hatC:'#d4a056', hair:'#eab308', skin:'#f3c69f', facial:'none', outfit:'bandana', coat:'#854d0e' },
+      YOUL_GRINNER:     { g:'m', hat:'cowboy', hatC:'#18181b', hair:'bald', skin:'#e5b58a', facial:'none', outfit:'suit', coat:'#09090b' },
+      // Gold Rush 8
+      DON_BELL:         { g:'m', hat:'cowboy', hatC:'#92400e', hair:'#5c3317', skin:'#eab688', facial:'mustache', outfit:'suit', coat:'#a16207' },
+      DUTCH_WILL:       { g:'m', hat:'bowler', hatC:'#44403c', hair:'#451a03', skin:'#e5b58a', facial:'thin_stache', outfit:'vest', coat:'#3f3f46' },
+      JACKY_MURIETA:    { g:'m', hat:'sombrero', hatC:'#78350f', hair:'#18181b', skin:'#c68642', facial:'stubble', outfit:'bandolier', coat:'#991b1b' },
+      JOSH_MCCLOUD:     { g:'m', hat:'cowboy', hatC:'#713f12', hair:'#5c3317', skin:'#e5b58a', facial:'beard', outfit:'vest', coat:'#78350f' },
+      MADAME_YTO:       { g:'f', hat:'hairpin', hatC:'#dc2626', hair:'#0f0f0f', skin:'#f5d9c0', facial:'none', outfit:'kimono', coat:'#991b1b' },
+      PRETTY_LUZENA:    { g:'f', hat:'lady_hat', hatC:'#a16207', hair:'#5c3317', skin:'#f3c69f', facial:'none', outfit:'vest', coat:'#065f46' },
+      RADDIE_SNAKE:     { g:'m', hat:'cowboy', hatC:'#14532d', hair:'#18181b', skin:'#d99b66', facial:'goatee', outfit:'suit', coat:'#1c1917' },
+      SIMEON_PICOS:     { g:'m', hat:'sombrero', hatC:'#854d0e', hair:'#18181b', skin:'#c68642', facial:'mustache', outfit:'poncho', coat:'#78350f' },
+      // Valley of Shadows 8
+      BLACK_FLOWER:     { g:'f', hat:'lady_hat', hatC:'#18181b', hair:'#0f0f0f', skin:'#f3d2c1', facial:'none', outfit:'shawl', coat:'#18181b' },
+      COLORADO_BILL:    { g:'m', hat:'cowboy', hatC:'#78350f', hair:'#3f2305', skin:'#d99b66', facial:'beard', outfit:'bandana', coat:'#713f12' },
+      DER_SPOT_BURST_RINGER:{ g:'m', hat:'cowboy', hatC:'#18181b', hair:'#18181b', skin:'#d6b496', facial:'stubble', outfit:'suit', coat:'#27272a' },
+      EVELYN_SHEBANG:   { g:'f', hat:'cowboy', hatC:'#92400e', hair:'#b45309', skin:'#f3c69f', facial:'none', outfit:'bandana', coat:'#7c2d12' },
+      HENRY_BLOCK:      { g:'m', hat:'cowboy', hatC:'#44403c', hair:'#292524', skin:'#e5b58a', facial:'beard', outfit:'suit', coat:'#44403c' },
+      LEMONADE_JIM:     { g:'m', hat:'cowboy', hatC:'#eab308', hair:'#854d0e', skin:'#f3c69f', facial:'mustache', outfit:'vest', coat:'#ca8a04' },
+      MICK_DEFENDER:    { g:'m', hat:'cowboy', hatC:'#1e3a8a', hair:'#3f2305', skin:'#eab688', facial:'stubble', outfit:'vest', coat:'#1e40af' },
+      TUCO_FRANZISKANER:{ g:'m', hat:'none', hatC:'#451a03', hair:'#18181b', skin:'#c68642', facial:'beard', outfit:'bandana', coat:'#78350f' },
+      // Armed & Dangerous 8
+      AL_PREACHER:      { g:'m', hat:'preacher', hatC:'#18181b', hair:'#27272a', skin:'#e5c3a8', facial:'none', outfit:'preacher_collar', coat:'#18181b' },
+      BASS_WILLY:       { g:'m', hat:'cowboy', hatC:'#78350f', hair:'#3f2305', skin:'#d99b66', facial:'beard', outfit:'bandolier', coat:'#5c3317' },
+      BLOODY_MARY:      { g:'f', hat:'lady_hat', hatC:'#7f1d1d', hair:'#18181b', skin:'#f3d2c1', facial:'none', outfit:'shawl', coat:'#991b1b' },
+      FRANKIE_CANTON:   { g:'m', hat:'cowboy', hatC:'#5c3317', hair:'#292524', skin:'#eab688', facial:'mustache', outfit:'bandana', coat:'#44403c' },
+      JULIE_CUTTER:     { g:'f', hat:'cowboy', hatC:'#3f3f46', hair:'#78350f', skin:'#f3c69f', facial:'none', outfit:'vest', coat:'#52525b' },
+      MEXICALI_KID:     { g:'m', hat:'sombrero', hatC:'#b45309', hair:'#18181b', skin:'#c68642', facial:'thin_stache', outfit:'poncho', coat:'#b91c1c' },
+      MS_ABIGAIL:       { g:'f', hat:'lady_hat', hatC:'#92400e', hair:'#5c3317', skin:'#f3c69f', facial:'none', outfit:'vest', coat:'#78350f' },
+      RED_RING:         { g:'m', hat:'feather_band', hatC:'#b91c1c', hair:'#0f0f0f', skin:'#b87333', facial:'none', warpaint:true, outfit:'vest', coat:'#7c2d12' },
+      // Great Train Robbery 8
+      BENNY_BRAWLER:    { g:'m', hat:'cowboy', hatC:'#57534e', hair:'#451a03', skin:'#eab688', facial:'stubble', outfit:'vest', coat:'#78350f' },
+      EVAN_FELKE:       { g:'m', hat:'bowler', hatC:'#1e293b', hair:'#292524', skin:'#f3c69f', facial:'thin_stache', outfit:'suit', coat:'#334155' },
+      JIMMY_SQUINT:     { g:'m', hat:'cowboy', hatC:'#292524', hair:'#3f2305', skin:'#d99b66', facial:'goatee', outfit:'bandana', coat:'#292524' },
+      MANUELITA:        { g:'f', hat:'lady_hat', hatC:'#b45309', hair:'#0f0f0f', skin:'#dfa878', facial:'none', outfit:'shawl', coat:'#c2410c' },
+      SANCHO:           { g:'m', hat:'sombrero', hatC:'#a16207', hair:'#18181b', skin:'#c68642', facial:'mustache', outfit:'poncho', coat:'#15803d' },
+      SERGENT:          { g:'m', hat:'cavalry', hatC:'#1e3a8a', hair:'#3f2305', skin:'#eab688', facial:'mustache', outfit:'cavalry_uniform', coat:'#1e3a8a' },
+      SHUTTER:          { g:'f', hat:'lady_hat', hatC:'#44403c', hair:'#5c3317', skin:'#f3c69f', facial:'none', outfit:'vest', coat:'#57534e' },
+      SNOWBALL:         { g:'m', hat:'cowboy', hatC:'#475569', hair:'#e5e7eb', skin:'#eab688', facial:'beard', outfit:'suit', coat:'#334155' }
     };
 
+    function buildOfficialBangPortraitSvg(charObj) {
+      const rawId = String(charObj?.id || '').replace(/^LEG_/, '');
+      const isLegend = !!charObj?.isLegendCard || String(charObj?.id || '').startsWith('LEG_');
+      const pr = BANG_CHAR_PROFILES[rawId] || { g:'m', hat:'cowboy', hatC:'#78350f', hair:'#451a03', skin:'#eab688', facial:'stubble', outfit:'bandana', coat:'#5c3317' };
+      const bg1 = isLegend ? '#fef08a' : '#ecd9b0';
+      const bg2 = isLegend ? '#b91c1c' : '#b89462';
+      const hairBack = pr.g === 'f' ? `<path d="M18 42 Q14 68 20 86 H80 Q86 68 82 42 Z" fill="${pr.hair}"/>` : '';
+      let hatSvg = '';
+      if (pr.hat === 'cowboy') hatSvg = `<ellipse cx="50" cy="30" rx="38" ry="8" fill="${pr.hatC}" stroke="#291205" stroke-width="2.2"/><path d="M27 30 L33 11 Q50 17 67 11 L73 30 Z" fill="${pr.hatC}" stroke="#291205" stroke-width="2.2"/><rect x="30" y="25" width="40" height="4" fill="#291205"/>`;
+      else if (pr.hat === 'sombrero') hatSvg = `<ellipse cx="50" cy="31" rx="44" ry="9" fill="${pr.hatC}" stroke="#291205" stroke-width="2.2"/><path d="M31 30 Q50 4 69 30 Z" fill="${pr.hatC}" stroke="#291205" stroke-width="2.2"/><path d="M12 31 Q50 37 88 31" fill="none" stroke="#facc15" stroke-width="2"/>`;
+      else if (pr.hat === 'bowler' || pr.hat === 'undertaker' || pr.hat === 'preacher') hatSvg = `<ellipse cx="50" cy="30" rx="34" ry="6.5" fill="${pr.hatC}" stroke="#09090b" stroke-width="2"/><path d="M30 30 Q30 9 50 9 Q70 9 70 30 Z" fill="${pr.hatC}" stroke="#09090b" stroke-width="2"/>`;
+      else if (pr.hat === 'trapper') hatSvg = `<path d="M22 36 Q24 10 50 10 Q76 10 78 36 Z" fill="${pr.hatC}" stroke="#291205" stroke-width="2.2"/><rect x="20" y="27" width="60" height="10" rx="4" fill="#92400e" stroke="#291205" stroke-width="2"/>`;
+      else if (pr.hat === 'feather_band') hatSvg = `<rect x="24" y="28" width="52" height="7" rx="2" fill="${pr.hatC}" stroke="#291205" stroke-width="1.8"/><path d="M68 28 L82 9 L75 29 Z" fill="#fef08a" stroke="#78350f" stroke-width="1.5"/>`;
+      else if (pr.hat === 'flower') hatSvg = `<circle cx="72" cy="31" r="7" fill="${pr.hatC}" stroke="#4c0519" stroke-width="1.5"/><circle cx="72" cy="31" r="2.5" fill="#fde047"/>`;
+      else if (pr.hat === 'hairpin') hatSvg = `<circle cx="50" cy="18" r="11" fill="${pr.hair}"/><line x1="28" y1="14" x2="74" y2="22" stroke="#facc15" stroke-width="3"/><circle cx="74" cy="22" r="4" fill="${pr.hatC}"/>`;
+      else if (pr.hat === 'lady_hat') hatSvg = `<ellipse cx="50" cy="28" rx="36" ry="7" fill="${pr.hatC}" stroke="#1c1917" stroke-width="2"/><path d="M32 27 Q50 10 68 27 Z" fill="${pr.hatC}" stroke="#1c1917" stroke-width="2"/><path d="M64 22 Q80 8 76 26" fill="#f43f5e" stroke="#881337" stroke-width="1.4"/>`;
+      else if (pr.hat === 'cavalry') hatSvg = `<path d="M24 30 L30 14 H70 L76 30 Z" fill="${pr.hatC}" stroke="#0f172a" stroke-width="2"/><path d="M22 30 H78 L72 35 H28 Z" fill="#0f172a"/><polygon points="50,17 52,22 57,22 53,25 54,29 50,26 46,29 47,25 43,22 48,22" fill="#facc15"/>`;
+
+      let facialSvg = '';
+      if (pr.facial === 'mustache') facialSvg = `<path d="M34 57 Q42 52 50 56 Q58 52 66 57 Q58 63 50 60 Q42 63 34 57 Z" fill="${pr.hair === 'bald' ? '#292524' : pr.hair}"/>`;
+      else if (pr.facial === 'thin_stache') facialSvg = `<path d="M36 56 Q50 53 64 56" fill="none" stroke="${pr.hair === 'bald' ? '#292524' : pr.hair}" stroke-width="2.6" stroke-linecap="round"/>`;
+      else if (pr.facial === 'beard') facialSvg = `<path d="M28 52 Q28 74 50 76 Q72 74 72 52 Q62 58 50 57 Q38 58 28 52 Z" fill="${pr.hair === 'bald' ? '#57534e' : pr.hair}"/>`;
+      else if (pr.facial === 'goatee') facialSvg = `<path d="M37 56 Q50 53 63 56" fill="none" stroke="${pr.hair}" stroke-width="2.5"/><path d="M43 64 Q50 74 57 64 Z" fill="${pr.hair}"/>`;
+      else if (pr.facial === 'stubble') facialSvg = `<path d="M31 54 Q50 71 69 54" fill="none" stroke="rgba(41,37,36,0.32)" stroke-width="6" stroke-linecap="round"/>`;
+      else if (pr.facial === 'mask') facialSvg = `<path d="M27 50 Q50 47 73 50 L68 72 Q50 78 32 72 Z" fill="#18181b" stroke="#09090b" stroke-width="2"/>`;
+
+      const extras =
+        (pr.cigar ? `<line x1="56" y1="62" x2="75" y2="66" stroke="#78350f" stroke-width="3.2"/><circle cx="76" cy="66" r="2.2" fill="#f97316"/>` : '') +
+        (pr.scar ? `<line x1="58" y1="40" x2="65" y2="54" stroke="#991b1b" stroke-width="2"/>` : '') +
+        (pr.warpaint ? `<line x1="31" y1="50" x2="40" y2="50" stroke="#dc2626" stroke-width="2.6"/><line x1="60" y1="50" x2="69" y2="50" stroke="#dc2626" stroke-width="2.6"/>` : '') +
+        (pr.rosy ? `<circle cx="35" cy="52" r="4" fill="rgba(239,68,68,0.35)"/><circle cx="65" cy="52" r="4" fill="rgba(239,68,68,0.35)"/>` : '');
+
+      const neckSvg = pr.outfit === 'bandana' ? `<polygon points="34,73 66,73 50,87" fill="#b91c1c" stroke="#450a0a" stroke-width="1.5"/>`
+        : pr.outfit === 'preacher_collar' ? `<rect x="44" y="73" width="12" height="6" fill="#ffffff"/>`
+        : pr.outfit === 'cavalry_uniform' ? `<polygon points="36,73 64,73 50,86" fill="#facc15" stroke="#854d0e" stroke-width="1.4"/>`
+        : pr.outfit === 'bandolier' ? `<line x1="25" y1="74" x2="72" y2="98" stroke="#facc15" stroke-width="5" stroke-dasharray="3 2"/>`
+        : pr.outfit === 'poncho' ? `<path d="M16 74 H84 L88 100 H12 Z" fill="${pr.coat}"/><line x1="16" y1="86" x2="84" y2="86" stroke="#facc15" stroke-width="3"/>` : '';
+
+      return `<svg viewBox="0 0 100 100" class="w-full h-full block rounded-md" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="pbg_${rawId}" cx="50%" cy="42%" r="65%"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></radialGradient></defs>
+        <rect width="100" height="100" rx="10" fill="url(#pbg_${rawId})"/>
+        ${hairBack}
+        <path d="M16 100 Q20 73 50 73 Q80 73 84 100 Z" fill="${pr.coat}" stroke="#1c1917" stroke-width="2"/>
+        ${neckSvg}
+        <ellipse cx="50" cy="48" rx="22" ry="24" fill="${pr.skin}" stroke="#3b2314" stroke-width="2"/>
+        ${pr.hair !== 'bald' ? `<path d="M28 42 Q32 24 50 24 Q68 24 72 42 Q64 32 50 32 Q36 32 28 42 Z" fill="${pr.hair}"/>` : ''}
+        <circle cx="41" cy="46" r="2.6" fill="#1c1917"/><circle cx="59" cy="46" r="2.6" fill="#1c1917"/>
+        <line x1="36" y1="41" x2="46" y2="42" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="64" y1="41" x2="54" y2="42" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M44 61 Q50 64 56 61" fill="none" stroke="#5c2d16" stroke-width="2" stroke-linecap="round"/>
+        ${facialSvg}${extras}${hatSvg}
+      </svg>`;
+    }
+
     function getBangCharPortraitUrl(charObj) {
-      if (!charObj) return '';
-      const rawId = String(charObj.id || '').replace(/^LEG_/, '');
-      const isLegend = !!charObj.isLegendCard || String(charObj.id || '').startsWith('LEG_');
-      const bg = isLegend ? 'facc15' : 'dfc59b';
-      const traits = BANG_CHAR_TRAITS[rawId] ? `&${BANG_CHAR_TRAITS[rawId]}` : '';
-      return `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent('BangOfficial_' + rawId)}&backgroundColor=${bg}&radius=14${traits}`;
+      const svg = buildOfficialBangPortraitSvg(charObj);
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
     function renderCharArt(charObj, sizeCls = 'w-9 h-9') {
       if (!charObj) return '';
       const isLegend = !!charObj.isLegendCard || String(charObj.id || '').startsWith('LEG_');
-      const url = getBangCharPortraitUrl(charObj);
-      const lBadge = isLegend ? '<span class="absolute -top-1 -left-1 px-1 rounded bg-yellow-400 text-stone-950 font-black text-[9px] leading-tight shadow border border-amber-700">L</span>' : '';
-      return `<div class="relative inline-block ${isLegend ? 'legend-gold-border rounded-md' : ''}"><img src="${url}" alt="${escapeHtml(charObj.name || '')}" loading="lazy" class="${sizeCls} mx-auto rounded-md object-cover border border-amber-900/60 shadow-sm select-none pointer-events-none" />${lBadge}</div>`;
+      const lBadge = isLegend ? '<span class="absolute -top-1 -left-1 px-1 rounded bg-yellow-400 text-stone-950 font-black text-[9px] leading-tight shadow border border-amber-700 z-10">L</span>' : '';
+      return `<div class="relative inline-block ${sizeCls} ${isLegend ? 'legend-gold-border rounded-md' : 'rounded-md border border-amber-900/60'} shadow-sm overflow-visible">${buildOfficialBangPortraitSvg(charObj)}${lBadge}</div>`;
     }
 
     function renderPlayerCharArt(player, sizeCls = 'w-8 h-8') {
@@ -2941,6 +3109,8 @@
       if (packId === 'WILD_WEST_SHOW') return WILD_WEST_SHOW_CHARACTERS;
       if (packId === 'GOLD_RUSH') return GOLD_RUSH_CHARACTERS;
       if (packId === 'LEGENDS') return LEGENDS_CHARACTERS;
+      if (packId === 'ARMED_DANGEROUS') return ARMED_DANGEROUS_CHARACTERS;
+      if (packId === 'TRAIN_ROBBERY') return TRAIN_ROBBERY_CHARACTERS;
       return [];
     }
 
@@ -2951,7 +3121,8 @@
         if (expansions.includes('SHADOW_VALLEY')) expPool.push(...SHADOW_VALLEY_CHARACTERS);
         if (expansions.includes('WILD_WEST_SHOW')) expPool.push(...WILD_WEST_SHOW_CHARACTERS);
         if (expansions.includes('GOLD_RUSH')) expPool.push(...GOLD_RUSH_CHARACTERS);
-        // In official BANG! Legends, players start on normal side and awaken to LEGENDS_CHARACTERS via Fame Tokens!
+        if (expansions.includes('ARMED_DANGEROUS')) expPool.push(...ARMED_DANGEROUS_CHARACTERS);
+        if (expansions.includes('TRAIN_ROBBERY')) expPool.push(...TRAIN_ROBBERY_CHARACTERS);
       }
       const skipBase = !!excludeBaseChars && expPool.length > 0;
       const excludedSet = new Set(Array.isArray(excludedCharIds) ? excludedCharIds : []);
@@ -3066,6 +3237,66 @@
         );
       }
 
+      // Armed & Dangerous Expansion Cards (28 Cards: 13 Orange Dangerous + 9 Upgradable Brown + 6 Base Brown)
+      if (Array.isArray(expansions) && expansions.includes('ARMED_DANGEROUS')) {
+        specs.push(
+          // 4 Orange Dangerous Weapons (Start with 3 Load Tokens)
+          { code: 'WEAPON', name: '더블 배럴', type: 'orange', range: 1, dangerous: true, dangerousId: 'DOUBLE_BARREL', icon: 'D', desc: '사거리 1. ♦ 뱅! 사용 시 토큰 1개를 지불하면 회피할 수 없습니다.', sr: '♦A' },
+          { code: 'WEAPON', name: '번트라인 스페셜', type: 'orange', range: 2, dangerous: true, dangerousId: 'BUNTLINE', icon: 'B', desc: '사거리 2. 뱅! 시 토큰 2개 지불: 막히면 대상이 손패 1장을 버립니다.', sr: '♠K' },
+          { code: 'WEAPON', name: '썬더러', type: 'orange', range: 3, dangerous: true, dangerousId: 'THUNDERER', icon: 'T', desc: '사거리 3. 뱅! 시 토큰 1개 지불: 사용한 뱅!을 다시 손으로 가져옵니다.', sr: '♣Q' },
+          { code: 'WEAPON', name: '빅 피프티', type: 'orange', range: 5, dangerous: true, dangerousId: 'BIG_FIFTY', icon: 'F', desc: '사거리 5. 뱅! 시 토큰 1개 지불: 대상의 능력과 장비 효과를 무시합니다.', sr: '♠A' },
+          // 9 Orange Dangerous Equipment (Start with 3 Load Tokens)
+          { code: 'AD_BANDOLIER', name: '탄띠', type: 'orange', dangerous: true, icon: 'O', desc: '토큰 1개 지불: 이번 차례에 뱅!을 1장 더 사용할 수 있습니다.', sr: '♦6' },
+          { code: 'AD_BEER_KEG',  name: '맥주통', type: 'orange', dangerous: true, icon: 'K', desc: '토큰 3개 지불: 당신의 생명력을 1 회복합니다. (2인 생존 시 불가)', sr: '♥8' },
+          { code: 'AD_BELL_TOWER',name: '종탑', type: 'orange', dangerous: true, icon: 'L', desc: '토큰 1개 지불: 이번 차례의 다음 카드 1장은 거리 제한을 무시합니다.', sr: '♠9' },
+          { code: 'AD_BOMB',      name: '폭탄', type: 'orange', dangerous: true, targetEquip: true, icon: 'X', desc: '대상 앞 배치(토큰3). ♥/♦면 토큰-1 이동, ♠/♣면 폭발(2피해).', sr: '♠2' },
+          { code: 'AD_CRATE',     name: '나무 상자', type: 'orange', dangerous: true, icon: 'C', desc: '토큰 2개 지불: 덱에서 카드 1장을 뽑습니다.', sr: '♣7' },
+          { code: 'AD_LOCKPICK',  name: '자물쇠 따개', type: 'orange', dangerous: true, icon: 'P', desc: '토큰 3개 지불: 거리와 무관하게 다른 플레이어 손패 1장을 가져옵니다.', sr: '♦J' },
+          { code: 'AD_TUMBLEWEED',name: '회전초', type: 'orange', dangerous: true, icon: 'W', desc: '토큰 1개 지불: 누군가의 카드 펼치기 결과를 무효화하고 다시 펼칩니다.', sr: '♣5' },
+          { code: 'AD_WHIP',      name: '채찍', type: 'orange', dangerous: true, icon: 'H', desc: '토큰 3개 지불: 거리와 무관하게 대상의 카드 1장을 버리게 합니다.', sr: '♠J' },
+          { code: 'AD_ARMOR',     name: '방탄판', type: 'orange', dangerous: true, icon: 'S', desc: '토큰 1개 지불: 빗나감! 카드 1장 대신 사용하여 방어합니다.', sr: '♥K' },
+          // 9 Upgradable Brown Cards
+          { code: 'AD_ARROW',     name: '화살', type: 'brown', upgradable: true, icon: 'A', desc: '대상 1명은 뱅! 버리기 또는 -1HP. (토큰1 강화: 대상 +1명)', sr: '♦9' },
+          { code: 'AD_CARAVAN',   name: '캐러밴', type: 'brown', upgradable: true, icon: 'V', desc: '덱에서 카드 2장을 뽑습니다. (토큰2 강화: 1장 추가, 총 3장)', sr: '♥Q' },
+          { code: 'AD_DUCK',      name: '덕!', type: 'brown', upgradable: true, icon: 'D', desc: '빗나감!으로 사용합니다. (토큰2 강화: 사용 후 손으로 회수)', sr: '♣10' },
+          { code: 'AD_FLINTLOCK', name: '플린트락', type: 'brown', upgradable: true, icon: 'F', desc: '사거리 내 추가 뱅!(제한 무관). (토큰2 강화: 막히면 손으로 회수)', sr: '♠7' },
+          { code: 'AD_QUICK_SHOT',name: '속사', type: 'brown', upgradable: true, icon: 'Q', desc: '사거리 내 대상에게 뱅! 공격. (토큰2 강화: 다른 대상 1명 동시 공격)', sr: '♦10' },
+          { code: 'AD_RELOADING', name: '재장전', type: 'brown', upgradable: true, icon: 'R', desc: '자신의 인물 카드와 위험 카드에 장전 토큰을 총 3개 충전합니다.', sr: '♥4' },
+          { code: 'AD_RUST',      name: '녹슬기', type: 'brown', upgradable: true, icon: 'U', desc: '타인 위험 카드 토큰 1개씩 흡수. (토큰2 강화: 2개씩 흡수)', sr: '♣8' },
+          { code: 'AD_TONIC',     name: '강장제', type: 'brown', upgradable: true, icon: 'T', desc: '생명력을 1 회복합니다. (토큰 3개당 추가로 생명력 +1 회복)', sr: '♥9' },
+          { code: 'AD_BRAWL_UP',  name: '소동', type: 'brown', upgradable: true, icon: 'B', desc: '대상 1명 카드 1장 제거. (토큰2 강화: 다른 모든 플레이어 1장씩 제거)', sr: '♠Q' },
+          // 6 Base-style Brown Cards
+          { code: 'BANG', name: '뱅!', type: 'brown', icon: 'B', desc: '사거리 안의 대상 1명을 공격합니다. 빗나감!을 내지 못하면 생명력을 1 잃습니다.', sr: '♣3' },
+          { code: 'BANG', name: '뱅!', type: 'brown', icon: 'B', desc: '사거리 안의 대상 1명을 공격합니다. 빗나감!을 내지 못하면 생명력을 1 잃습니다.', sr: '♦4' },
+          { code: 'MISSED', name: '빗나감!', type: 'brown', icon: 'M', desc: '당신이 뱅!의 대상이 되었을 때 즉시 사용하여 공격을 무효화합니다.', sr: '♠6' },
+          { code: 'BEER', name: '맥주', type: 'brown', icon: 'R', desc: '당신의 생명력을 1 회복합니다. 생존자가 2명 이하일 때는 효과를 발휘하지 않습니다.', sr: '♥7' },
+          { code: 'PANIC', name: '강탈!', type: 'brown', icon: 'P', desc: '거리 1 이내의 대상 1명에게서 카드 1장을 선택해 가져옵니다.', sr: '♦7' },
+          { code: 'CAT_BALOU', name: '캣 벌로우', type: 'brown', icon: 'C', desc: '원하는 대상 1명의 손패 또는 앞에 놓인 카드 중 1장을 버리게 합니다.', sr: '♣J' }
+        );
+      }
+
+      // Great Train Robbery Expansion Cards (16 Cards: 4 Blue + 12 Brown)
+      if (Array.isArray(expansions) && expansions.includes('TRAIN_ROBBERY')) {
+        specs.push(
+          { code: 'TR_WANTED',    name: '수배 전단', type: 'blue', targetEquip: true, icon: 'W', desc: '대상 앞 배치. 이 대상을 처치한 플레이어는 카드 2장과 생명력 1을 얻습니다.', sr: '♠8' },
+          { code: 'TR_WANTED',    name: '수배 전단', type: 'blue', targetEquip: true, icon: 'W', desc: '대상 앞 배치. 이 대상을 처치한 플레이어는 카드 2장과 생명력 1을 얻습니다.', sr: '♣9' },
+          { code: 'HIDEOUT',      name: '은신처', type: 'blue', icon: 'H', desc: '이 카드를 당신 앞에 놓습니다. 다른 플레이어가 당신을 볼 때 거리가 1 멀어집니다.', sr: '♦Q' },
+          { code: 'SCOPE',        name: '조준경', type: 'blue', icon: 'S', desc: '이 카드를 당신 앞에 놓습니다. 당신이 다른 플레이어를 볼 때 거리가 1 가까워집니다.', sr: '♥A' },
+          { code: 'TR_ROBBERY',   name: '열차 강도', type: 'brown', icon: 'T', desc: '역에 정차해 있는 객차 1장을 탑승 비용 없이 공짜로 가져옵니다.', sr: '♠A' },
+          { code: 'TR_ROBBERY',   name: '열차 강도', type: 'brown', icon: 'T', desc: '역에 정차해 있는 객차 1장을 탑승 비용 없이 공짜로 가져옵니다.', sr: '♦K' },
+          { code: 'TR_SWITCH',    name: '선로 전환', type: 'brown', icon: 'X', desc: '역의 객차 2장 순서를 바꾸거나 맨 앞 객차를 새 객차로 교체합니다.', sr: '♣4' },
+          { code: 'TR_SWITCH',    name: '선로 전환', type: 'brown', icon: 'X', desc: '역의 객차 2장 순서를 바꾸거나 맨 앞 객차를 새 객차로 교체합니다.', sr: '♥5' },
+          { code: 'TR_FULL_STEAM',name: '전속력 전진', type: 'brown', icon: 'F', desc: '즉시 열차를 역에서 1칸 전진시킵니다.', sr: '♦5' },
+          { code: 'TR_FULL_STEAM',name: '전속력 전진', type: 'brown', icon: 'F', desc: '즉시 열차를 역에서 1칸 전진시킵니다.', sr: '♠5' },
+          { code: 'WHISKY',       name: '위스키', type: 'brown', icon: 'K', desc: '손에서 카드 1장을 추가로 버리고 당신의 생명력을 2 회복합니다.', sr: '♥J' },
+          { code: 'TR_PICKPOCKET',name: '소매치기', type: 'brown', icon: 'P', desc: '거리 1 이내 대상의 손패를 확인한 뒤 원하는 1장을 가져옵니다.', sr: '♣Q' },
+          { code: 'TR_PICKPOCKET',name: '소매치기', type: 'brown', icon: 'P', desc: '거리 1 이내 대상의 손패를 확인한 뒤 원하는 1장을 가져옵니다.', sr: '♦8' },
+          { code: 'TR_AMBUSH',    name: '기습', type: 'brown', icon: 'A', desc: '거리 1 이내 대상에게 추가 뱅!을 가합니다. (1턴 1뱅 제한 무관)', sr: '♠10' },
+          { code: 'TR_AMBUSH',    name: '기습', type: 'brown', icon: 'A', desc: '거리 1 이내 대상에게 추가 뱅!을 가합니다. (1턴 1뱅 제한 무관)', sr: '♥10' },
+          { code: 'BANG',         name: '뱅!', type: 'brown', icon: 'B', desc: '사거리 안의 대상 1명을 공격합니다. 빗나감!을 내지 못하면 생명력을 1 잃습니다.', sr: '♣A' }
+        );
+      }
+
       if (includeFinale) {
         specs.push(
           { code: 'FINALE', name: '종결', type: 'mythic', icon: '🌌', desc: '모든 카드 중 1장을 지정하여 그 효과로 즉시 사용합니다.', sr: '♠A' },
@@ -3123,13 +3354,15 @@
     }
 
     const EXPANSION_LABELS = {
-      DODGE_CITY: '🌵닷지시티',
-      HIGH_NOON_SET: '☀️하이눈&한줌',
-      SHADOW_VALLEY: '🌑그림자계곡',
-      WILD_WEST_SHOW: '🎪와웨쇼',
-      GOLD_RUSH: '🪙골드러쉬',
-      LEGENDS: '👑전설',
-      AUGMENTS: '⚡증강'
+      DODGE_CITY: '닷지시티',
+      HIGH_NOON_SET: '하이눈&한줌',
+      SHADOW_VALLEY: '그림자계곡',
+      WILD_WEST_SHOW: '와웨쇼',
+      GOLD_RUSH: '골드러쉬',
+      LEGENDS: '전설',
+      ARMED_DANGEROUS: '무장과위험',
+      TRAIN_ROBBERY: '열차강도',
+      AUGMENTS: '증강'
     };
 
     // Wild West Show Event Deck (Official 9 Events + Finale)
@@ -4587,6 +4820,8 @@
       G.featDeck = G.settings.expansions.includes('LEGENDS') ? buildLegendsFeatDeck() : [];
       G.featDiscard = [];
       G.activeFeats = G.featDeck.length > 0 ? [G.featDeck.pop()] : [];
+      G.loadTokenPool = G.settings.expansions.includes('ARMED_DANGEROUS') ? 32 : 0;
+      initTrainStationState();
       G.battleLogs = [];
       G.eliminationOrder = [];
       G.gameOverRecorded = false;
@@ -4679,6 +4914,8 @@
       G.featDeck = G.settings.expansions.includes('LEGENDS') ? buildLegendsFeatDeck() : [];
       G.featDiscard = [];
       G.activeFeats = G.featDeck.length > 0 ? [G.featDeck.pop()] : [];
+      G.loadTokenPool = G.settings.expansions.includes('ARMED_DANGEROUS') ? 32 : 0;
+      initTrainStationState();
       G.battleLogs = [];
       G.eliminationOrder = [];
       G.gameOverRecorded = false;
@@ -5823,7 +6060,8 @@
         const canDrag = isMyTurn && !G.selectionMode && !tutLocked && Prefs.playMode === 'drag';
 
         const el = document.createElement('div');
-        const typeCls = isMythic ? 'card-mythic' : (isBlue ? 'card-blue' : (isGreen ? 'card-green' : ''));
+        const isOrange = card.type === 'orange';
+        const typeCls = isMythic ? 'card-mythic' : (isOrange ? 'card-orange' : (isBlue ? 'card-blue' : (isGreen ? 'card-green' : '')));
         el.className = `bang-card hand-card-item ${typeCls} ${isSel ? 'card-selected' : ''} ${isDiscSel ? 'discard-selected' : ''} ${isGlowing ? 'glow-playable' : ''} ${tutLocked ? 'opacity-35 grayscale pointer-events-none' : (playable ? '' : 'opacity-55 saturate-50')}`;
         el.draggable = canDrag;
 
@@ -6299,6 +6537,9 @@
         dist -= scopes;
       }
       if (hasChar(defender, 'PAUL_REGRET') || hasChar(defender, 'LEG_PAUL_REGRET')) dist += 1;
+      if (hasChar(defender, 'SERGENT')) dist += Math.min(2, defender.equipment.filter(e => e.isTrainCar).length);
+      if (attacker.equipment.some(e => e.code === 'CAR_OBSERVATION')) dist -= 1;
+      if (defender.equipment.some(e => e.code === 'CAR_OBSERVATION')) dist += 1;
       if (!isEquipmentNegatedByBelleStar(defender)) {
         const mustangs = defender.equipment.filter(e => e.code === 'MUSTANG' || e.code === 'HIDEOUT' || e.code === 'GR_HORSESHOE').length;
         dist += mustangs;
@@ -6489,12 +6730,25 @@
         player.hand = player.hand.filter(c => c.id !== card.id);
         renderHand();
 
-        // 1. Self-Equip Blue & Green Cards (Except Bomber Augment throwing Dynamite!)
-        if (isSelfEquipCard(card) && !(card.code === 'DYNAMITE' && player.augment?.id === 'AUG_BOMBER')) {
+        // 1. Self-Equip Blue, Orange (Dangerous) & Green Cards
+        if ((isSelfEquipCard(card) || (card.type === 'orange' && !card.targetEquip)) && !(card.code === 'DYNAMITE' && player.augment?.id === 'AUG_BOMBER')) {
+          if (card.type === 'orange') {
+            if ((G.loadTokenPool || 0) < 3) {
+              player.hand.push(card);
+              if (player.id === G.mySeatIndex) showToast('보관소에 장전 토큰이 3개 미만이라 위험 카드를 장착할 수 없습니다.');
+              return;
+            }
+            G.loadTokenPool -= 3;
+            card.loadTokens = 3;
+          }
           await FX.playEquip(card, player.id);
           if (card.code === 'WEAPON') {
             const oldW = player.equipment.findIndex(e => e.code === 'WEAPON');
-            if (oldW >= 0) G.discardPile.push(player.equipment.splice(oldW, 1)[0]);
+            if (oldW >= 0) {
+              const prevW = player.equipment.splice(oldW, 1)[0];
+              if (prevW.loadTokens) { G.loadTokenPool = Math.min(32, (G.loadTokenPool || 0) + prevW.loadTokens); prevW.loadTokens = 0; }
+              G.discardPile.push(prevW);
+            }
           }
           if (card.code === 'DYNAMITE' && player.augment?.id === 'AUG_ART_EXPLOSION') {
             card.artExplosion = true;
@@ -6502,6 +6756,10 @@
           if (card.type === 'green') card.ready = false;
           player.equipment.push(card);
           SFX.playEquip();
+          if (card.type === 'blue' && G.settings?.expansions?.includes('ARMED_DANGEROUS')) {
+            addLoadTokenToPlayer(player, 1);
+          }
+          updateArmedAndTrainHUD();
           if (card.code === 'WEAPON') await checkAndTriggerLegendFeat(player, 'FEAT_ARMS_DEALER');
           logBattle(card.type === 'green'
             ? `🌿 ${player.name}이(가) 초록 카드 [${card.name}]을 앞에 배치했습니다. (다음 턴부터 발동 가능)`
@@ -6774,6 +7032,36 @@
           if (healedSelf) await checkAndTriggerLegendFeat(player, 'FEAT_SURVIVOR');
           if (healedOther) await checkAndTriggerLegendFeat(player, 'FEAT_SHERIFF_AID');
           if (healedSelf && hasChar(player, 'LEG_SID_KETCHUM') && player.id === G.turnIndex) await triggerLegendSidFreeBang(player);
+        } else if (card.code === 'TR_FULL_STEAM') {
+          G.discardPile.push(card);
+          advanceTrainByOne();
+          logBattle(`${player.name}이(가) [전속력 전진]으로 열차를 1칸 전진시켰습니다.`);
+        } else if (card.code === 'TR_ROBBERY') {
+          G.discardPile.push(card);
+          if ((G.trainCars || []).length > 0) {
+            if (!player.isAI && player.id === G.mySeatIndex) {
+              const cIdx = await openChoiceModal('열차 강도 — 무료 탑승', '공짜로 가져올 객차 1량을 선택하십시오.', G.trainCars.map((c, i) => ({ label: `${c.name} — ${c.desc}`, value: i })));
+              if (cIdx !== null && cIdx !== undefined) await boardTrainCar(cIdx, true);
+            } else {
+              const car = G.trainCars.shift();
+              player.equipment.push({ id: `train_${car.id}_${Date.now()}`, code: car.id, name: car.name, type: car.mode === 'passive' ? 'blue' : 'green', isTrainCar: true, ready: true, icon: 'T', desc: car.desc, suit: '♠', rank: '10' });
+              logBattle(`${player.name}이(가) [열차 강도]로 [${car.name}]에 무료 탑승했습니다.`);
+            }
+          }
+        } else if (card.code === 'AD_RELOADING') {
+          G.discardPile.push(card);
+          const added = addLoadTokenToPlayer(player, 3);
+          FX.showFloatText(player.id, `장전 +${added}`, '#fb923c');
+          logBattle(`${player.name}이(가) [재장전]으로 장전 토큰 ${added}개를 충전했습니다.`);
+        } else if (card.code === 'AD_CARAVAN') {
+          G.discardPile.push(card);
+          drawCards(player, 2, true);
+          logBattle(`${player.name}이(가) [캐러밴]으로 카드 2장을 뽑았습니다.`);
+        } else if (card.code === 'AD_TONIC') {
+          G.discardPile.push(card);
+          player.hp = Math.min(player.maxHp, player.hp + 1);
+          FX.showFloatText(player.id, '+1 HP', '#4ade80');
+          logBattle(`${player.name}이(가) [강장제]로 생명력을 1 회복했습니다.`);
         } else if (card.code === 'STAGECOACH') {
           G.discardPile.push(card);
           await FX.flyCard(card, 'center', 'discard', 300);
@@ -8094,6 +8382,23 @@
         syncAllBoards();
         broadcastGameState(true);
 
+        // Great Train Robbery: advance train on Sheriff turn start + Express locomotive + Dining Car
+        if (G.settings.expansions.includes('TRAIN_ROBBERY')) {
+          if (curP.id === G.roundStarterIndex && G.turnSeq > 0) advanceTrainByOne();
+          if (curP.equipment.some(e => e.code === 'CAR_DINING') && curP.hp < curP.maxHp) {
+            const dRes = await performDrawCheck(curP, '식당차 판정', c => c.suit === '♥');
+            if (dRes.success) {
+              curP.hp = Math.min(curP.maxHp, curP.hp + 1);
+              FX.showFloatText(curP.id, '식당차 +1 HP', '#4ade80');
+              logBattle(`식당차 효과 발동! ${curP.name}이(가) 생명력을 1 회복했습니다.`);
+            }
+          }
+          if (G.trainLocomotive?.id === 'LOCO_EXPRESS') {
+            drawCards(curP, 1, true);
+            logBattle(`[익스프레스 기관차] ${curP.name}이(가) 추가 카드 1장을 뽑았습니다.`);
+          }
+        }
+
         // Augment Selection at start of player's first turn
         if (G.settings.expansions.includes('AUGMENTS') && !curP.augmentPicked) {
           await offerAugmentSelectionForPlayer(curP);
@@ -8501,6 +8806,7 @@
         syncAllBoards();
         renderHand();
         updateLegendsFeatsHUD();
+        updateArmedAndTrainHUD();
         saveAutoResumeRound();
         broadcastGameState(true);
       }
@@ -9550,6 +9856,248 @@
     function discardAutoSavedRound() {
       clearAutoResumeRound();
       document.getElementById('lobby-autosave-banner')?.classList.add('hidden');
+    }
+
+    /* ===================================================================
+       13D. ARMED & DANGEROUS (장전 토큰) & GREAT TRAIN ROBBERY (열차 역)
+       =================================================================== */
+    const TRAIN_LOCOMOTIVES = [
+      { id: 'LOCO_IRONHORSE', name: '아이언호스', desc: '열차가 역에 머무는 동안 모든 플레이어는 차례에 뱅!을 1장 더 낼 수 있습니다.' },
+      { id: 'LOCO_EXPRESS',   name: '익스프레스', desc: '열차가 역에 머무는 동안 모든 플레이어는 카드 가져오기 단계에서 1장을 더 뽑습니다.' }
+    ];
+
+    const TRAIN_CARS_CATALOG = [
+      { id: 'CAR_DINING',      name: '식당차',       costType: 'hand',   costAmt: 1, mode: 'passive', desc: '지속: 차례 시작 시 펼치기를 합니다. ♥가 나오면 생명력을 1 회복합니다.' },
+      { id: 'CAR_SLEEPING',    name: '침대차',       costType: 'hand',   costAmt: 1, mode: 'passive', desc: '지속: 맥주 카드를 사용할 때마다 덱에서 카드 1장을 뽑습니다.' },
+      { id: 'CAR_BAGGAGE',     name: '화물차',       costType: 'hand',   costAmt: 2, mode: 'active',  desc: '일회성: 이 카드를 버리고 덱에서 카드 3장을 뽑습니다.' },
+      { id: 'CAR_MAIL',        name: '우편차',       costType: 'hand',   costAmt: 1, mode: 'active',  desc: '일회성: 이 카드를 버리고 2장을 뽑은 뒤 1장을 다른 플레이어에게 줍니다.' },
+      { id: 'CAR_ARMORED',     name: '장갑차',       costType: 'hand',   costAmt: 2, mode: 'passive', desc: '지속: 빗나감!이 필요할 때 펼치기를 합니다. ♥/♦면 방어 성공으로 처리합니다.' },
+      { id: 'CAR_GUARD',       name: '경비차',       costType: 'missed', costAmt: 1, mode: 'passive', desc: '지속: 강탈!·캣 벌로우 대상 시 손패 1장을 버려 무효화할 수 있습니다.' },
+      { id: 'CAR_GATLING',     name: '기관총 포탑차',costType: 'bang',   costAmt: 1, mode: 'active',  desc: '일회성: 이 카드를 버리면 다른 모든 플레이어에게 뱅! 효과를 가합니다.' },
+      { id: 'CAR_PRISON',      name: '감옥차',       costType: 'hand',   costAmt: 2, mode: 'active',  desc: '일회성: 보안관 외 다른 플레이어 앞에 옮겨 일반 감옥처럼 작동시킵니다.' },
+      { id: 'CAR_OBSERVATION', name: '전망차',       costType: 'hand',   costAmt: 1, mode: 'passive', desc: '지속: 내가 남을 볼 때 사거리 +1, 남이 나를 볼 때 거리 +1 증가합니다.' },
+      { id: 'CAR_COAL',        name: '석탄차',       costType: 'hand',   costAmt: 1, mode: 'active',  desc: '일회성: 이 카드를 버리고 거리 무관 대상 1명의 카드 1장을 버리게 합니다.' },
+      { id: 'CAR_MONEY',       name: '금고차',       costType: 'hand',   costAmt: 2, mode: 'active',  desc: '일회성: 이 카드를 버리고 거리 무관 대상 1명의 카드 1장을 가져옵니다.' },
+      { id: 'CAR_CATTLE',      name: '가축 운반차',  costType: 'hand',   costAmt: 1, mode: 'passive', desc: '지속: 다른 플레이어가 생명력을 잃을 때마다 손패 1장을 버리고 2장을 뽑을 수 있습니다.' },
+      { id: 'CAR_CIRCUS',      name: '서커스차',     costType: 'hand',   costAmt: 1, mode: 'active',  desc: '일회성: 이 카드를 버리면 모든 플레이어가 앞에 놓인 카드 1장을 버려야 합니다.' },
+      { id: 'CAR_PASSENGER',   name: '승객차',       costType: 'hand',   costAmt: 1, mode: 'active',  desc: '일회성: 이 카드를 버리고 역에 있는 다른 객차 1장을 공짜로 가져옵니다.' }
+    ];
+
+    function initTrainStationState() {
+      if (!G.settings?.expansions?.includes('TRAIN_ROBBERY')) {
+        G.trainLocomotive = null;
+        G.trainLocoAtStation = false;
+        G.trainCars = [];
+        G.trainDeck = [];
+        G.trainDiscard = [];
+        return;
+      }
+      G.trainDeck = TRAIN_CARS_CATALOG.map(c => ({ ...c })).sort(() => Math.random() - 0.5);
+      G.trainDiscard = [];
+      spawnNewTrainComposition();
+    }
+
+    function spawnNewTrainComposition() {
+      const idx = Math.floor(Math.random() * TRAIN_LOCOMOTIVES.length);
+      G.trainLocomotive = { ...TRAIN_LOCOMOTIVES[idx] };
+      G.trainLocoAtStation = true;
+      G.trainCars = [];
+      for (let i = 0; i < 3; i++) {
+        if (G.trainDeck.length === 0 && G.trainDiscard.length > 0) {
+          G.trainDeck = G.trainDiscard.sort(() => Math.random() - 0.5);
+          G.trainDiscard = [];
+        }
+        if (G.trainDeck.length > 0) G.trainCars.push(G.trainDeck.pop());
+      }
+      logBattle(`[열차 도착] 기관차 [${G.trainLocomotive.name}] + 객차 ${G.trainCars.length}량이 역에 정차했습니다.`);
+      updateArmedAndTrainHUD();
+    }
+
+    function advanceTrainByOne() {
+      if (!G.settings?.expansions?.includes('TRAIN_ROBBERY')) return;
+      if (G.trainLocoAtStation) {
+        G.trainLocoAtStation = false;
+        logBattle(`[열차 전진] 기관차 [${G.trainLocomotive?.name}]가 역을 벗어났습니다. (효과는 마지막 객차가 떠날 때까지 유지)`);
+      } else if (G.trainCars && G.trainCars.length > 0) {
+        const leftCar = G.trainCars.shift();
+        G.trainDiscard.push(leftCar);
+        logBattle(`[열차 전진] 객차 [${leftCar.name}]가 역을 떠났습니다.`);
+      }
+      // Evan Felke: draws 1 card whenever the train advances
+      G.players.forEach(p => {
+        if (p.isAlive && hasChar(p, 'EVAN_FELKE')) {
+          p.abilityRevealed = true;
+          drawCards(p, 1, true);
+          logBattle(`에반 펠크 능력 발동! 열차 전진으로 카드 1장을 뽑았습니다.`);
+        }
+      });
+      if (!G.trainLocoAtStation && (!G.trainCars || G.trainCars.length === 0)) {
+        spawnNewTrainComposition();
+        // Manuelita: draws 2 cards whenever a new train arrives
+        G.players.forEach(p => {
+          if (p.isAlive && hasChar(p, 'MANUELITA')) {
+            p.abilityRevealed = true;
+            drawCards(p, 2, true);
+            logBattle(`매뉴엘리타 능력 발동! 새 열차 도착으로 카드 2장을 뽑았습니다.`);
+          }
+        });
+      }
+      updateArmedAndTrainHUD();
+    }
+
+    function updateArmedAndTrainHUD() {
+      const loadPill = document.getElementById('hud-load-pill');
+      const isAD = !!G.settings?.expansions?.includes('ARMED_DANGEROUS');
+      if (loadPill) {
+        loadPill.classList.toggle('hidden', !isAD);
+        if (isAD) {
+          const me = G.players[G.mySeatIndex];
+          const myTok = (me?.loadTokens || 0) + (me?.equipment || []).reduce((s, e) => s + (e.loadTokens || 0), 0);
+          loadPill.innerText = `장전 ${myTok} (풀 ${G.loadTokenPool ?? 32})`;
+        }
+      }
+      const trainPill = document.getElementById('hud-train-pill');
+      const isTR = !!G.settings?.expansions?.includes('TRAIN_ROBBERY');
+      if (trainPill) {
+        trainPill.classList.toggle('hidden', !isTR);
+        if (isTR) {
+          trainPill.innerText = `열차 역 (${G.trainLocomotive?.name || '-'} · ${(G.trainCars || []).length}량)`;
+        }
+      }
+      const tm = document.getElementById('modal-train-station');
+      if (tm && !tm.classList.contains('hidden')) renderTrainStationModal();
+    }
+
+    function showLoadTokenInfo() {
+      const me = G.players[G.mySeatIndex];
+      const charTok = me?.loadTokens || 0;
+      const eqTok = (me?.equipment || []).reduce((s, e) => s + (e.loadTokens || 0), 0);
+      showToast(`내 인물 토큰 ${charTok}/4 · 위험카드 토큰 ${eqTok} · 보관소 잔여 ${G.loadTokenPool ?? 32}/32`);
+    }
+
+    function addLoadTokenToPlayer(player, amt = 1) {
+      if (!G.settings?.expansions?.includes('ARMED_DANGEROUS') || !player) return 0;
+      let added = 0;
+      while (added < amt && (G.loadTokenPool || 0) > 0) {
+        const cur = player.loadTokens || 0;
+        if (cur < 4) {
+          player.loadTokens = cur + 1;
+          G.loadTokenPool--;
+          added++;
+        } else {
+          const dangerEq = player.equipment.find(e => e.dangerous && (e.loadTokens || 0) < 4);
+          if (dangerEq) {
+            dangerEq.loadTokens = (dangerEq.loadTokens || 0) + 1;
+            G.loadTokenPool--;
+            added++;
+          } else break;
+        }
+      }
+      updateArmedAndTrainHUD();
+      return added;
+    }
+
+    function openTrainStationModal() {
+      if (!G.settings?.expansions?.includes('TRAIN_ROBBERY')) return;
+      renderTrainStationModal();
+      document.getElementById('modal-train-station')?.classList.remove('hidden');
+    }
+
+    function closeTrainStationModal() {
+      document.getElementById('modal-train-station')?.classList.add('hidden');
+    }
+
+    function getTrainCarCostLabel(car) {
+      if (car.costType === 'bang') return `뱅! ${car.costAmt}장 버리기`;
+      if (car.costType === 'missed') return `빗나감! ${car.costAmt}장 버리기`;
+      return `손패 ${car.costAmt}장 버리기`;
+    }
+
+    function renderTrainStationModal() {
+      const banner = document.getElementById('train-locomotive-banner');
+      if (banner) {
+        banner.innerHTML = G.trainLocomotive
+          ? `<div class="font-black text-sky-300 mb-0.5">기관차: ${G.trainLocomotive.name} (${G.trainLocoAtStation ? '역 정차 중' : '출발 완료 · 효과 유지 중'})</div><div>${G.trainLocomotive.desc}</div>`
+          : '현재 정차 중인 기관차가 없습니다.';
+      }
+      const grid = document.getElementById('train-cars-grid');
+      if (!grid) return;
+      const me = G.players[G.mySeatIndex];
+      const isMyTurn = me && me.isAlive && G.turnIndex === G.mySeatIndex && !G.isBusy;
+      const cars = G.trainCars || [];
+      grid.innerHTML = cars.map((car, idx) => {
+        const already = me && me.equipment.some(e => e.code === car.id);
+        const canAfford = isMyTurn && !already && (
+          (car.costType === 'bang' && me.hand.some(c => c.code === 'BANG')) ||
+          (car.costType === 'missed' && me.hand.some(c => c.code === 'MISSED')) ||
+          (car.costType === 'hand' && me.hand.length >= car.costAmt)
+        );
+        return `
+          <div class="bg-stone-900 border-2 border-sky-700/70 rounded-2xl p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="font-black text-sm text-sky-200">${idx + 1}량 · ${car.name}</span>
+                <span class="px-1.5 py-0.5 rounded bg-stone-800 text-[10px] font-bold text-amber-300">${car.mode === 'passive' ? '지속' : '일회성'}</span>
+              </div>
+              <div class="text-[11px] font-bold text-amber-200 mb-1">탑승 비용: ${getTrainCarCostLabel(car)}</div>
+              <div class="text-xs text-stone-300 leading-relaxed">${car.desc}</div>
+            </div>
+            <button type="button" onclick="boardTrainCar(${idx})" ${canAfford ? '' : 'disabled'}
+              class="w-full py-1.5 rounded-lg font-black text-xs transition ${canAfford ? 'bg-sky-500 hover:bg-sky-400 text-stone-950' : 'bg-stone-800 text-stone-500'}">
+              ${already ? '이미 보유 중' : (canAfford ? '객차 탑승하기' : (isMyTurn ? '비용 부족' : '내 턴에만 탑승 가능'))}
+            </button>
+          </div>`;
+      }).join('') || '<div class="col-span-3 text-center text-stone-400 py-8 text-xs">역에 남아 있는 객차가 없습니다.</div>';
+    }
+
+    async function boardTrainCar(idx, free = false) {
+      const me = G.players[G.mySeatIndex];
+      if (!me || !me.isAlive || G.turnIndex !== G.mySeatIndex || G.isBusy) return;
+      const car = (G.trainCars || [])[idx];
+      if (!car) return;
+      if (me.equipment.some(e => e.code === car.id)) { showToast('같은 이름의 객차는 중복 탑승할 수 없습니다.'); return; }
+      if (!free) {
+        if (car.costType === 'bang') {
+          const bIdx = me.hand.findIndex(c => c.code === 'BANG');
+          if (bIdx < 0) { showToast('뱅! 카드가 필요합니다.'); return; }
+          G.discardPile.push(me.hand.splice(bIdx, 1)[0]);
+        } else if (car.costType === 'missed') {
+          const mIdx = me.hand.findIndex(c => c.code === 'MISSED');
+          if (mIdx < 0) { showToast('빗나감! 카드가 필요합니다.'); return; }
+          G.discardPile.push(me.hand.splice(mIdx, 1)[0]);
+        } else {
+          if (me.hand.length < car.costAmt) { showToast(`손패 ${car.costAmt}장이 필요합니다.`); return; }
+          for (let i = 0; i < car.costAmt; i++) {
+            const pick = me.hand.length === 1 ? me.hand[0] : await openChoiceModal(`객차 탑승 비용 (${i + 1}/${car.costAmt})`, `[${car.name}] 탑승을 위해 버릴 손패를 선택하십시오.`, me.hand.map(c => ({ card: c, value: c })));
+            if (!pick) return;
+            me.hand = me.hand.filter(c => c.id !== pick.id);
+            G.discardPile.push(pick);
+          }
+        }
+        if (hasChar(me, 'SNOWBALL')) {
+          me.abilityRevealed = true;
+          drawCards(me, 1, true);
+          logBattle(`스노우볼 능력 발동! 객차 탑승 비용을 지불해 카드 1장을 뽑았습니다.`);
+        }
+      }
+      G.trainCars.splice(idx, 1);
+      me.equipment.push({
+        id: `train_${car.id}_${Date.now()}`,
+        code: car.id,
+        name: car.name,
+        type: car.mode === 'passive' ? 'blue' : 'green',
+        isTrainCar: true,
+        ready: true,
+        icon: 'T',
+        desc: car.desc,
+        suit: '♠',
+        rank: '10'
+      });
+      SFX.playEquip();
+      logBattle(`[객차 탑승] ${me.name}이(가) [${car.name}]에 탑승했습니다.`);
+      checkSuzyLafayette(me);
+      closeTrainStationModal();
+      updateArmedAndTrainHUD(); syncAllBoards(); renderHand(); broadcastGameState(true);
     }
 
     function startSidHealMode() {
@@ -10753,8 +11301,10 @@
         { id: 'exp_SHADOW_VALLEY', name: '🌑 그림자 계곡 확장판 해금', cost: 150, preview: '그림자 계곡 인물 8인 + 추가 전략 카드 12종 해금' },
         { id: 'exp_WILD_WEST_SHOW', name: '🎪 와일드 웨스트 쇼 해금', cost: 180, preview: '와웨쇼 인물 8인 + 와웨쇼 이벤트 카드 10종 해금' },
         { id: 'exp_GOLD_RUSH', name: '🪙 골드러쉬 확장판 해금', cost: 220, preview: '골드러쉬 인물 8인 + 아이템 상점 + 어둠의 총잡이 해금' },
-        { id: 'exp_LEGENDS', name: '👑 전설적인 무법자들 해금', cost: 250, preview: '인물 전설 진화 + 미션(위업) 16종 + 추가 규칙 해금' },
-        { id: 'exp_AUGMENTS', name: '⚡ 증강 시스템 확장판 해금', cost: 250, preview: '일반 증강 6종 + 캐릭터 전용 증강 9종 해금' }
+        { id: 'exp_LEGENDS', name: '전설적인 무법자들 해금', cost: 250, preview: '인물 전설 진화 + 미션(위업) 16종 + 추가 규칙 해금' },
+        { id: 'exp_ARMED_DANGEROUS', name: '무장과 위험 확장판 해금', cost: 250, preview: '장전 토큰 32개 + 주황색 위험 카드 13장 + 강화형 9장 + 인물 8인' },
+        { id: 'exp_TRAIN_ROBBERY', name: '위대한 열차 강도 해금', cost: 250, preview: '기관차 2종 + 객차 14종 + 추가 카드 16장 + 인물 8인' },
+        { id: 'exp_AUGMENTS', name: '증강 시스템 확장판 해금', cost: 250, preview: '일반 증강 6종 + 캐릭터 전용 증강 9종 해금' }
       ],
       emojiSet: [
         { id: 'default', name: '기본 이모지', cost: 0, preview: '🤠🔫😂😱😡🍺', emotes: [] },
@@ -12480,6 +13030,10 @@
 
     // Expose inline HTML onclick/oninput/onchange handlers from ES module scope
     Object.assign(window, {
+      showLoadTokenInfo,
+      openTrainStationModal,
+      closeTrainStationModal,
+      boardTrainCar,
       equipMasterCharAvatar,
       setAppLanguage,
       exchangeBeerForGold,

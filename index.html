@@ -58,6 +58,16 @@
     .rank2-platinum-frame { animation: rankSilverShimmer 2.4s ease-in-out infinite; background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 40%, #020617 75%, #0e7490 100%) !important; }
     .rank3-phoenix-frame { animation: rankBronzeFlame 2.4s ease-in-out infinite; background: linear-gradient(145deg, #431407 0%, #7c2d12 40%, #1c1917 75%, #9a3412 100%) !important; }
     .legend-gold-border { border: 3px solid #facc15 !important; box-shadow: 0 0 18px rgba(250,204,21,0.75) !important; }
+    @keyframes rankLightSweep {
+      0% { transform: translateX(-140%) rotate(25deg); opacity: 0; }
+      35% { opacity: 0.7; }
+      65% { opacity: 0.7; }
+      100% { transform: translateX(160%) rotate(25deg); opacity: 0; }
+    }
+    .rank-frame-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; overflow: visible; }
+    .rank-frame-svg { position: absolute; inset: -16%; width: 132%; height: 132%; pointer-events: none; z-index: 6; filter: drop-shadow(0 0 8px rgba(250,204,21,0.55)); }
+    .rank-frame-shine { position: absolute; inset: 0; border-radius: 9999px; overflow: hidden; pointer-events: none; z-index: 5; }
+    .rank-frame-shine::after { content: ''; position: absolute; top: -40%; left: -60%; width: 55%; height: 180%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); animation: rankLightSweep 2.8s ease-in-out infinite; }
     .font-western { font-family: 'Rye', 'Noto Sans KR', serif; }
 
     /* Classic Western Felt Table & Mahogany Rail */
@@ -887,16 +897,16 @@
         <div id="emote-picker-popup" class="hidden self-end bg-stone-950/95 border-2 border-amber-500/80 rounded-2xl p-2 shadow-2xl grid grid-cols-6 gap-1 backdrop-blur-sm">
           <button onclick="sendEmote('🤠')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">🤠</button>
           <button onclick="sendEmote('🔫')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">🔫</button>
-          <button onclick="sendEmote('😂')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">😂</button>
-          <button onclick="sendEmote('😱')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">😱</button>
-          <button onclick="sendEmote('😡')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">😡</button>
-          <button onclick="sendEmote('🍺')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">🍺</button>
-          <button onclick="sendEmote('💀')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">💀</button>
-          <button onclick="sendEmote('👍')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">👍</button>
-          <button onclick="sendEmote('🙏')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">🙏</button>
-          <button onclick="sendEmote('😈')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">😈</button>
-          <button onclick="sendEmote('🔥')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">🔥</button>
-          <button onclick="sendEmote('❤️')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">❤️</button>
+          <button onclick="sendEmote('SVG:sheriff')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="보안관 별"><svg viewBox="0 0 36 36" class="w-7 h-7"><polygon points="18,3 22,12 32,13 24.5,20 26.5,30 18,25 9.5,30 11.5,20 4,13 14,12" fill="#facc15" stroke="#78350f" stroke-width="2"/><circle cx="18" cy="17" r="3" fill="#fef08a"/></svg></button>
+          <button onclick="sendEmote('SVG:revolver')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="리볼버"><svg viewBox="0 0 36 36" class="w-7 h-7"><rect x="6" y="12" width="18" height="5" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/><circle cx="22" cy="16" r="4" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/><path d="M24 18 L30 28 L25 30 L20 20 Z" fill="#92400e" stroke="#451a03" stroke-width="2"/></svg></button>
+          <button onclick="sendEmote('SVG:laugh')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="웃음"><svg viewBox="0 0 36 36" class="w-7 h-7"><circle cx="18" cy="18" r="14" fill="#fbbf24" stroke="#78350f" stroke-width="2"/><path d="M11 15 L15 13 L11 11" fill="none" stroke="#451a03" stroke-width="2" stroke-linecap="round"/><path d="M25 15 L21 13 L25 11" fill="none" stroke="#451a03" stroke-width="2" stroke-linecap="round"/><path d="M10 21 Q18 30 26 21 Z" fill="#991b1b" stroke="#451a03" stroke-width="1.8"/></svg></button>
+          <button onclick="sendEmote('SVG:shock')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="충격"><svg viewBox="0 0 36 36" class="w-7 h-7"><circle cx="18" cy="18" r="14" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/><circle cx="13" cy="14" r="2.5" fill="#fff"/><circle cx="23" cy="14" r="2.5" fill="#fff"/><ellipse cx="18" cy="24" rx="4" ry="5" fill="#0f172a"/></svg></button>
+          <button onclick="sendEmote('SVG:angry')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="분노"><svg viewBox="0 0 36 36" class="w-7 h-7"><circle cx="18" cy="18" r="14" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/><line x1="10" y1="12" x2="16" y2="15" stroke="#450a0a" stroke-width="2.5"/><line x1="26" y1="12" x2="20" y2="15" stroke="#450a0a" stroke-width="2.5"/><path d="M12 25 Q18 20 24 25" fill="none" stroke="#450a0a" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+          <button onclick="sendEmote('SVG:mug')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="맥주"><svg viewBox="0 0 36 36" class="w-7 h-7"><rect x="8" y="12" width="16" height="19" rx="3" fill="#f59e0b" stroke="#78350f" stroke-width="2"/><path d="M24 15 H29 V25 H24" fill="none" stroke="#78350f" stroke-width="2.5"/><path d="M7 12 Q11 6 16 9 Q21 6 25 12 Z" fill="#fefce8"/></svg></button>
+          <button onclick="sendEmote('SVG:skull')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="해골"><svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M9 17 A9 9 0 1 1 27 17 V24 H23 V28 H13 V24 H9 Z" fill="#f5f5f4" stroke="#292524" stroke-width="2"/><circle cx="14" cy="17" r="2.5" fill="#1c1917"/><circle cx="22" cy="17" r="2.5" fill="#1c1917"/></svg></button>
+          <button onclick="sendEmote('SVG:thumb')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="최고"><svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M13 16 L17 6 C19 6 20 8 19 13 H28 C30 13 30 16 29 19 L27 27 C26 29 24 30 22 30 H13 Z" fill="#4ade80" stroke="#14532d" stroke-width="2"/><rect x="6" y="16" width="7" height="14" rx="2" fill="#166534"/></svg></button>
+          <button onclick="sendEmote('SVG:dynamite')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="폭발"><svg viewBox="0 0 36 36" class="w-7 h-7"><rect x="11" y="12" width="14" height="20" rx="2" fill="#dc2626" stroke="#450a0a" stroke-width="2"/><line x1="18" y1="12" x2="22" y2="5" stroke="#fde047" stroke-width="2.5"/><circle cx="23" cy="5" r="3" fill="#f97316"/></svg></button>
+          <button onclick="sendEmote('SVG:gold')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="금덩이"><svg viewBox="0 0 36 36" class="w-7 h-7"><polygon points="6,26 11,12 25,12 30,26" fill="#facc15" stroke="#854d0e" stroke-width="2"/><polygon points="11,12 18,16 25,12" fill="#fef9c3"/></svg></button>
         </div>
 
         <!-- Inline Chat Input + Emoticon Button + Collapse Toggle -->
@@ -1786,14 +1796,15 @@
     <div class="bg-stone-950 border-2 border-emerald-500 rounded-3xl p-5 max-w-lg w-full max-h-[86dvh] flex flex-col shadow-2xl">
       <div class="flex items-center justify-between border-b border-stone-800 pb-3 mb-3 flex-shrink-0">
         <div>
-          <h3 class="text-lg font-black text-emerald-300">🎯 일일 미션 · 🏅 업적</h3>
-          <p class="text-[11px] text-stone-400">미션과 업적을 달성하고 포인트를 모아 상점에서 꾸미기를 구매하세요!</p>
+          <h3 class="text-lg font-black text-emerald-300">일일 미션 · 업적 · 인물 마스터리</h3>
+          <p class="text-[11px] text-stone-400">미션·업적·인물별 승리를 달성하고 포인트와 전용 달인 프로필을 획득하십시오.</p>
         </div>
-        <button onclick="closeMissionsModal()" class="text-stone-400 hover:text-white font-bold px-1">✕</button>
+        <button onclick="closeMissionsModal()" class="text-stone-400 hover:text-white font-bold px-1">X</button>
       </div>
-      <div class="grid grid-cols-2 gap-2 mb-3 flex-shrink-0">
-        <button id="mis-tab-daily" onclick="switchMissionsTab('daily')" class="py-2 rounded-xl text-xs font-black bg-emerald-500 text-stone-950">📅 일일 미션 (3개)</button>
-        <button id="mis-tab-ach" onclick="switchMissionsTab('ach')" class="py-2 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700">🏅 업적</button>
+      <div class="grid grid-cols-3 gap-2 mb-3 flex-shrink-0">
+        <button id="mis-tab-daily" onclick="switchMissionsTab('daily')" class="py-2 rounded-xl text-xs font-black bg-emerald-500 text-stone-950">일일 미션 (3)</button>
+        <button id="mis-tab-ach" onclick="switchMissionsTab('ach')" class="py-2 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700">업적 (32)</button>
+        <button id="mis-tab-mastery" onclick="switchMissionsTab('mastery')" class="py-2 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700">인물 마스터리</button>
       </div>
       <div id="missions-body" class="flex-1 overflow-y-auto thin-scroll space-y-2 text-xs pr-0.5"></div>
     </div>
@@ -2856,14 +2867,56 @@
       return `<img src="${url}" alt="${escapeHtml(role.name || '')}" loading="lazy" class="${sizeCls} mx-auto object-contain drop-shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${role.icon || '⭐'}</span>`;
     }
 
+    // Official BANG! Character Portrait Traits (Matched to real BANG! cards)
+    const BANG_CHAR_TRAITS = {
+      BART_CASSIDY:     'hair=short10&hairColor=562306&skinColor=f2d3b1&eyebrows=variant02&mouth=variant06',
+      BLACK_JACK:       'hair=short04&hairColor=0e0e0e&skinColor=ecad80&eyebrows=variant07&mouth=variant02',
+      CALAMITY_JANET:   'hair=long14&hairColor=e5c158&skinColor=f2d3b1&eyebrows=variant05&mouth=variant04',
+      EL_GRINGO:        'hair=short08&hairColor=0e0e0e&skinColor=c68642&eyebrows=variant09&mouth=variant10',
+      JESSE_JONES:      'hair=short02&hairColor=3c1e0c&skinColor=ecad80&eyebrows=variant06&mouth=variant08',
+      JOURDONNAIS:      'hair=short12&hairColor=562306&skinColor=f2d3b1&eyebrows=variant08&mouth=variant11',
+      KIT_CARLSON:      'hair=long04&hairColor=7a4b2a&skinColor=ecad80&eyebrows=variant03&mouth=variant05',
+      LUCKY_DUKE:       'hair=short06&hairColor=b58143&skinColor=f2d3b1&eyebrows=variant01&mouth=variant01',
+      PAUL_REGRET:      'hair=short14&hairColor=2c1b18&skinColor=d99b66&eyebrows=variant10&mouth=variant09',
+      PEDRO_RAMIREZ:    'hair=short09&hairColor=0e0e0e&skinColor=c68642&eyebrows=variant07&mouth=variant12',
+      ROSE_DOOLAN:      'hair=long08&hairColor=a55728&skinColor=f2d3b1&eyebrows=variant04&mouth=variant03',
+      SID_KETCHUM:      'hair=short03&hairColor=1b1b1b&skinColor=ecad80&eyebrows=variant09&mouth=variant07',
+      SLAB_THE_KILLER:  'hair=short16&hairColor=0e0e0e&skinColor=d99b66&eyebrows=variant12&mouth=variant14',
+      SUZY_LAFAYETTE:   'hair=long18&hairColor=6a4e35&skinColor=f2d3b1&eyebrows=variant02&mouth=variant01',
+      VULTURE_SAM:      'hair=short19&hairColor=9e9e9e&skinColor=d99b66&eyebrows=variant11&mouth=variant13',
+      WILLY_THE_KID:    'hair=short05&hairColor=8d5524&skinColor=f2d3b1&eyebrows=variant05&mouth=variant06',
+      APACHE_KID:       'hair=long06&hairColor=0e0e0e&skinColor=b87333&eyebrows=variant08&mouth=variant07',
+      BELLE_STAR:       'hair=long12&hairColor=2c1b18&skinColor=f2d3b1&eyebrows=variant06&mouth=variant04',
+      BILL_NOFACE:      'hair=short15&hairColor=4a3728&skinColor=d99b66&eyebrows=variant10&mouth=variant12',
+      CHUCK_WENGAM:     'hair=short07&hairColor=562306&skinColor=ecad80&eyebrows=variant04&mouth=variant08',
+      DOC_HOLIDAY:      'hair=short01&hairColor=6a4e35&skinColor=f2d3b1&eyebrows=variant03&mouth=variant02',
+      ELENA_FUENTE:     'hair=long16&hairColor=0e0e0e&skinColor=ecad80&eyebrows=variant02&mouth=variant01',
+      GREG_DIGGER:      'hair=short18&hairColor=7a7a7a&skinColor=d99b66&eyebrows=variant11&mouth=variant09',
+      HERB_HUNTER:      'hair=short11&hairColor=3c1e0c&skinColor=ecad80&eyebrows=variant07&mouth=variant05',
+      JOSE_DELGADO:     'hair=short08&hairColor=1b1b1b&skinColor=c68642&eyebrows=variant06&mouth=variant06',
+      MOLLY_STARK:      'hair=long10&hairColor=b58143&skinColor=f2d3b1&eyebrows=variant01&mouth=variant03',
+      PAT_BRENNAN:      'hair=short04&hairColor=8d5524&skinColor=f2d3b1&eyebrows=variant05&mouth=variant07',
+      PIXIE_PETE:       'hair=short06&hairColor=d4a056&skinColor=f2d3b1&eyebrows=variant02&mouth=variant01',
+      SEAN_MALLORY:     'hair=short13&hairColor=562306&skinColor=ecad80&eyebrows=variant08&mouth=variant04',
+      TEQUILA_JOE:      'hair=short10&hairColor=0e0e0e&skinColor=c68642&eyebrows=variant09&mouth=variant06',
+      VERA_CUSTER:      'hair=long15&hairColor=a55728&skinColor=f2d3b1&eyebrows=variant04&mouth=variant02'
+    };
+
+    function getBangCharPortraitUrl(charObj) {
+      if (!charObj) return '';
+      const rawId = String(charObj.id || '').replace(/^LEG_/, '');
+      const isLegend = !!charObj.isLegendCard || String(charObj.id || '').startsWith('LEG_');
+      const bg = isLegend ? 'facc15' : 'dfc59b';
+      const traits = BANG_CHAR_TRAITS[rawId] ? `&${BANG_CHAR_TRAITS[rawId]}` : '';
+      return `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent('BangOfficial_' + rawId)}&backgroundColor=${bg}&radius=14${traits}`;
+    }
+
     function renderCharArt(charObj, sizeCls = 'w-9 h-9') {
       if (!charObj) return '';
-      const seed = encodeURIComponent(`BangWest_${charObj.id || charObj.name}`);
       const isLegend = !!charObj.isLegendCard || String(charObj.id || '').startsWith('LEG_');
-      const bg = isLegend ? 'fde68a' : 'e7d3b0';
-      const url = `https://api.dicebear.com/9.x/adventurer/svg?seed=${seed}&backgroundColor=${bg}&radius=16`;
+      const url = getBangCharPortraitUrl(charObj);
       const lBadge = isLegend ? '<span class="absolute -top-1 -left-1 px-1 rounded bg-yellow-400 text-stone-950 font-black text-[9px] leading-tight shadow border border-amber-700">L</span>' : '';
-      return `<div class="relative inline-block ${isLegend ? 'legend-gold-border rounded-md' : ''}"><img src="${url}" alt="${escapeHtml(charObj.name || '')}" loading="lazy" class="${sizeCls} mx-auto rounded-md object-cover border border-amber-900/40 shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${charObj.icon || '🤠'}</span>${lBadge}</div>`;
+      return `<div class="relative inline-block ${isLegend ? 'legend-gold-border rounded-md' : ''}"><img src="${url}" alt="${escapeHtml(charObj.name || '')}" loading="lazy" class="${sizeCls} mx-auto rounded-md object-cover border border-amber-900/60 shadow-sm select-none pointer-events-none" />${lBadge}</div>`;
     }
 
     function renderPlayerCharArt(player, sizeCls = 'w-8 h-8') {
@@ -5022,10 +5075,10 @@
               </div>
             </div>
             <div class="grid grid-cols-4 gap-1.5 flex-1">
-              <div id="p-slot-role-${idx}" onclick="event.stopPropagation(); zoomPlayerSlot(${idx}, 'role');" class="rounded-lg overflow-hidden cursor-pointer"></div>
-              <div id="p-slot-char-${idx}" onclick="event.stopPropagation(); zoomPlayerSlot(${idx}, 'char');" class="rounded-lg overflow-hidden cursor-pointer"></div>
-              <div id="p-slot-weapon-${idx}" onclick="event.stopPropagation(); zoomPlayerSlot(${idx}, 'weapon');" class="rounded-lg overflow-hidden cursor-pointer"></div>
-              <div id="p-slot-front-${idx}" onclick="event.stopPropagation(); zoomPlayerSlot(${idx}, 'front');" class="rounded-lg overflow-hidden cursor-pointer"></div>
+              <div id="p-slot-role-${idx}" onclick="zoomPlayerSlot(${idx}, 'role', event);" class="rounded-lg overflow-hidden cursor-pointer"></div>
+              <div id="p-slot-char-${idx}" onclick="zoomPlayerSlot(${idx}, 'char', event);" class="rounded-lg overflow-hidden cursor-pointer"></div>
+              <div id="p-slot-weapon-${idx}" onclick="zoomPlayerSlot(${idx}, 'weapon', event);" class="rounded-lg overflow-hidden cursor-pointer"></div>
+              <div id="p-slot-front-${idx}" onclick="zoomPlayerSlot(${idx}, 'front', event);" class="rounded-lg overflow-hidden cursor-pointer"></div>
             </div>
           </div>
         `;
@@ -5087,8 +5140,9 @@
       document.getElementById('modal-mini-rules')?.classList.add('hidden');
     }
 
-    function zoomPlayerSlot(seatIdx, slotType) {
+    function zoomPlayerSlot(seatIdx, slotType, ev = null) {
       if (G.selectionMode === 'target') return;
+      if (ev) ev.stopPropagation();
       const p = G.players[seatIdx];
       if (!p) return;
       if (slotType === 'role') {
@@ -5377,8 +5431,15 @@
           : `<div class="w-full h-full rounded-lg border border-dashed border-amber-900/45 bg-amber-950/15 flex flex-col items-center justify-center text-center p-1"><span class="text-[8.5px] font-bold text-amber-950/65">전면 특수</span><span class="text-[8px] text-amber-950/55">없음</span></div>`;
 
         const card = document.createElement('div');
-        card.className = `parchment-board overview-board-card h-[168px] ${p.frame || ''} ${isActiveTurn ? 'active-turn' : ''} ${!p.isAlive ? 'opacity-60 grayscale' : ''}`;
-        card.onclick = () => closeOverviewGrid('focus', idx);
+        const isTargetValid = G.selectionMode === 'target' && G._validTargetSeatIds && G._validTargetSeatIds.has(idx);
+        card.className = `parchment-board overview-board-card h-[168px] ${p.frame || ''} ${isActiveTurn ? 'active-turn' : ''} ${!p.isAlive ? 'opacity-60 grayscale' : ''} ${isTargetValid ? 'target-highlight ring-4 ring-amber-400 cursor-pointer' : (G.selectionMode === 'target' ? 'opacity-50' : '')}`;
+        card.onclick = () => {
+          if (G.selectionMode === 'target') {
+            if (isTargetValid && typeof G._onSelectTargetSeat === 'function') G._onSelectTargetSeat(idx);
+            return;
+          }
+          closeOverviewGrid('focus', idx);
+        };
         card.innerHTML = `
           <div class="flex items-center justify-between gap-1 mb-1 px-0.5">
             <div class="flex items-center gap-1 min-w-0">
@@ -6803,27 +6864,37 @@
     async function selectTargetPlayer(attacker, card, isEffectiveBang = false) {
       const prevCam = G.cameraMode;
       G.selectionMode = 'target';
-      setCameraMode('overview');
+      G._validTargetSeatIds = new Set();
       return new Promise((resolve) => {
         let validCount = 0;
+        const finishTarget = (chosenPlayer) => {
+          G._onSelectTargetSeat = null;
+          G._validTargetSeatIds = null;
+          clearTargetHighlights();
+          G.selectionMode = null;
+          document.getElementById('overview-grid-overlay')?.classList.add('hidden');
+          setCameraMode(prevCam);
+          resolve(chosenPlayer);
+        };
+        G._onSelectTargetSeat = (seatId) => {
+          const targetP = G.players[seatId];
+          if (targetP && G._validTargetSeatIds?.has(seatId)) finishTarget(targetP);
+        };
+
         G.players.forEach(p => {
           const valid = isValidTargetForCard(attacker, p, card, isEffectiveBang);
           if (!valid && p.id !== attacker.id && p.isAlive && hasChar(p, 'PAUL_REGRET') && !p.abilityRevealed && (isEffectiveBang || card.code === 'PANIC')) {
             p.abilityRevealed = true;
-            logBattle(`🐎 폴 리그렛 능력 공개! (상대가 볼 때 거리 +1)`);
+            logBattle(`폴 리그레트 능력 공개 (상대가 볼 때 거리 +1)`);
           }
           if (valid) {
             validCount++;
+            G._validTargetSeatIds.add(p.id);
             const board = document.getElementById(`player-board-${p.id}`);
             if (board) {
               delete board.dataset.hint;
               board.classList.add('target-highlight');
-              board.onclick = () => {
-                clearTargetHighlights();
-                G.selectionMode = null;
-                setCameraMode(prevCam);
-                resolve(p);
-              };
+              board.onclick = () => finishTarget(p);
             }
           } else if (p.isAlive && p.id !== attacker.id) {
             const board = document.getElementById(`player-board-${p.id}`);
@@ -6846,21 +6917,19 @@
         });
 
         if (validCount === 0) {
+          G._onSelectTargetSeat = null;
+          G._validTargetSeatIds = null;
           G.selectionMode = null;
           setCameraMode(prevCam);
           showToast('사거리나 조건에 맞는 유효한 대상이 없습니다.');
           resolve(null);
           return;
         }
+        setCameraMode('overview');
         const banner = document.getElementById('target-select-banner');
-        document.getElementById('target-select-text').innerText = `🎯 [${card.name}] 대상을 클릭하여 선택하세요.`;
+        document.getElementById('target-select-text').innerText = `[${card.name}] 대상을 클릭하여 선택하십시오.`;
         banner.classList.remove('hidden');
-        document.getElementById('btn-cancel-target').onclick = () => {
-          clearTargetHighlights();
-          G.selectionMode = null;
-          setCameraMode(prevCam);
-          resolve(null);
-        };
+        document.getElementById('btn-cancel-target').onclick = () => finishTarget(null);
       });
     }
 
@@ -9718,6 +9787,28 @@
       return byName >= 0 ? byName : G.mySeatIndex;
     }
 
+    const CUSTOM_WESTERN_EMOTES = {
+      sheriff:  '<svg viewBox="0 0 36 36" class="w-9 h-9 mx-auto"><polygon points="18,3 22,12 32,13 24.5,20 26.5,30 18,25 9.5,30 11.5,20 4,13 14,12" fill="#facc15" stroke="#78350f" stroke-width="2"/><circle cx="18" cy="17" r="3" fill="#fef08a"/></svg>',
+      revolver: '<svg viewBox="0 0 36 36" class="w-9 h-9 mx-auto"><rect x="6" y="12" width="18" height="5" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/><circle cx="22" cy="16" r="4" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/><path d="M24 18 L30 28 L25 30 L20 20 Z" fill="#92400e" stroke="#451a03" stroke-width="2"/></svg>',
+      laugh:    '<svg viewBox="0 0 36 36" class="w-9 h-9 mx-auto"><circle cx="18" cy="18" r="14" fill="#fbbf24" stroke="#78350f" stroke-width="2"/><path d="M11 15 L15 13 L11 11" fill="none" stroke="#451a03" stroke-width="2" stroke-linecap="round"/><path d="M25 15 L21 13 L25 11" fill="none" stroke="#451a03" stroke-width="2" stroke-linecap="round"/><path d="M10 21 Q18 30 26 21 Z" fill="#991b1b" stroke="#451a03" stroke-width="1.8"/></svg>',
+      shock:    '<svg viewBox="0 0 36 36" class="w-9 h-9 mx-auto"><circle cx="18" cy="18" r="14" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/><circle cx="13" cy="14" r="2.5" fill="#fff"/><circle cx="23" cy="14" r="2.5" fill="#fff"/><ellipse cx="18" cy="24" rx="4" ry="5" fill="#0f172a"/></svg>',
+      angry:    '<svg viewBox="0 0 36 36" class="w-9 h-9 mx-auto"><circle cx="18" cy="18" r="14" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/><line x1="10" y1="12" x2="16" y2="15" stroke="#450a0a" stroke-width="2.5"/><line x1="26" y1="12" x2="20" y2="15" stroke="#450a0a" stroke-width="2.5"/><path d="M12 25 Q18 20 24 25" fill="none" stroke="#450a0a" stroke-width="2.5" stroke-linecap="round"/></svg>',
+      mug:      '<svg viewBox="0 0 36 36" class="w-9 h-9 mx-auto"><rect x="8" y="12" width="16" height="19" rx="3" fill="#f59e0b" stroke="#78350f" stroke-width="2"/><path d="M24 15 H29 V25 H24" fill="none" stroke="#78350f" stroke-width="2.5"/><path d="M7 12 Q11 6 16 9 Q21 6 25 12 Z" fill="#fefce8"/></svg>',
+      skull:    '<svg viewBox="0 0 36 36" class="w-9 h-9 mx-auto"><path d="M9 17 A9 9 0 1 1 27 17 V24 H23 V28 H13 V24 H9 Z" fill="#f5f5f4" stroke="#292524" stroke-width="2"/><circle cx="14" cy="17" r="2.5" fill="#1c1917"/><circle cx="22" cy="17" r="2.5" fill="#1c1917"/></svg>',
+      thumb:    '<svg viewBox="0 0 36 36" class="w-9 h-9 mx-auto"><path d="M13 16 L17 6 C19 6 20 8 19 13 H28 C30 13 30 16 29 19 L27 27 C26 29 24 30 22 30 H13 Z" fill="#4ade80" stroke="#14532d" stroke-width="2"/><rect x="6" y="16" width="7" height="14" rx="2" fill="#166534"/></svg>',
+      dynamite: '<svg viewBox="0 0 36 36" class="w-9 h-9 mx-auto"><rect x="11" y="12" width="14" height="20" rx="2" fill="#dc2626" stroke="#450a0a" stroke-width="2"/><line x1="18" y1="12" x2="22" y2="5" stroke="#fde047" stroke-width="2.5"/><circle cx="23" cy="5" r="3" fill="#f97316"/></svg>',
+      gold:     '<svg viewBox="0 0 36 36" class="w-9 h-9 mx-auto"><polygon points="6,26 11,12 25,12 30,26" fill="#facc15" stroke="#854d0e" stroke-width="2"/><polygon points="11,12 18,16 25,12" fill="#fef9c3"/></svg>'
+    };
+
+    function renderCustomEmoteHtml(text) {
+      const s = String(text || '');
+      if (s.startsWith('SVG:')) {
+        const key = s.slice(4);
+        if (CUSTOM_WESTERN_EMOTES[key]) return CUSTOM_WESTERN_EMOTES[key];
+      }
+      return escapeHtml(s);
+    }
+
     function spawnChatBubble(msg) {
       if (document.getElementById('screen-game').classList.contains('hidden')) return;
       if (msg.isSpectator || msg.seat < 0) return;
@@ -9762,7 +9853,7 @@
         bubble.innerHTML = isEmote
           ? `<div class="px-3.5 py-2 rounded-2xl border-2 ${borderCls} shadow-2xl text-center">
                <div class="text-[10px] font-bold text-amber-300 leading-none mb-1">${safeName}</div>
-               <div class="text-3xl leading-none">${safeText}</div>
+               <div class="flex items-center justify-center leading-none">${renderCustomEmoteHtml(msg.text)}</div>
              </div>`
           : `<div class="max-w-[220px] px-3.5 py-2 rounded-2xl border-2 ${borderCls} shadow-2xl">
                <div class="text-[10px] font-black text-amber-300 mb-0.5">${safeName}</div>
@@ -10771,6 +10862,11 @@
     function getEquippedAvatarImg() {
       const id = Account.user?.equipped?.avatar || 'default';
       if (id === 'custom_gallery' && Account.user?.customAvatarUrl) return Account.user.customAvatarUrl;
+      if (id.startsWith('master_')) {
+        const cid = id.slice(7);
+        const ch = getAllPlayableCharacters().find(c => c.id === cid);
+        if (ch) return getBangCharPortraitUrl({ ...ch, isLegendCard: true });
+      }
       return COSMETIC_CATALOG.avatar.find(x => x.id === id)?.img || COSMETIC_CATALOG.avatar[0].img;
     }
 
@@ -10811,9 +10907,81 @@
       reader.readAsDataURL(file);
     }
 
-    function renderAvatarImgHtml(imgUrl, fallbackIcon = '🤠', sizeCls = 'w-full h-full') {
-      if (!imgUrl) return `<span>${fallbackIcon}</span>`;
-      return `<img src="${imgUrl}" alt="avatar" loading="lazy" class="${sizeCls} rounded-full object-cover select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none">${fallbackIcon}</span>`;
+    // Custom SVG Rank 1 / 2 / 3 Profile Frames (Faithful to uploaded Gold / Silver / Bronze designs + Light Sweep)
+    function renderRankFrameSvg(rankPos) {
+      if (rankPos === 1) {
+        return `<div class="rank-frame-shine"></div><svg viewBox="0 0 120 120" class="rank-frame-svg" aria-hidden="true">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#451a03" stroke-width="14"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="url(#g1)" stroke-width="10"/>
+          <circle cx="60" cy="60" r="41" fill="none" stroke="#fef9c3" stroke-width="1.4" stroke-dasharray="6 4"/>
+          <polygon points="60,2 65,14 78,15 68,23 71,35 60,28 49,35 52,23 42,15 55,14" fill="url(#g1)" stroke="#451a03" stroke-width="2.5"/>
+          <circle cx="60" cy="2" r="2.2" fill="#fef08a"/><circle cx="78" cy="15" r="2.2" fill="#fef08a"/><circle cx="42" cy="15" r="2.2" fill="#fef08a"/>
+          <g transform="translate(22,82) rotate(-28)"><rect x="0" y="6" width="28" height="6" rx="2" fill="#facc15" stroke="#451a03" stroke-width="2"/><path d="M4 11 L-5 24 L4 26 L12 13 Z" fill="#92400e" stroke="#451a03" stroke-width="2"/></g>
+          <g transform="translate(98,82) scale(-1,1) rotate(-28)"><rect x="0" y="6" width="28" height="6" rx="2" fill="#facc15" stroke="#451a03" stroke-width="2"/><path d="M4 11 L-5 24 L4 26 L12 13 Z" fill="#92400e" stroke="#451a03" stroke-width="2"/></g>
+        </svg>`;
+      }
+      if (rankPos === 2) {
+        return `<div class="rank-frame-shine"></div><svg viewBox="0 0 120 120" class="rank-frame-svg" aria-hidden="true">
+          <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="47" fill="none" stroke="#78350f" stroke-width="13"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="url(#g2)" stroke-width="8.5"/>
+          <path d="M32 21 Q60 9 88 21 L84 31 Q60 21 36 31 Z" fill="url(#g2)" stroke="#1e293b" stroke-width="2.2"/>
+          <polygon points="12,50 15,57 22,58 17,63 18,70 12,66 6,70 7,63 2,58 9,57" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/>
+          <polygon points="108,50 111,57 118,58 113,63 114,70 108,66 102,70 103,63 98,58 105,57" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/>
+          <path d="M47 93 C44 110 76 110 73 93" fill="none" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
+          <path d="M47 93 C44 110 76 110 73 93" fill="none" stroke="url(#g2)" stroke-width="5.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (rankPos === 3) {
+        return `<div class="rank-frame-shine"></div><svg viewBox="0 0 120 120" class="rank-frame-svg" aria-hidden="true">
+          <defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fdba74"/><stop offset="50%" stop-color="#c2410c"/><stop offset="100%" stop-color="#431407"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#291205" stroke-width="14"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="url(#g3)" stroke-width="9.5"/>
+          <circle cx="60" cy="60" r="41" fill="none" stroke="#9a3412" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M41 21 Q60 14 79 21 Q74 27 60 27 Q46 27 41 21 Z" fill="#9a3412" stroke="#291205" stroke-width="2"/>
+          <path d="M49 20 L53 8 Q60 11 67 8 L71 20 Z" fill="#c2410c" stroke="#291205" stroke-width="2"/>
+          <polygon points="90,10 95,21 107,22 98,30 100,42 90,36 80,42 82,30 73,22 85,21" fill="url(#g3)" stroke="#291205" stroke-width="2.2"/>
+          <circle cx="50" cy="105" r="2.6" fill="#fdba74" stroke="#291205" stroke-width="1.2"/>
+          <circle cx="60" cy="107" r="3.4" fill="#fdba74" stroke="#291205" stroke-width="1.2"/>
+          <circle cx="70" cy="105" r="2.6" fill="#fdba74" stroke="#291205" stroke-width="1.2"/>
+        </svg>`;
+      }
+      return '';
+    }
+
+    async function verifyTopRankFrameOnConnect() {
+      if (!Account.user || !Net.online || !Net.db) return;
+      try {
+        const q = query(collection(Net.db, APP_COL), where('_isAccount', '==', true));
+        const snap = await getDocs(q);
+        const all = [];
+        snap.forEach(d => {
+          const v = d.data();
+          if (v && v.username) all.push({ id: d.id, score: v.score || 0 });
+        });
+        all.sort((a, b) => b.score - a.score);
+        const myIdx = all.findIndex(x => x.id === `acc2_${Account.user.id}` || x.id === Account.user.id);
+        const newRank = (myIdx >= 0 && myIdx < 3) ? (myIdx + 1) : 0;
+        Account.user.topRankPos = newRank;
+        const eqFrame = Account.user.equipped?.frame || 'default';
+        const heldRankFrame = eqFrame === 'rank1' ? 1 : (eqFrame === 'rank2' ? 2 : (eqFrame === 'rank3' ? 3 : 0));
+        if (heldRankFrame > 0 && heldRankFrame !== newRank) {
+          Account.user.equipped.frame = 'default';
+          await saveAccountToCloud();
+          showToast(`순위가 변동되어 기존 ${heldRankFrame}등 전용 프로필 테두리가 자동 해제되었습니다.`);
+        }
+        updateAuthUI();
+      } catch (e) {}
+    }
+
+    function renderAvatarImgHtml(imgUrl, fallbackIcon = '', sizeCls = 'w-full h-full', rankPos = 0) {
+      const rankSvg = rankPos >= 1 && rankPos <= 3 ? renderRankFrameSvg(rankPos) : '';
+      const imgTag = imgUrl
+        ? `<img src="${imgUrl}" alt="avatar" loading="lazy" class="${sizeCls} rounded-full object-cover select-none pointer-events-none" />`
+        : `<span class="text-xs font-black text-amber-200">${escapeHtml(fallbackIcon || 'P')}</span>`;
+      if (!rankSvg) return imgTag;
+      return `<div class="rank-frame-wrap ${sizeCls}">${imgTag}${rankSvg}</div>`;
     }
 
     function getEquippedFrameClass() {
@@ -10902,9 +11070,10 @@
 
       if (box) box.className = `w-full max-w-xs rounded-3xl border-4 p-5 text-center shadow-2xl relative ${bgCls} ${cfCls}`;
       if (av) {
-        av.className = `w-24 h-24 mx-auto rounded-full border-4 ${afCls} flex items-center justify-center text-5xl bg-stone-900/90 shadow-lg overflow-hidden`;
+        const rPos = p.rankPos || 0;
+        av.className = `w-24 h-24 mx-auto rounded-full ${rPos ? 'overflow-visible' : `border-4 ${afCls} overflow-hidden`} flex items-center justify-center text-5xl bg-stone-900/90 shadow-lg`;
         const avImg = p.avatarImg || (p.avatar === '🤖' ? 'https://api.dicebear.com/9.x/bottts/svg?seed=BangAI&backgroundColor=d1fae5' : COSMETIC_CATALOG.avatar[0].img);
-        av.innerHTML = renderAvatarImgHtml(avImg, p.avatar || '🤠', 'w-full h-full');
+        av.innerHTML = renderAvatarImgHtml(avImg, p.name?.[0] || 'P', 'w-full h-full', rPos);
       }
       if (nameEl) nameEl.innerText = p.name || '총잡이';
       if (subEl) subEl.innerText = p.isGuest ? '🌵 게스트 (기록 미저장)' : `🏆 ${p.score || 0}점 · 💎 ${p.points || 0}P`;
@@ -11039,8 +11208,9 @@
         if (btn) btn.innerText = `${av} ${Account.user.username}`;
         if (nickInput && !nickInput.value.trim()) nickInput.value = Account.user.username;
         if (miniAv) {
-          miniAv.innerHTML = renderAvatarImgHtml(avImg, av, 'w-full h-full');
-          miniAv.className = `w-10 h-10 rounded-full border-2 ${frameCls} bg-stone-950 flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden`;
+          const rPos = Account.user.topRankPos || 0;
+          miniAv.innerHTML = renderAvatarImgHtml(avImg, Account.user.username?.[0] || 'P', 'w-full h-full', rPos);
+          miniAv.className = `w-10 h-10 rounded-full ${rPos ? 'overflow-visible' : `border-2 ${frameCls} overflow-hidden`} bg-stone-950 flex items-center justify-center text-2xl flex-shrink-0`;
         }
         if (miniName) miniName.innerText = Account.user.username;
         if (miniScore) miniScore.innerText = `🏆 ${Account.user.score || 0}점`;
@@ -12143,6 +12313,13 @@
       return user.dailyMissions;
     }
 
+    const CHAR_MASTERY_TIERS = [
+      { key: 'novice', label: '초보', wins: 5,   reward: 30,  color: 'text-emerald-300 border-emerald-500/60' },
+      { key: 'mid',    label: '중수', wins: 20,  reward: 80,  color: 'text-sky-300 border-sky-500/60' },
+      { key: 'high',   label: '고수', wins: 50,  reward: 180, color: 'text-purple-300 border-purple-500/60' },
+      { key: 'master', label: '달인', wins: 100, reward: 350, color: 'text-yellow-300 border-yellow-400' }
+    ];
+
     function updateMissionsAndAchievementsAfterMatch(title, myRankObj) {
       if (!Account.user || !myRankObj) return;
       const dm = ensureDailyMissions(Account.user);
@@ -12157,14 +12334,49 @@
         if (!def) return;
         Account.user.achievements.push(id);
         Account.user.points = (Account.user.points || 0) + def.reward;
-        showToast(`🏅 업적 달성! [${def.title}] +${def.reward}P 획득!`);
+        showToast(`업적 달성! [${def.title}] +${def.reward}P 획득`);
       };
 
-      if (myRankObj.rank === 1) grantAch('first_win');
+      if (myRankObj.rank === 1) {
+        grantAch('first_win');
+        // Character Mastery win counter (5 / 20 / 50 / 100 -> Master exclusive character avatar!)
+        const rawCharId = String(myRankObj.player?.character?.id || '').replace(/^LEG_/, '');
+        if (rawCharId) {
+          Account.user.charWins = Account.user.charWins || {};
+          Account.user.charWins[rawCharId] = (Account.user.charWins[rawCharId] || 0) + 1;
+          const cnt = Account.user.charWins[rawCharId];
+          CHAR_MASTERY_TIERS.forEach(tier => {
+            const mKey = `mastery_${rawCharId}_${tier.key}`;
+            if (cnt >= tier.wins && !Account.user.achievements.includes(mKey)) {
+              Account.user.achievements.push(mKey);
+              Account.user.points = (Account.user.points || 0) + tier.reward;
+              if (tier.key === 'master') {
+                Account.user.ownedItems = Array.isArray(Account.user.ownedItems) ? Account.user.ownedItems : [];
+                const avKey = `avatar:master_${rawCharId}`;
+                if (!Account.user.ownedItems.includes(avKey)) Account.user.ownedItems.push(avKey);
+                showToast(`[${myRankObj.player.character.name}] 달인(100승) 달성! 전용 캐릭터 프로필 +350P 획득!`);
+              } else {
+                showToast(`[${myRankObj.player.character.name}] ${tier.label}(${tier.wins}승) 달성! +${tier.reward}P 획득!`);
+              }
+            }
+          });
+        }
+      }
       if (myRankObj.rank === 1 && title.includes('배신자') && myRankObj.player?.role?.id === 'RENEGADE') grantAch('renegade_win');
       if (st.survivedDynamite) grantAch('dynamite_survivor');
       if ((st.hits || 0) >= 5) grantAch('sharpshooter_5');
       if ((st.dodges || 0) >= 4) grantAch('dodge_master_4');
+      if ((st.heals || 0) >= 6) grantAch('beer_baron_5');
+      if ((Account.user.wins || 0) >= 10) grantAch('grand_champion_10');
+    }
+
+    async function equipMasterCharAvatar(charId) {
+      if (!Account.user) return;
+      Account.user.equipped = Account.user.equipped || {};
+      Account.user.equipped.avatar = `master_${charId}`;
+      await saveAccountToCloud();
+      updateAuthUI();
+      showToast('달인 전용 캐릭터 프로필이 장착되었습니다.');
     }
 
     let _missionsTab = 'daily';
@@ -12178,14 +12390,20 @@
     function switchMissionsTab(tab) {
       _missionsTab = tab;
       const isDaily = tab === 'daily';
+      const isAch = tab === 'ach';
+      const isMastery = tab === 'mastery';
       const t1 = document.getElementById('mis-tab-daily');
       const t2 = document.getElementById('mis-tab-ach');
-      if (t1) t1.className = isDaily ? 'py-2 rounded-xl text-xs font-black bg-emerald-500 text-stone-950' : 'py-2 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700';
-      if (t2) t2.className = !isDaily ? 'py-2 rounded-xl text-xs font-black bg-emerald-500 text-stone-950' : 'py-2 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700';
+      const t3 = document.getElementById('mis-tab-mastery');
+      const activeCls = 'py-2 rounded-xl text-xs font-black bg-emerald-500 text-stone-950';
+      const idleCls = 'py-2 rounded-xl text-xs font-bold bg-stone-900 text-stone-300 border border-stone-700';
+      if (t1) t1.className = isDaily ? activeCls : idleCls;
+      if (t2) t2.className = isAch ? activeCls : idleCls;
+      if (t3) t3.className = isMastery ? activeCls : idleCls;
       const body = document.getElementById('missions-body');
       if (!body) return;
       if (!Account.user) {
-        body.innerHTML = '<div class="text-center text-stone-400 py-8">로그인하면 일일 미션과 업적 보상을 받을 수 있습니다.</div>';
+        body.innerHTML = '<div class="text-center text-stone-400 py-8">로그인하면 일일 미션, 업적, 인물 마스터리 보상을 받을 수 있습니다.</div>';
         return;
       }
       const dm = ensureDailyMissions(Account.user);
@@ -12206,6 +12424,30 @@
               </button>
             </div>`;
         }).join('');
+      } else if (isMastery) {
+        const allChars = [...BASE_CHARACTERS, ...DODGE_CITY_CHARACTERS, ...SHADOW_VALLEY_CHARACTERS, ...WILD_WEST_SHOW_CHARACTERS, ...GOLD_RUSH_CHARACTERS];
+        const cw = Account.user.charWins || {};
+        body.innerHTML = `<div class="text-[11px] text-amber-200/90 bg-stone-900/90 border border-amber-800/60 rounded-xl px-3 py-2 mb-2">각 인물카드로 승리하여 <strong>초보(5승) · 중수(20승) · 고수(50승) · 달인(100승)</strong>을 달성하십시오. <strong>달인 달성 시 전용 캐릭터 프로필</strong>을 획득합니다.</div>` +
+          allChars.map(ch => {
+            const wins = cw[ch.id] || 0;
+            const nextTier = CHAR_MASTERY_TIERS.find(t => wins < t.wins) || CHAR_MASTERY_TIERS[3];
+            const pct = Math.min(100, Math.round((wins / nextTier.wins) * 100));
+            const isMaster = wins >= 100;
+            const tierBadges = CHAR_MASTERY_TIERS.map(t => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-black ${wins >= t.wins ? 'bg-amber-500/20 ' + t.color : 'bg-stone-950 border-stone-800 text-stone-600'}">${t.label} ${t.wins}</span>`).join(' ');
+            return `
+              <div class="bg-stone-900 border ${isMaster ? 'border-yellow-400' : 'border-stone-800'} rounded-xl p-2.5 flex items-center gap-2.5">
+                <div class="flex-shrink-0">${renderCharArt(ch, 'w-11 h-11')}</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-black text-amber-100 truncate">${ch.name}</span>
+                    <span class="text-[11px] font-black text-emerald-300">${wins}승</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1 mt-1">${tierBadges}</div>
+                  <div class="w-full h-1.5 bg-stone-950 rounded-full overflow-hidden mt-1.5"><div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width:${pct}%"></div></div>
+                </div>
+                ${isMaster ? `<button type="button" onclick="equipMasterCharAvatar('${ch.id}')" class="px-2.5 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-stone-950 font-black text-[10px] whitespace-nowrap">달인 프로필 장착</button>` : ''}
+              </div>`;
+          }).join('');
       } else {
         body.innerHTML = ACHIEVEMENTS_DEF.map(a => {
           const unlocked = Account.user.achievements.includes(a.id);
@@ -12216,7 +12458,7 @@
                 <div class="text-[11px] text-stone-400 mt-0.5">${a.desc}</div>
               </div>
               <span class="px-2.5 py-1 rounded-lg text-[11px] font-black whitespace-nowrap ${unlocked ? 'bg-amber-500 text-stone-950' : 'bg-stone-800 text-fuchsia-300'}">
-                ${unlocked ? '✅ 달성' : `+${a.reward}P`}
+                ${unlocked ? '달성' : `+${a.reward}P`}
               </span>
             </div>`;
         }).join('');
@@ -12238,6 +12480,7 @@
 
     // Expose inline HTML onclick/oninput/onchange handlers from ES module scope
     Object.assign(window, {
+      equipMasterCharAvatar,
       setAppLanguage,
       exchangeBeerForGold,
       openLegendsFeatsModal,
@@ -12379,10 +12622,11 @@
     });
 
     if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', () => { bootApp(); checkAutoResumeRoundOnLoad(); });
+      window.addEventListener('DOMContentLoaded', () => { bootApp(); checkAutoResumeRoundOnLoad(); setTimeout(verifyTopRankFrameOnConnect, 1800); });
     } else {
       bootApp();
       checkAutoResumeRoundOnLoad();
+      setTimeout(verifyTopRankFrameOnConnect, 1800);
     }
   </script>
 </body>

@@ -221,12 +221,12 @@
       filter: brightness(1.1);
     }
 
-    /* Authentic BANG! Card Styling (Brown, Blue & Dodge City Green) */
+    /* Authentic BANG! Card Styling (Wiki-Faithful Vintage Western Card Stock) */
     .bang-card {
-      background: #fdfbf7;
+      background: linear-gradient(160deg, #faf3e3 0%, #efe1c4 100%);
       border-radius: 10px;
       padding: 4px;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.58), inset 0 0 0 1px rgba(120, 53, 15, 0.35);
       color: #1c120c;
       position: relative;
       display: flex;
@@ -237,33 +237,66 @@
     .bang-card-inner {
       flex: 1;
       border-radius: 7px;
-      border: 2.5px solid #9a5b25;
-      background: linear-gradient(180deg, #fdf6e9 0%, #f5e6cc 100%);
+      border: 3px solid #8b4513;
+      box-shadow: inset 0 0 0 1px rgba(139, 69, 19, 0.38), inset 0 0 14px rgba(139, 69, 19, 0.14);
+      background: radial-gradient(circle at 50% 35%, #fef9ed 0%, #f5e5c4 75%, #e8cfa0 100%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 4px 5px;
       overflow: hidden;
     }
+    .bang-card-titlebar {
+      font-family: 'Rye', 'Noto Sans KR', serif;
+      border-bottom: 1.5px solid rgba(92, 45, 22, 0.38);
+      padding-bottom: 2px;
+      letter-spacing: -0.02em;
+    }
+    .bang-art-frame {
+      background: radial-gradient(circle at 50% 45%, rgba(255, 251, 235, 0.85) 0%, rgba(217, 185, 130, 0.45) 100%);
+      border: 1.5px solid rgba(107, 56, 20, 0.45);
+      border-radius: 6px;
+      box-shadow: inset 0 1px 4px rgba(69, 26, 3, 0.22);
+      padding: 2px 4px;
+    }
+    .bang-symbol-band {
+      background: rgba(92, 45, 22, 0.1);
+      border-top: 1px solid rgba(92, 45, 22, 0.22);
+      border-bottom: 1px solid rgba(92, 45, 22, 0.22);
+      border-radius: 4px;
+      padding: 1px 3px;
+    }
     .bang-card.card-blue .bang-card-inner {
-      border-color: #2563eb;
-      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #1d4ed8;
+      box-shadow: inset 0 0 0 1px rgba(29, 78, 216, 0.35), inset 0 0 14px rgba(37, 99, 235, 0.15);
+      background: radial-gradient(circle at 50% 35%, #f5f9ff 0%, #e0edff 75%, #c7dfff 100%);
     }
     .bang-card.card-green .bang-card-inner {
-      border-color: #16a34a;
-      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+      border-color: #15803d;
+      box-shadow: inset 0 0 0 1px rgba(21, 128, 61, 0.35), inset 0 0 14px rgba(22, 163, 74, 0.15);
+      background: radial-gradient(circle at 50% 35%, #f3fef6 0%, #dcfce7 75%, #bbf7d0 100%);
+    }
+    .bang-card.card-orange .bang-card-inner {
+      border-color: #c2410c;
+      box-shadow: inset 0 0 0 1px rgba(194, 65, 12, 0.4), inset 0 0 14px rgba(234, 88, 12, 0.18);
+      background: radial-gradient(circle at 50% 35%, #fff9f2 0%, #ffedd5 75%, #fed7aa 100%);
+    }
+    .bang-card.card-black .bang-card-inner {
+      border-color: #1c1917;
+      box-shadow: inset 0 0 0 1.5px #ca8a04, inset 0 0 14px rgba(28, 25, 23, 0.25);
+      background: radial-gradient(circle at 50% 35%, #f5f5f4 0%, #e7e5e4 75%, #d6d3d1 100%);
     }
     .bang-card.card-mythic .bang-card-inner {
       border-color: #c026d3;
-      border-width: 2.5px;
+      border-width: 3px;
       background: linear-gradient(160deg, #fdf4ff 0%, #f5d0fe 45%, #fef08a 100%);
       box-shadow: inset 0 0 12px rgba(192, 38, 211, 0.35);
     }
     .bang-card.card-char .bang-card-inner {
-      border-color: #78716c;
+      border-color: #78350f;
       border-style: double;
-      border-width: 3px;
-      background: linear-gradient(180deg, #fafaf5 0%, #ece7d5 100%);
+      border-width: 4px;
+      background: radial-gradient(circle at 50% 35%, #fdf8eb 0%, #efe0be 78%, #dfc38d 100%);
     }
     .bang-card.card-role-back .bang-card-inner {
       border-color: #b45309;
@@ -6061,23 +6094,26 @@
 
         const el = document.createElement('div');
         const isOrange = card.type === 'orange';
-        const typeCls = isMythic ? 'card-mythic' : (isOrange ? 'card-orange' : (isBlue ? 'card-blue' : (isGreen ? 'card-green' : '')));
+        const isBlack = !!card.isBlackEquip;
+        const typeCls = isMythic ? 'card-mythic' : (isBlack ? 'card-black' : (isOrange ? 'card-orange' : (isBlue ? 'card-blue' : (isGreen ? 'card-green' : ''))));
         el.className = `bang-card hand-card-item ${typeCls} ${isSel ? 'card-selected' : ''} ${isDiscSel ? 'discard-selected' : ''} ${isGlowing ? 'glow-playable' : ''} ${tutLocked ? 'opacity-35 grayscale pointer-events-none' : (playable ? '' : 'opacity-55 saturate-50')}`;
         el.draggable = canDrag;
 
         const isRedSuit = card.suit === '♥' || card.suit === '♦';
-        const typeLabel = isMythic ? '종결' : (isBlue ? '장비' : (isGreen ? '초록' : '액션'));
+        const typeLabel = isMythic ? '종결' : (isBlack ? '상점장비' : (isOrange ? '위험' : (isBlue ? '장비' : (isGreen ? '초록' : '액션'))));
+        const symbolTag = card.range ? `사거리 ${card.range}` : (isOrange ? '토큰 3' : (isGreen ? '다음 턴' : (card.code === 'BANG' ? '공격 -1' : (card.code === 'MISSED' || card.code === 'DODGE' ? '회피' : (card.code === 'BEER' ? '회복 +1' : typeLabel)))));
         el.innerHTML = `
           <div class="bang-card-inner justify-between">
-            <div class="flex items-center justify-between gap-0.5">
-              <span class="text-[11px] font-black leading-tight truncate text-stone-950">${card.name}</span>
-              ${card.range ? `<span class="w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] font-black flex items-center justify-center flex-shrink-0">${card.range}</span>` : ''}
+            <div class="bang-card-titlebar flex items-center justify-between gap-0.5">
+              <span class="text-[10.5px] font-black leading-tight truncate text-stone-950">${card.name}</span>
+              ${card.range ? `<span class="w-4 h-4 rounded-full bg-stone-900 border border-amber-400 text-amber-200 text-[9px] font-black flex items-center justify-center flex-shrink-0">${card.range}</span>` : ''}
             </div>
-            <div class="flex items-center justify-center my-0.5">${renderCardArt(card, 'w-10 h-10 sm:w-12 sm:h-12')}</div>
-            <div class="text-[9px] card-desc-text text-stone-800 text-center line-clamp-2 px-0.5">${highlightCardDesc(card.desc)}</div>
-            <div class="flex items-center justify-between border-t border-stone-900/15 pt-0.5 mt-0.5">
-              <span class="text-[10px] font-black ${isRedSuit ? 'text-red-600' : 'text-stone-950'}">${card.suit}${card.rank}</span>
-              <span class="text-[8.5px] font-bold text-stone-600">${typeLabel}</span>
+            <div class="bang-art-frame flex items-center justify-center my-0.5">${renderCardArt(card, 'w-10 h-10 sm:w-11 sm:h-11')}</div>
+            <div class="bang-symbol-band text-[8.5px] font-black text-amber-950 text-center truncate">${symbolTag}</div>
+            <div class="text-[8.5px] card-desc-text text-stone-800 text-center line-clamp-2 px-0.5 leading-tight">${highlightCardDesc(card.desc)}</div>
+            <div class="flex items-center justify-between border-t border-stone-900/20 pt-0.5 mt-0.5">
+              <span class="text-[10.5px] font-black ${isRedSuit ? 'text-red-700' : 'text-stone-950'}">${card.suit}${card.rank}</span>
+              <span class="text-[8px] font-bold text-stone-700">${typeLabel}</span>
             </div>
           </div>`;
 
@@ -11347,6 +11383,9 @@
       ],
       frame: [
         { id: 'default', name: '기본 테두리', cost: 0, cls: 'border-amber-900/70', preview: '기본 마호가니 테두리' },
+        { id: 'rank1', name: '1등 전용 황금 보안관 테두리', cost: 0, rankReq: 1, cls: 'border-yellow-300 ring-2 ring-yellow-400', preview: '랭킹 1위 전용 (황금 별 + 쌍권총 + 빛 효과)' },
+        { id: 'rank2', name: '2등 전용 백금 말발굽 테두리', cost: 0, rankReq: 2, cls: 'border-slate-200 ring-2 ring-sky-300', preview: '랭킹 1~2위 사용 가능 (은별 + 말발굽 + 빛 효과)' },
+        { id: 'rank3', name: '3등 전용 청동 카우보이 테두리', cost: 0, rankReq: 3, cls: 'border-orange-400 ring-2 ring-orange-500', preview: '랭킹 1~3위 사용 가능 (카우보이 모자 + 청동 별 + 빛 효과)' },
         { id: 'gold', name: '황금빛 테두리', cost: 60, cls: 'border-yellow-400 ring-2 ring-yellow-400/60', preview: '화려한 황금빛 프레임' },
         { id: 'emerald', name: '에메랄드 테두리', cost: 70, cls: 'border-emerald-400 ring-2 ring-emerald-400/60', preview: '빛나는 에메랄드 프레임' },
         { id: 'sky', name: '스카이 블루 테두리', cost: 70, cls: 'border-sky-400 ring-2 ring-sky-400/60', preview: '청량한 하늘빛 프레임' },
@@ -11500,26 +11539,50 @@
       return '';
     }
 
+    function isRankFrameAllowed(frameId, topRankPos) {
+      if (!topRankPos || topRankPos < 1 || topRankPos > 3) return false;
+      if (frameId === 'rank1') return topRankPos === 1;
+      if (frameId === 'rank2') return topRankPos <= 2;
+      if (frameId === 'rank3') return topRankPos <= 3;
+      return true;
+    }
+
+    function getActiveRankFramePos(equippedFrameId, topRankPos) {
+      const f = equippedFrameId || 'default';
+      if (f === 'rank1' && isRankFrameAllowed('rank1', topRankPos)) return 1;
+      if (f === 'rank2' && isRankFrameAllowed('rank2', topRankPos)) return 2;
+      if (f === 'rank3' && isRankFrameAllowed('rank3', topRankPos)) return 3;
+      if (f === 'default' && topRankPos >= 1 && topRankPos <= 3) return topRankPos;
+      return 0;
+    }
+
     async function verifyTopRankFrameOnConnect() {
-      if (!Account.user || !Net.online || !Net.db) return;
+      if (!Account.user) return;
       try {
-        const q = query(collection(Net.db, APP_COL), where('_isAccount', '==', true));
-        const snap = await getDocs(q);
-        const all = [];
-        snap.forEach(d => {
-          const v = d.data();
-          if (v && v.username) all.push({ id: d.id, score: v.score || 0 });
+        let list = [];
+        const seen = new Set();
+        if (Net.online && Net.db) {
+          try {
+            const snap = await getDocs(collection(Net.db, ACCOUNTS_COL));
+            snap.forEach(d => { const u = d.data(); if (u?.username && !seen.has(u.id)) { seen.add(u.id); list.push(u); } });
+          } catch (e) {}
+          try {
+            const snap2 = await getDocs(collection(Net.db, APP_COL));
+            snap2.forEach(d => { if (d.id.startsWith('acc2_')) { const u = d.data(); if (u?.username && !seen.has(u.id)) { seen.add(u.id); list.push(u); } } });
+          } catch (e) {}
+        }
+        Object.values(getLocalAccountsMap()).forEach(u => {
+          if (u?.username && !seen.has(u.id)) { seen.add(u.id); list.push(u); }
         });
-        all.sort((a, b) => b.score - a.score);
-        const myIdx = all.findIndex(x => x.id === `acc2_${Account.user.id}` || x.id === Account.user.id);
+        list.sort((a, b) => (b.score || 0) - (a.score || 0));
+        const myIdx = list.findIndex(x => x.id === Account.user.id || x.username === Account.user.username);
         const newRank = (myIdx >= 0 && myIdx < 3) ? (myIdx + 1) : 0;
         Account.user.topRankPos = newRank;
         const eqFrame = Account.user.equipped?.frame || 'default';
-        const heldRankFrame = eqFrame === 'rank1' ? 1 : (eqFrame === 'rank2' ? 2 : (eqFrame === 'rank3' ? 3 : 0));
-        if (heldRankFrame > 0 && heldRankFrame !== newRank) {
+        if (['rank1', 'rank2', 'rank3'].includes(eqFrame) && !isRankFrameAllowed(eqFrame, newRank)) {
           Account.user.equipped.frame = 'default';
           await saveAccountToCloud();
-          showToast(`순위가 변동되어 기존 ${heldRankFrame}등 전용 프로필 테두리가 자동 해제되었습니다.`);
+          showToast('순위가 변동되어 기존 순위 전용 프로필 테두리가 즉시 해제되었습니다.');
         }
         updateAuthUI();
       } catch (e) {}
@@ -11578,7 +11641,7 @@
 
     function buildMyProfileSnapshot() {
       const nick = Account.user?.username || document.getElementById('lobby-nickname')?.value.trim() || '게스트';
-      const rankPos = Account.user?.topRankPos || 0;
+      const rankPos = getActiveRankFramePos(Account.user?.equipped?.frame, Account.user?.topRankPos || 0);
       const rankTheme = getRankExclusiveTheme(rankPos);
       return {
         accId: Account.user?.id || null,
@@ -11758,7 +11821,7 @@
         if (btn) btn.innerText = `${av} ${Account.user.username}`;
         if (nickInput && !nickInput.value.trim()) nickInput.value = Account.user.username;
         if (miniAv) {
-          const rPos = Account.user.topRankPos || 0;
+          const rPos = getActiveRankFramePos(Account.user.equipped?.frame, Account.user.topRankPos || 0);
           miniAv.innerHTML = renderAvatarImgHtml(avImg, Account.user.username?.[0] || 'P', 'w-full h-full', rPos);
           miniAv.className = `w-10 h-10 rounded-full ${rPos ? 'overflow-visible' : `border-2 ${frameCls} overflow-hidden`} bg-stone-950 flex items-center justify-center text-2xl flex-shrink-0`;
         }
@@ -12306,6 +12369,7 @@
       if (tCos) tCos.className = isCos ? act : idle;
       if (tCode) tCode.className = isCode ? act : idle;
       if (isCos) {
+        verifyTopRankFrameOnConnect().then(() => selectEquipCategory(Account.equipCat || 'emojiSet'));
         selectEquipCategory(Account.equipCat || 'emojiSet');
         populateFavCharSelect();
       }
@@ -12326,13 +12390,16 @@
       const owned = new Set(Account.user?.ownedItems || ['emojiSet:default', 'chatColor:default', 'avatar:default', 'frame:default', 'cardBg:default', 'cardFrame:default']);
       const curEquipped = Account.user?.equipped?.[cat] || 'default';
 
+      const myTopRank = Account.user?.topRankPos || 0;
       listEl.innerHTML = items.map(it => {
-        const isOwned = it.cost === 0 || owned.has(`${cat}:${it.id}`);
+        const isRankItem = !!it.rankReq;
+        const isOwned = isRankItem ? isRankFrameAllowed(it.id, myTopRank) : (it.cost === 0 || owned.has(`${cat}:${it.id}`));
         const isEq = curEquipped === it.id;
         const leftThumb = cat === 'avatar' && it.img
-          ? `<div class="w-9 h-9 rounded-full border border-amber-500 overflow-hidden bg-stone-950 flex-shrink-0">${renderAvatarImgHtml(it.img, it.icon || '🤠', 'w-full h-full')}</div>`
+          ? `<div class="w-9 h-9 rounded-full border border-amber-500 overflow-hidden bg-stone-950 flex-shrink-0">${renderAvatarImgHtml(it.img, it.icon || 'P', 'w-full h-full')}</div>`
           : (cat === 'cardBg' ? `<div class="w-9 h-9 rounded-lg border border-white/20 flex-shrink-0 ${it.cls}"></div>`
-          : ((cat === 'frame' || cat === 'cardFrame') ? `<div class="w-9 h-9 rounded-lg bg-stone-950 border-2 flex-shrink-0 ${it.cls}"></div>` : ''));
+          : (cat === 'frame' && isRankItem ? `<div class="w-9 h-9 rounded-full bg-stone-900 flex-shrink-0 flex items-center justify-center">${renderAvatarImgHtml(getEquippedAvatarImg(), 'P', 'w-full h-full', it.rankReq)}</div>`
+          : ((cat === 'frame' || cat === 'cardFrame') ? `<div class="w-9 h-9 rounded-lg bg-stone-950 border-2 flex-shrink-0 ${it.cls}"></div>` : '')));
         return `
           <div class="bg-stone-900 border ${isEq ? 'border-amber-400' : 'border-stone-800'} rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -12344,7 +12411,7 @@
             </div>
             <button onclick="equipCosmeticItem('${cat}','${it.id}')" ${!isOwned ? 'disabled' : ''}
               class="px-3 py-1.5 rounded-lg font-black text-[11px] whitespace-nowrap ${isEq ? 'bg-emerald-600 text-white' : (isOwned ? 'bg-amber-500 hover:bg-amber-400 text-stone-950' : 'bg-stone-800 text-stone-500')}">
-              ${isEq ? '장착 중' : (isOwned ? '장착하기' : '미보유')}
+              ${isEq ? '장착 중' : (isOwned ? '장착하기' : (isRankItem ? `상위 ${it.rankReq}위 필요` : '미보유'))}
             </button>
           </div>`;
       }).join('');

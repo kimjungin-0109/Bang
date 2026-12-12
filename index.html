@@ -2264,6 +2264,8 @@
           activeEvent: G.activeEvent,
           activeWwsEvent: G.activeWwsEvent,
           shopDisplay: G.shopDisplay,
+          goldPool: G.goldPool ?? 30,
+          luzenaDiscountUsed: !!G.luzenaDiscountUsed,
           battleLogs: G.battleLogs.slice(-80),
           eliminationOrder: G.eliminationOrder,
           roundNumber: G.roundNumber,
@@ -2464,7 +2466,8 @@
       const POINT_CODES = {
         TOATOTO: 500,
         YULE: 53,
-        BANG: 100
+        BANG: 100,
+        MSGOPEN: 100
       };
       if (Object.prototype.hasOwnProperty.call(POINT_CODES, code)) {
         if (!Account.user) {
@@ -3510,6 +3513,14 @@
       document.getElementById('modal-gold-shop').classList.add('hidden');
     }
 
+    function getGoldShopItemPrice(player, item) {
+      const canonical = GOLD_RUSH_SHOP_ITEMS.find(x => x.id === item?.id);
+      const baseCost = Number(canonical ? canonical.cost : (item?.cost ?? 1)) || 1;
+      const canDisc = !!(player && hasChar(player, 'PRETTY_LUZENA') && !G.luzenaDiscountUsed);
+      const price = Math.max(1, baseCost - (canDisc ? 1 : 0));
+      return { baseCost, price, discounted: canDisc && price < baseCost };
+    }
+
     function renderGoldShopModal() {
       const me = G.players[G.mySeatIndex];
       const goldEl = document.getElementById('shop-my-gold');
@@ -3517,7 +3528,6 @@
       if (!me || !grid) return;
       if (goldEl) goldEl.innerText = String(me.gold || 0);
       const isMyTurn = G.turnIndex === G.mySeatIndex && !G.isBusy && me.isAlive;
-      const discount = hasChar(me, 'PRETTY_LUZENA') ? 1 : 0;
 
       grid.innerHTML = '';
       if (G.shopDisplay.length === 0) {
@@ -3525,23 +3535,25 @@
         return;
       }
       G.shopDisplay.forEach((item, idx) => {
-        const price = Math.max(1, item.cost - discount);
+        const { baseCost, price, discounted } = getGoldShopItemPrice(me, item);
         const canBuy = isMyTurn && (me.gold || 0) >= price;
+        const priceBadge = discounted
+          ? `<span class="line-through text-stone-400 mr-1">${baseCost}</span><span>${price}</span>`
+          : `${price}`;
         const card = document.createElement('div');
         card.className = 'bg-stone-900 border-2 border-yellow-700/70 rounded-2xl p-3.5 flex flex-col justify-between gap-2 text-center';
         card.innerHTML = `
           <div>
-            <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center justify-between mb-1 gap-1">
               <span class="text-xs font-black text-yellow-200 truncate">${item.name}</span>
-              <span class="px-2 py-0.5 bg-yellow-950 border border-yellow-500/70 rounded-full text-[11px] font-black text-yellow-300">🪙 ${price}</span>
+              <span class="px-2 py-0.5 bg-yellow-950 border border-yellow-500/70 rounded-full text-[11px] font-black text-yellow-300 shrink-0">금 ${priceBadge}</span>
             </div>
-            <div class="text-4xl my-2">${item.icon}</div>
-            <div class="text-[11px] text-stone-300 leading-snug card-desc-text">${item.desc}</div>
+            <div class="text-[11px] text-stone-300 leading-snug card-desc-text my-2">${item.desc}</div>
           </div>
           <div class="flex flex-col gap-1.5">
             <button onclick="buyGoldShopItem(${idx})" ${canBuy ? '' : 'disabled'}
               class="w-full py-2 bg-yellow-500 hover:bg-yellow-400 disabled:bg-stone-800 disabled:text-stone-500 text-stone-950 font-black text-xs rounded-xl transition">
-              ${canBuy ? `🪙 ${price} 구매하기 (손패로)` : (isMyTurn ? '금덩이 부족' : '내 턴에만 구매 가능')}
+              ${canBuy ? `금 ${price} 구매하기 (손패로)` : (isMyTurn ? '금덩이 부족' : '내 턴에만 구매 가능')}
             </button>
           </div>`;
         grid.appendChild(card);
@@ -3550,7 +3562,7 @@
       if (me && isMyTurn && me.hand.some(c => c.code === 'BEER')) {
         const exBtn = document.createElement('div');
         exBtn.className = 'col-span-full mt-1';
-        exBtn.innerHTML = `<button onclick="exchangeBeerForGold()" class="w-full py-2 bg-amber-900/80 hover:bg-amber-800 border border-amber-500 text-amber-100 font-black text-xs rounded-xl transition">🍺 맥주 1장 버리고 🪙 금덩이 1개 교환 (횟수 무제한 · 남은 풀 ${G.goldPool ?? 30}/30)</button>`;
+        exBtn.innerHTML = `<button onclick="exchangeBeerForGold()" class="w-full py-2 bg-amber-900/80 hover:bg-amber-800 border border-amber-500 text-amber-100 font-black text-xs rounded-xl transition">맥주 1장 버리고 금덩이 1개 교환 (횟수 무제한 · 남은 풀 ${G.goldPool ?? 30}/30)</button>`;
         grid.appendChild(exBtn);
       }
     }
@@ -3636,13 +3648,12 @@
     async function executeBuyShopItem(player, idx) {
       const item = G.shopDisplay[idx];
       if (!item) return;
-      const canDisc = hasChar(player, 'PRETTY_LUZENA') && !G.luzenaDiscountUsed;
-      const price = Math.max(1, item.cost - (canDisc ? 1 : 0));
+      const { baseCost, price, discounted } = getGoldShopItemPrice(player, item);
       if ((player.gold || 0) < price) return;
 
       player.gold = (player.gold || 0) - price;
       G.goldPool = Math.min(30, (G.goldPool ?? 30) + price);
-      if (canDisc) {
+      if (discounted) {
         G.luzenaDiscountUsed = true;
         player.abilityRevealed = true;
       }
@@ -3657,14 +3668,14 @@
         name: item.name,
         type: item.equip ? 'blue' : 'brown',
         isBlackEquip: !!item.equip,
-        shopCost: item.cost,
+        shopCost: baseCost,
         targetEquip: !!item.targetEquip,
         icon: item.icon,
         desc: item.desc,
         suit: '♦',
         rank: 'A'
       });
-      logBattle(`🏪 ${player.name}이(가) 상점에서 [${item.icon} ${item.name}]을(를) 금덩이 ${price}개로 구매해 손으로 가져왔습니다.`);
+      logBattle(`${player.name}이(가) 상점에서 [${item.name}]을(를) 금덩이 ${price}개로 구매해 손으로 가져왔습니다.`);
       updateWwsAndShopHUD();
       syncAllBoards();
       renderHand();
@@ -4864,6 +4875,8 @@
       G.activeWwsEvent = null;
       G.shopDeck = G.settings.expansions.includes('GOLD_RUSH') ? buildGoldShopDeck() : [];
       G.shopDisplay = [];
+      G.goldPool = 30;
+      G.luzenaDiscountUsed = false;
       G.featDeck = G.settings.expansions.includes('LEGENDS') ? buildLegendsFeatDeck() : [];
       G.featDiscard = [];
       G.activeFeats = G.featDeck.length > 0 ? [G.featDeck.pop()] : [];
@@ -4959,6 +4972,8 @@
       G.activeWwsEvent = null;
       G.shopDeck = G.settings.expansions.includes('GOLD_RUSH') ? buildGoldShopDeck() : [];
       G.shopDisplay = [];
+      G.goldPool = 30;
+      G.luzenaDiscountUsed = false;
       G.featDeck = G.settings.expansions.includes('LEGENDS') ? buildLegendsFeatDeck() : [];
       G.featDiscard = [];
       G.activeFeats = G.featDeck.length > 0 ? [G.featDeck.pop()] : [];
@@ -5111,6 +5126,8 @@
           G.activeEvent = snap.activeEvent || null;
           G.activeWwsEvent = snap.activeWwsEvent || null;
           G.shopDisplay = Array.isArray(snap.shopDisplay) ? snap.shopDisplay : [];
+          G.goldPool = snap.goldPool ?? 30;
+          G.luzenaDiscountUsed = !!snap.luzenaDiscountUsed;
           if (Array.isArray(snap.battleLogs)) {
             G.battleLogs = snap.battleLogs;
             renderBattleLogList();
@@ -6413,10 +6430,14 @@
           targetSeat = target.id;
           if (['PANIC', 'CAT_BALOU', 'RAG_TIME'].includes(effectiveCard.code) && (target.hand.length > 0 || target.equipment.length > 0)) {
             const opts = [];
-            if (target.hand.length > 0) opts.push({ label: `🃏 손패 무작위 1장 (${target.hand.length}장)`, value: { from: 'hand' } });
-            target.equipment.forEach((eq, idx) => opts.push({ label: `${eq.icon} 장착 [${eq.name}]`, value: { from: 'equip', idx } }));
-            targetCardPick = await openChoiceModal(`${effectiveCard.icon} ${target.name} 대상 카드 선택`, '지정할 카드를 선택하십시오.', opts);
+            if (target.hand.length > 0) opts.push({ label: `손패에서 뒤집어 뽑기 (${target.hand.length}장)`, value: { from: 'hand' } });
+            target.equipment.forEach((eq, idx) => opts.push({ label: `장착 [${eq.name}]`, value: { from: 'equip', idx } }));
+            targetCardPick = await openChoiceModal(`${target.name} 대상 카드 선택`, '지정할 영역을 선택하십시오.', opts);
             if (!targetCardPick) return;
+            if (targetCardPick.from === 'hand' && target.hand.length > 0) {
+              const hIdx = await pickFaceDownHandIndex(target, `${target.name} 손패에서 1장 뽑기`);
+              if (hIdx >= 0) targetCardPick = { from: 'hand', handIdx: hIdx };
+            }
           }
         }
         await patchRoom(lobby.activeRoomId, {
@@ -6982,13 +7003,85 @@
               }
             }
           }
+        } else if (card.code === 'GR_SHOT') {
+          G.discardPile.push(card);
+          const aliveTargets = G.players.filter(p => p.isAlive);
+          let target = player;
+          if (!player.isAI && player.id === G.mySeatIndex) {
+            target = await openChoiceModal('독한 한 잔 — 회복 대상 선택', '자신을 포함한 생존 플레이어 1명의 생명력을 1 회복합니다.', aliveTargets.map(t => ({ label: `${t.name} (HP ${t.hp}/${t.maxHp})`, value: t })));
+          }
+          if (!target) { player.hand.push(G.discardPile.pop()); return; }
+          if (target.hp < target.maxHp) {
+            target.hp = Math.min(target.maxHp, target.hp + 1);
+            SFX.playGulp();
+            FX.showFloatText(target.id, '+1 HP', '#4ade80');
+          }
+          logBattle(`${player.name}이(가) [독한 한 잔]으로 ${target.name}의 생명력을 1 회복시켰습니다.`);
+        } else if (card.code === 'GR_BOTTLE' || card.code === 'GR_PARTNER') {
+          const isBottle = card.code === 'GR_BOTTLE';
+          const choices = isBottle
+            ? [
+                { label: '강탈! (거리 1 이내 카드 1장 강탈)', value: { code: 'PANIC', name: '강탈!', type: 'brown', icon: 'P', desc: '거리 1 이내의 대상 1명에게서 카드 1장을 가져옵니다.' } },
+                { label: '뱅! (사거리 내 대상 1 피해)', value: { code: 'BANG', name: '뱅!', type: 'brown', icon: 'B', desc: '사거리 안의 대상 1명을 공격합니다.' } },
+                { label: '맥주 (생명력 +1 회복)', value: { code: 'BEER', name: '맥주', type: 'brown', icon: 'R', desc: '당신의 생명력을 1 회복합니다.' } }
+              ]
+            : [
+                { label: '잡화점 (전원 카드 1장씩 획득)', value: { code: 'GENERAL_STORE', name: '잡화점', type: 'brown', icon: 'G', desc: '생존자 수만큼 카드를 공개해 1장씩 가져옵니다.' } },
+                { label: '캣 벌로우 (원하는 대상 카드 1장 제거)', value: { code: 'CAT_BALOU', name: '캣 벌로우', type: 'brown', icon: 'C', desc: '원하는 대상의 카드 1장을 버리게 합니다.' } },
+                { label: '결투 (대상과 뱅! 결투)', value: { code: 'DUEL', name: '결투', type: 'brown', icon: 'D', desc: '대상과 번갈아 뱅!을 버립니다.' } }
+              ];
+          let chosen = choices[0].value;
+          if (!player.isAI && player.id === G.mySeatIndex) {
+            chosen = await openChoiceModal(`${card.name} — 효과 선택`, '사용할 카드 효과 1가지를 선택하십시오.', choices);
+          }
+          if (!chosen) { player.hand.push(card); return; }
+          const morphed = { ...card, ...chosen, id: `gr_morph_${Date.now()}` };
+          player.hand.push(morphed);
+          G.isBusy = false;
+          await playCardAction(player, morphed);
+          return;
+        } else if (card.code === 'GR_UNION_PAC') {
+          G.discardPile.push(card);
+          drawCards(player, 4, true);
+          logBattle(`${player.name}이(가) [유니온 퍼시픽 철도]로 카드 4장을 뽑았습니다.`);
+        } else if (card.code === 'GR_RUM') {
+          G.discardPile.push(card);
+          const suits = new Set();
+          const flipped = [];
+          for (let i = 0; i < 4; i++) {
+            if (G.drawPile.length === 0 && G.discardPile.length > 0) { G.drawPile = G.discardPile.sort(() => Math.random() - 0.5); G.discardPile = []; }
+            if (G.drawPile.length > 0) {
+              const c = G.drawPile.pop();
+              flipped.push(c);
+              suits.add(c.suit);
+              G.discardPile.push(c);
+            }
+          }
+          const heal = suits.size;
+          player.hp = Math.min(player.maxHp, player.hp + heal);
+          SFX.playGulp();
+          FX.showFloatText(player.id, `럼주 +${heal} HP`, '#4ade80');
+          logBattle(`${player.name}이(가) [럼주]로 4장(${flipped.map(c => c.suit + c.rank).join(', ')})을 펼쳐 서로 다른 문양 ${heal}개만큼 생명력을 회복했습니다.`);
+        } else if (card.code === 'GR_GOLD_RUSH') {
+          G.discardPile.push(card);
+          player.hp = player.maxHp;
+          G.bangsPlayedThisTurn = 0;
+          SFX.playGulp();
+          FX.showFloatText(player.id, '체력 전부 회복 + 새 차례!', '#facc15');
+          logBattle(`${player.name}이(가) [골드러쉬]를 사용해 생명력을 모두 회복하고 새 차례를 진행합니다.`);
+          drawCards(player, 2, true);
         } else if (card.code === 'TORNADO') {
           G.discardPile.push(card);
-          logBattle(`🌪️ ${player.name}이(가) [토네이도]를 발동! 모든 생존자가 1장을 버리고 2장을 뽑습니다.`);
+          logBattle(`${player.name}이(가) [토네이도]를 발동! 모든 생존자가 1장을 버리고 2장을 뽑습니다.`);
           for (const p of G.players) {
             if (!p.isAlive) continue;
             if (p.hand.length > 0) {
-              const disc = p.hand.pop();
+              let disc = null;
+              if (!p.isAI && p.id === G.mySeatIndex && p.hand.length > 1) {
+                disc = await openChoiceModal('토네이도 — 버릴 카드 선택', '버릴 손패 1장을 선택하십시오.', p.hand.map(c => ({ card: c, value: c })));
+                if (disc) p.hand = p.hand.filter(c => c.id !== disc.id);
+              }
+              if (!disc) disc = p.hand.pop();
               G.discardPile.push(disc);
               await FX.flyCard(disc, p.id, 'discard', 200);
             }
@@ -6996,12 +7089,17 @@
           }
         } else if (card.code === 'POKER') {
           G.discardPile.push(card);
-          logBattle(`🃏 ${player.name}이(가) [포커]를 선언! 타인 전원이 손패 1장씩 공개합니다.`);
+          logBattle(`${player.name}이(가) [포커]를 선언! 타인 전원이 손패 1장씩 공개합니다.`);
           const revealed = [];
           for (let off = 1; off < G.players.length; off++) {
             const p = G.players[(player.id + off) % G.players.length];
             if (p.isAlive && p.hand.length > 0) {
-              const pick = p.hand.pop();
+              let pick = null;
+              if (!p.isAI && p.id === G.mySeatIndex && p.hand.length > 1) {
+                pick = await openChoiceModal('포커 — 공개할 카드 선택', '공개(버릴)할 손패 1장을 선택하십시오.', p.hand.map(c => ({ card: c, value: c })));
+                if (pick) p.hand = p.hand.filter(c => c.id !== pick.id);
+              }
+              if (!pick) pick = p.hand.pop();
               revealed.push(pick);
               await FX.flyCard(pick, p.id, 'center', 240);
               checkSuzyLafayette(p);
@@ -7010,7 +7108,7 @@
           const hasAce = revealed.some(c => c.rank === 'A');
           if (hasAce) {
             revealed.forEach(c => G.discardPile.push(c));
-            logBattle(`🃏 포커 공개 카드에 에이스(A)가 있어 모두 버림 더미로 갑니다!`);
+            logBattle(`포커 공개 카드에 에이스(A)가 있어 모두 버림 더미로 갑니다.`);
           } else if (revealed.length > 0) {
             let takeCount = Math.min(2, revealed.length);
             let pool = [...revealed];
@@ -7020,8 +7118,8 @@
                 chosen = pool.shift();
               } else {
                 chosen = await openChoiceModal(
-                  `🃏 포커 보상 (${k + 1}/${takeCount})`,
-                  '에이스가 없습니다! 가져갈 카드를 선택하세요.',
+                  `포커 보상 (${k + 1}/${takeCount})`,
+                  '에이스가 없습니다. 가져갈 카드를 선택하십시오.',
                   pool.map(c => ({ card: c, value: c }))
                 );
                 pool = pool.filter(c => c.id !== chosen.id);
@@ -7030,11 +7128,11 @@
               await FX.flyCard(chosen, 'center', player.id, 260);
             }
             pool.forEach(c => G.discardPile.push(c));
-            logBattle(`🃏 ${player.name}이(가) 포커에서 ${takeCount}장을 획득했습니다!`);
+            logBattle(`${player.name}이(가) 포커에서 ${takeCount}장을 획득했습니다.`);
           }
         } else if (card.code === 'BANDIDOS') {
           G.discardPile.push(card);
-          logBattle(`🏴‍☠️ ${player.name}이(가) [산적단]을 불러 타인 전원에게 카드 2장 또는 1 피해를 강요합니다!`);
+          logBattle(`${player.name}이(가) [마적단]을 불러 타인 전원에게 카드 2장 또는 1 피해를 강요합니다.`);
           for (let off = 1; off < G.players.length; off++) {
             const p = G.players[(player.id + off) % G.players.length];
             if (!p.isAlive) continue;
@@ -7045,23 +7143,28 @@
                 discardTwo = p.hand.length >= 3 || p.hp <= 1;
               } else if (p.id === G.mySeatIndex) {
                 discardTwo = await openChoiceModal(
-                  '🏴‍☠️ 산적단 습격!',
-                  '손패 2장을 버리거나 1 피해를 입어야 합니다.',
+                  '마적단 습격',
+                  '손패 2장을 선택해 버리거나 1 피해를 입어야 합니다.',
                   [
-                    { label: '🃏 손패 2장 버리기', value: true },
-                    { label: '💥 1 피해 받기', value: false }
+                    { label: '손패 2장 선택해 버리기', value: true },
+                    { label: '1 피해 받기', value: false }
                   ]
                 );
               }
             }
             if (discardTwo && p.hand.length >= 2) {
-              const d1 = p.hand.pop();
-              const d2 = p.hand.pop();
-              G.discardPile.push(d1, d2);
-              await FX.flyCard(d1, p.id, 'discard', 200);
-              await FX.flyCard(d2, p.id, 'discard', 200);
+              for (let k = 0; k < 2 && p.hand.length > 0; k++) {
+                let d = null;
+                if (!p.isAI && p.id === G.mySeatIndex && p.hand.length > 1) {
+                  d = await openChoiceModal(`마적단 — 버릴 카드 선택 (${k + 1}/2)`, '버릴 손패를 선택하십시오.', p.hand.map(c => ({ card: c, value: c })));
+                  if (d) p.hand = p.hand.filter(c => c.id !== d.id);
+                }
+                if (!d) d = p.hand.pop();
+                G.discardPile.push(d);
+                await FX.flyCard(d, p.id, 'discard', 200);
+              }
               checkSuzyLafayette(p);
-              logBattle(`🃏 ${p.name}이(가) 산적단에게 카드 2장을 바쳤습니다.`);
+              logBattle(`${p.name}이(가) 마적단에게 카드 2장을 바쳤습니다.`);
             } else {
               applyDamage(p, 1, player);
             }
@@ -7883,8 +7986,38 @@
       }
       player.hp -= rem;
       SFX.playGunshot();
-      FX.showFloatText(player.id, `-${rem} HP 💥`, '#ef4444');
-      logBattle(`💥 ${player.name} 피해 -${rem} (현재 HP: ${Math.max(0, player.hp)}/${player.maxHp})`);
+      FX.showFloatText(player.id, `-${rem} HP`, '#ef4444');
+      logBattle(`${player.name} 피해 -${rem} (현재 HP: ${Math.max(0, player.hp)}/${player.maxHp})`);
+
+      // Gold Rush nugget gain on damage (awarded BEFORE lethal death check so killing & AoE always grant gold!)
+      if (G.settings.expansions.includes('GOLD_RUSH') && rem > 0) {
+        if (attacker && attacker.id !== player.id && attacker.isAlive) {
+          const poolAvail = G.goldPool !== undefined ? Math.min(rem, Math.max(0, G.goldPool)) : rem;
+          const gain = G.goldPool !== undefined ? poolAvail : rem;
+          if (gain > 0) {
+            attacker.gold = (attacker.gold || 0) + gain;
+            if (G.goldPool !== undefined) G.goldPool = Math.max(0, G.goldPool - gain);
+            FX.showFloatText(attacker.id, `+${gain} 금덩이`, '#facc15');
+            logBattle(`${attacker.name}이(가) 피해 보상으로 금덩이 +${gain} 획득 (보유: ${attacker.gold})`);
+          }
+        }
+        if (hasChar(player, 'SIMEON_PICOS') || player.equipment.some(e => e.code === 'GR_LUCKY_CHARM')) {
+          const poolAvail = G.goldPool !== undefined ? Math.min(rem, Math.max(0, G.goldPool)) : rem;
+          const gain = G.goldPool !== undefined ? poolAvail : rem;
+          if (gain > 0) {
+            player.abilityRevealed = true;
+            player.gold = (player.gold || 0) + gain;
+            if (G.goldPool !== undefined) G.goldPool = Math.max(0, G.goldPool - gain);
+            FX.showFloatText(player.id, `+${gain} 금덩이`, '#facc15');
+            logBattle(`${player.name}이(가) 피격 보상으로 금덩이 +${gain} 획득`);
+          }
+        }
+        if (player.equipment.some(e => e.code === 'GR_BOOTS')) {
+          drawCards(player, rem, true);
+          logBattle(`${player.name} [부츠] 효과로 카드 ${rem}장을 뽑았습니다.`);
+        }
+        updateWwsAndShopHUD();
+      }
 
       if (player.hp <= 0 && hasChar(player, 'TEREN_KILL')) {
         player.abilityRevealed = true;
@@ -7961,21 +8094,7 @@
         const reactEm = player.hp <= 1 ? '😱' : (Math.random() < 0.5 ? '😡' : '😱');
         spawnChatBubble({ sender: player.name, seat: player.id, text: reactEm, isEmote: true, clientId: 'ai' });
       }
-      // Gold Rush nugget gain on damage
-      if (G.settings.expansions.includes('GOLD_RUSH')) {
-        if (attacker && attacker.id !== player.id && attacker.isAlive) {
-          attacker.gold = (attacker.gold || 0) + amount;
-          FX.showFloatText(attacker.id, `+${amount} 🪙`, '#facc15');
-          logBattle(`🪙 ${attacker.name}이(가) 피해 보상으로 금덩이 +${amount} 획득! (보유: ${attacker.gold})`);
-        }
-        if (player.isAlive && (hasChar(player, 'SIMEON_PICOS') || player.equipment.some(e => e.code === 'GR_LUCKY_CHARM'))) {
-          player.abilityRevealed = true;
-          player.gold = (player.gold || 0) + amount;
-          FX.showFloatText(player.id, `+${amount} 🪙`, '#facc15');
-          logBattle(`🪙 ${player.name}이(가) 피격 보상으로 금덩이 +${amount} 획득!`);
-        }
-        updateWwsAndShopHUD();
-      }
+      // Gold Rush nugget gain already awarded above before death check!
 
       if ((hasChar(player, 'BART_CASSIDY') || hasChar(player, 'LEG_BART_CASSIDY')) && player.isAlive) {
         player.abilityRevealed = true;
@@ -8451,6 +8570,7 @@
       G.docUsedThisTurn = false;
       G.flintUsedThisTurn = false;
       G.raddieUsedThisTurn = 0;
+      G.luzenaDiscountUsed = false;
       G.leeUsedThisTurn = false;
       G.lastBangUsedThisTurn = false;
       G.featAchievedThisTurn = false;
@@ -9907,6 +10027,8 @@
           activeWwsEvent: G.activeWwsEvent,
           shopDeck: G.shopDeck,
           shopDisplay: G.shopDisplay,
+          goldPool: G.goldPool ?? 30,
+          luzenaDiscountUsed: !!G.luzenaDiscountUsed,
           featDeck: G.featDeck || [],
           featDiscard: G.featDiscard || [],
           activeFeats: G.activeFeats || [],
@@ -10351,20 +10473,37 @@
       return drawn;
     }
 
+    async function pickFaceDownHandIndex(victim, title) {
+      if (!victim || victim.hand.length === 0) return -1;
+      if (victim.hand.length === 1) return 0;
+      const opts = victim.hand.map((_, i) => ({
+        faceDownCard: true,
+        label: `카드 ${i + 1}`,
+        value: i
+      }));
+      const idx = await openChoiceModal(title, `${victim.name}의 뒤집어진 손패 ${victim.hand.length}장 중 1장을 직접 뽑으십시오.`, opts);
+      return (typeof idx === 'number' && idx >= 0 && idx < victim.hand.length) ? idx : Math.floor(Math.random() * victim.hand.length);
+    }
+
     async function stealCardFromPlayer(thief, victim, askHuman = false) {
       let stolen = null;
       const preset = G._pendingTargetCardPick;
       G._pendingTargetCardPick = null;
       if (preset && (victim.hand.length > 0 || victim.equipment.length > 0)) {
         if (preset.from === 'equip' && victim.equipment[preset.idx]) stolen = victim.equipment.splice(preset.idx, 1)[0];
-        else if (victim.hand.length > 0) stolen = victim.hand.splice(Math.floor(Math.random() * victim.hand.length), 1)[0];
+        else if (victim.hand.length > 0) {
+          const hIdx = (typeof preset.handIdx === 'number' && preset.handIdx < victim.hand.length) ? preset.handIdx : Math.floor(Math.random() * victim.hand.length);
+          stolen = victim.hand.splice(hIdx, 1)[0];
+        }
       } else if (askHuman && (victim.hand.length > 0 || victim.equipment.length > 0)) {
         const opts = [];
-        if (victim.hand.length > 0) opts.push({ label: `🃏 손패 무작위 1장 (${victim.hand.length}장)`, value: { from: 'hand' } });
-        victim.equipment.forEach((eq, idx) => opts.push({ label: `${eq.icon} 장착 [${eq.name}]`, value: { from: 'equip', idx } }));
-        const pick = await openChoiceModal(`🤏 ${victim.name} 카드 강탈`, '가져올 카드를 선택하십시오.', opts);
-        if (pick.from === 'hand' && victim.hand.length > 0) stolen = victim.hand.splice(Math.floor(Math.random() * victim.hand.length), 1)[0];
-        else if (pick.from === 'equip') stolen = victim.equipment.splice(pick.idx, 1)[0];
+        if (victim.hand.length > 0) opts.push({ label: `손패에서 뒤집어 뽑기 (${victim.hand.length}장)`, value: { from: 'hand' } });
+        victim.equipment.forEach((eq, idx) => opts.push({ label: `장착 [${eq.name}]`, value: { from: 'equip', idx } }));
+        const pick = await openChoiceModal(`${victim.name} 카드 강탈`, '가져올 영역을 선택하십시오.', opts);
+        if (pick?.from === 'hand' && victim.hand.length > 0) {
+          const hIdx = await pickFaceDownHandIndex(victim, `${victim.name} 손패에서 1장 뽑기`);
+          if (hIdx >= 0) stolen = victim.hand.splice(hIdx, 1)[0];
+        } else if (pick?.from === 'equip') stolen = victim.equipment.splice(pick.idx, 1)[0];
       } else {
         if (victim.hand.length > 0) stolen = victim.hand.splice(Math.floor(Math.random() * victim.hand.length), 1)[0];
         else if (victim.equipment.length > 0) stolen = victim.equipment.pop();
@@ -10372,9 +10511,9 @@
       if (stolen) {
         thief.hand.push(stolen);
         FX.flyCard(stolen, victim.id, thief.id, 300, true);
-        FX.showFloatText(victim.id, `🤏 [${stolen.name}] 강탈당함!`, '#f97316');
-        FX.showFloatText(thief.id, `🤏 [${stolen.name}] 획득!`, '#4ade80');
-        logBattle(`🤏 ${thief.name}이(가) ${victim.name}에게서 [${stolen.name}] 카드를 강탈했습니다.`);
+        FX.showFloatText(victim.id, `[${stolen.name}] 강탈당함`, '#f97316');
+        FX.showFloatText(thief.id, `[${stolen.name}] 획득`, '#4ade80');
+        logBattle(`${thief.name}이(가) ${victim.name}에게서 [${stolen.name}] 카드를 강탈했습니다.`);
         checkSuzyLafayette(victim);
       }
     }
@@ -10385,14 +10524,19 @@
       G._pendingTargetCardPick = null;
       if (preset && (victim.hand.length > 0 || victim.equipment.length > 0)) {
         if (preset.from === 'equip' && victim.equipment[preset.idx]) disc = victim.equipment.splice(preset.idx, 1)[0];
-        else if (victim.hand.length > 0) disc = victim.hand.splice(Math.floor(Math.random() * victim.hand.length), 1)[0];
+        else if (victim.hand.length > 0) {
+          const hIdx = (typeof preset.handIdx === 'number' && preset.handIdx < victim.hand.length) ? preset.handIdx : Math.floor(Math.random() * victim.hand.length);
+          disc = victim.hand.splice(hIdx, 1)[0];
+        }
       } else if (askHuman && (victim.hand.length > 0 || victim.equipment.length > 0)) {
         const opts = [];
-        if (victim.hand.length > 0) opts.push({ label: `🃏 손패 무작위 1장 (${victim.hand.length}장)`, value: { from: 'hand' } });
-        victim.equipment.forEach((eq, idx) => opts.push({ label: `${eq.icon} 장착 [${eq.name}]`, value: { from: 'equip', idx } }));
-        const pick = await openChoiceModal(`🔥 ${victim.name} 카드 제거 (캣 벌로우)`, '버리게 할 카드를 선택하십시오.', opts);
-        if (pick.from === 'hand' && victim.hand.length > 0) disc = victim.hand.splice(Math.floor(Math.random() * victim.hand.length), 1)[0];
-        else if (pick.from === 'equip') disc = victim.equipment.splice(pick.idx, 1)[0];
+        if (victim.hand.length > 0) opts.push({ label: `손패에서 뒤집어 뽑기 (${victim.hand.length}장)`, value: { from: 'hand' } });
+        victim.equipment.forEach((eq, idx) => opts.push({ label: `장착 [${eq.name}]`, value: { from: 'equip', idx } }));
+        const pick = await openChoiceModal(`${victim.name} 카드 제거 (캣 벌로우)`, '버리게 할 영역을 선택하십시오.', opts);
+        if (pick?.from === 'hand' && victim.hand.length > 0) {
+          const hIdx = await pickFaceDownHandIndex(victim, `${victim.name} 손패에서 1장 뽑아 버리기`);
+          if (hIdx >= 0) disc = victim.hand.splice(hIdx, 1)[0];
+        } else if (pick?.from === 'equip') disc = victim.equipment.splice(pick.idx, 1)[0];
       } else {
         if (victim.hand.length > 0) disc = victim.hand.splice(Math.floor(Math.random() * victim.hand.length), 1)[0];
         else if (victim.equipment.length > 0) disc = victim.equipment.pop();
@@ -10940,6 +11084,14 @@
                 <div class="text-[9px] text-stone-700 leading-tight">${opt.card.desc}</div>
                 <div class="text-[10px] font-black">${opt.card.suit}${opt.card.rank}</div>
               </div>`;
+          } else if (opt.faceDownCard) {
+            btn.className = 'bang-card card-role-back w-24 h-36 flex flex-col items-center justify-center hover:-translate-y-2 hover:ring-4 hover:ring-amber-400 transition shadow-xl';
+            btn.innerHTML = `
+              <div class="w-full h-full flex flex-col items-center justify-center gap-1.5 px-2 text-center select-none">
+                <div class="text-sm font-black tracking-widest text-amber-300 drop-shadow">BANG!</div>
+                <div class="w-10 h-px bg-amber-500/60"></div>
+                <div class="text-[11px] font-extrabold text-amber-100">${opt.label || '뒷면 카드'}</div>
+              </div>`;
           } else {
             btn.className = 'px-4 py-3 bg-stone-800 hover:bg-amber-500 hover:text-stone-950 text-amber-200 border border-amber-600/80 rounded-xl font-bold text-xs transition shadow-md';
             btn.innerText = opt.label;
@@ -11121,6 +11273,8 @@
               activeEvent: G.activeEvent,
               activeWwsEvent: G.activeWwsEvent,
               shopDisplay: G.shopDisplay,
+          goldPool: G.goldPool ?? 30,
+          luzenaDiscountUsed: !!G.luzenaDiscountUsed,
               battleLogs: G.battleLogs.slice(-60),
               eliminationOrder: G.eliminationOrder,
               roundNumber: G.roundNumber,

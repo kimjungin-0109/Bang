@@ -801,8 +801,7 @@
 
         <!-- Right Controls (Icon-compact on Mobile, Labeled on PC) -->
       <div class="flex items-center gap-1 md:gap-1.5 flex-shrink-0">
-        <button id="btn-fullscreen" onclick="toggleAppFullscreen()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm" title="전체화면 전환">⛶</button>
-        <button onclick="openMiniRulesModal()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-sky-200 text-xs font-bold rounded-lg border border-sky-600/70 whitespace-nowrap shadow-sm" title="빠른 룰 요약">❓<span class="hidden md:inline"> 룰</span></button>
+        <button onclick="openMiniRulesModal()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-sky-200 text-xs font-bold rounded-lg border border-sky-600/70 whitespace-nowrap shadow-sm" title="빠른 룰 요약">룰</button>
         <button onclick="openSettingsModal()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm" title="음량 및 카드 방식 설정">⚙️<span class="hidden md:inline"> 설정</span></button>
         <button id="btn-mute" onclick="toggleMute()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm">🔊</button>
         <button onclick="toggleLogDrawer()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm" title="대결 기록">📜<span class="hidden md:inline"> 기록</span></button>
@@ -913,10 +912,10 @@
         </div>
       </aside>
 
-      <!-- Mobile Live 1-Line Battle Log Ticker (Tap to open full log drawer) -->
+      <!-- Mobile Live 1-Line Battle Log Ticker (Top-left so it never blocks bottom action buttons) -->
       <button id="mobile-live-log" type="button" onclick="toggleLogDrawer()"
-        class="hidden md:hidden absolute bottom-2 left-2 z-[35] max-w-[58vw] px-2.5 py-1 bg-stone-950/90 border border-amber-700/75 rounded-xl text-[10px] font-bold text-amber-100 truncate shadow-lg text-left">
-        📜 대결 기록
+        class="hidden md:hidden absolute top-2 left-2 z-[22] max-w-[66vw] px-2.5 py-1 bg-stone-950/90 border border-amber-700/75 rounded-xl text-[10px] font-bold text-amber-100 truncate shadow-lg text-left">
+        대결 기록
       </button>
 
       <!-- Speech Bubbles Overlay Layer (On-Screen & Off-Screen Edge Indicators) -->
@@ -967,12 +966,12 @@
       </div>
     </main>
 
-    <!-- BOTTOM MAHOGANY HAND DOCK (Mobile: 168px / PC: 212px, Zero Clipping!) -->
-    <footer class="h-[168px] md:h-[212px] flex-shrink-0 bg-gradient-to-b from-[#2a1509] to-[#160a04] border-t-2 border-amber-800/75 px-2.5 md:px-4 pt-1.5 pb-1.5 flex flex-col justify-between z-30 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] relative overflow-visible">
+    <!-- BOTTOM MAHOGANY HAND DOCK (Expanded height so controls never overlap hand cards) -->
+    <footer class="h-[208px] md:h-[244px] flex-shrink-0 bg-gradient-to-b from-[#2a1509] to-[#160a04] border-t-2 border-amber-800/75 px-2.5 md:px-4 pt-2 pb-1.5 flex flex-col gap-1.5 z-30 shadow-[0_-8px_24px_rgba(0,0,0,0.75)] relative overflow-visible">
       <!-- Interactive Playable Tutorial Coach Banner -->
-      <div id="tutorial-coach-bar" class="hidden absolute -top-20 left-1/2 -translate-x-1/2 z-[48] w-[94vw] max-w-xl bg-sky-950/95 border-2 border-sky-400 rounded-2xl px-3.5 py-2 shadow-2xl flex items-center justify-between gap-2">
+      <div id="tutorial-coach-bar" class="hidden absolute -top-24 left-1/2 -translate-x-1/2 z-[48] w-[94vw] max-w-xl bg-sky-950/95 border-2 border-sky-400 rounded-2xl px-3.5 py-2 shadow-2xl flex items-center justify-between gap-2">
         <div class="min-w-0 text-left">
-          <div id="tut-coach-step" class="text-[10px] font-black text-sky-300">📘 실전 튜토리얼 (1/5)</div>
+          <div id="tut-coach-step" class="text-[10px] font-black text-sky-300">실전 튜토리얼</div>
           <div id="tut-coach-msg" class="text-xs font-bold text-white leading-snug">안내 메시지</div>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -980,12 +979,13 @@
           <button type="button" onclick="finishInteractiveTutorial()" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black rounded-lg text-[11px] whitespace-nowrap">부가설명 보기</button>
         </div>
       </div>
-      <!-- Floating Quick-Action Pill for Selected Card -->
-      <div id="card-action-pill" class="hidden absolute -top-11 left-1/2 -translate-x-1/2 z-[45] bg-stone-950/95 border-2 border-amber-400 px-3 py-1.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap">
-        <span id="pill-card-name" class="text-xs font-black text-amber-200">카드</span>
+      <!-- Floating Quick-Action Pill for Selected Card (High z-index & raised above log/dock) -->
+      <div id="card-action-pill" class="hidden absolute -top-14 left-1/2 -translate-x-1/2 z-[62] bg-stone-950/98 border-2 border-amber-400 px-3 py-1.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap">
+        <span id="pill-card-name" class="text-xs font-black text-amber-200 max-w-[110px] truncate">카드</span>
+        <button id="pill-btn-view" onclick="inspectSelectedHandCard()" class="px-3 py-1 bg-stone-800 hover:bg-stone-700 border border-amber-500/70 text-amber-100 text-xs font-black rounded-full transition">카드 보기</button>
         <button id="pill-btn-play" onclick="playSelectedHandCard()" class="px-3.5 py-1 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-black rounded-full transition">사용하기</button>
-        <button id="pill-btn-gift" onclick="giftSelectedHandCard()" class="hidden px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-black rounded-full transition">🎁 팀원 선물</button>
-        <button onclick="clearSelectedHandCard()" class="text-stone-400 hover:text-white text-xs font-bold px-1">✕</button>
+        <button id="pill-btn-gift" onclick="giftSelectedHandCard()" class="hidden px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-black rounded-full transition">팀원 선물</button>
+        <button onclick="clearSelectedHandCard()" class="text-stone-400 hover:text-white text-xs font-bold px-1">X</button>
       </div>
 
       <!-- Top Control Strip inside Dock -->
@@ -1117,6 +1117,18 @@
               🇺🇸 English
             </button>
           </div>
+        </div>
+
+        <!-- Auto Fullscreen on Game Start + Manual Toggle -->
+        <div class="bg-stone-900 border border-amber-700/60 rounded-xl px-3.5 py-2.5 space-y-2">
+          <label class="flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="font-bold text-amber-200">게임 시작 시 자동 전체화면</div>
+              <div class="text-[10px] text-stone-400">게임을 시작하면 자동으로 전체화면으로 전환합니다.</div>
+            </div>
+            <input id="settings-auto-fullscreen" type="checkbox" checked onchange="onAutoFullscreenChange(this.checked)" class="accent-amber-500 w-4 h-4 flex-shrink-0" />
+          </label>
+          <button type="button" onclick="toggleAppFullscreen()" class="w-full py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-600/60 text-amber-200 font-bold text-[11px]">지금 전체화면 전환</button>
         </div>
 
         <!-- Fast Mode Toggle -->
@@ -4717,16 +4729,18 @@
         const finalHp = ch.hp + s.bonusHp + (isSheriff ? s.sheriffBonusHp : 0);
         const btn = document.createElement('button');
         btn.id = `ceremony-char-btn-${idx}`;
-        btn.className = 'bang-card card-char w-36 sm:w-48 h-52 sm:h-64 text-left hover:-translate-y-2 hover:ring-4 hover:ring-amber-400 transition shadow-2xl';
+        btn.className = 'bang-card card-char w-full sm:w-[48%] min-h-[124px] text-left hover:-translate-y-1 hover:ring-4 hover:ring-amber-400 transition shadow-2xl';
         btn.onclick = () => selectMyCharacter(idx);
         btn.innerHTML = `
-          <div class="bang-card-inner p-3 justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-black text-stone-900">${ch.name}</span>
-              <span class="text-xs font-black text-amber-700">${'🔫'.repeat(Math.min(finalHp, 5))} ${finalHp}</span>
+          <div class="bang-card-inner p-2.5 flex-row items-center gap-3">
+            <div class="flex flex-col items-center justify-center flex-shrink-0 w-20 sm:w-24 gap-1">
+              ${renderCharArt(ch, 'w-16 h-16 sm:w-20 sm:h-20')}
+              <span class="px-2 py-0.5 rounded-full bg-amber-900 text-amber-100 text-[10px] font-black whitespace-nowrap">체력 ${finalHp}</span>
             </div>
-            <div class="my-1.5 flex justify-center">${renderCharArt(ch, 'w-20 h-20 sm:w-24 sm:h-24')}</div>
-            <div class="text-xs text-stone-800 leading-snug bg-amber-900/10 p-2 rounded-lg card-desc-text">${ch.desc}</div>
+            <div class="flex-1 min-w-0 flex flex-col justify-center gap-1.5 text-left">
+              <div class="text-sm sm:text-base font-black text-stone-950 border-b border-amber-900/30 pb-1">${ch.name}</div>
+              <div class="text-[11px] sm:text-xs text-stone-900 leading-relaxed bg-amber-900/10 p-2 rounded-lg whitespace-normal break-keep">${ch.desc}</div>
+            </div>
           </div>`;
         wrap.appendChild(btn);
       });
@@ -4922,6 +4936,7 @@
       updateWwsAndShopHUD();
 
       document.getElementById('screen-game').classList.remove('hidden');
+      tryAutoEnterFullscreen();
       buildSeatButtonsHUD();
       buildPlayerSeatsOnce();
       initCentralDropZone();
@@ -5530,8 +5545,11 @@
 
         // Header Badges
         const hpBadge = document.getElementById(`p-hp-badge-${idx}`);
-        const shieldStr = (p.shieldHp || 0) > 0 ? ` 🛡️${p.shieldHp}` : '';
-        hpBadge.innerText = p.isAlive ? `🔫 ${p.hp}/${p.maxHp}${shieldStr}` : '☠️ 탈락';
+        const shieldStr = (p.shieldHp || 0) > 0 ? ` +${p.shieldHp}` : '';
+        hpBadge.innerText = p.isAlive ? `HP ${p.hp}/${p.maxHp}${shieldStr}` : '탈락';
+        hpBadge.className = isDangerHp
+          ? 'text-[10px] px-2 py-0.5 rounded-full bg-red-600 text-white font-black border border-red-300 ring-2 ring-red-400 animate-pulse'
+          : 'text-[10px] px-2 py-0.5 rounded-full bg-red-900 text-amber-100 font-black border border-amber-400/80';
         document.getElementById(`p-hand-badge-${idx}`).innerText = `🃏 ${p.hand.length}`;
         document.getElementById(`p-range-badge-${idx}`).innerText = distTag;
 
@@ -5796,7 +5814,7 @@
 
       const ov = document.getElementById('overview-grid-overlay');
       if (ov) {
-        if (mode === 'overview' && G.selectionMode !== 'target' && Prefs.overviewStyle !== 'table') {
+        if (mode === 'overview' && Prefs.overviewStyle !== 'table') {
           openOverviewGrid();
         } else {
           ov.classList.add('hidden');
@@ -5835,7 +5853,8 @@
       const mobile = isMobileLayout();
 
       if (G.cameraMode === 'overview') {
-        const scale = G.fitScale * G.userZoom;
+        const minScale = mobile ? 0.56 : G.fitScale;
+        const scale = Math.max(minScale, G.fitScale * G.userZoom);
         world.style.transform = `translate(${G.panX}px, ${G.panY}px) scale(${scale})`;
         return;
       }
@@ -6108,9 +6127,9 @@
               <span class="text-[10.5px] font-black leading-tight truncate text-stone-950">${card.name}</span>
               ${card.range ? `<span class="w-4 h-4 rounded-full bg-stone-900 border border-amber-400 text-amber-200 text-[9px] font-black flex items-center justify-center flex-shrink-0">${card.range}</span>` : ''}
             </div>
-            <div class="bang-art-frame flex items-center justify-center my-0.5">${renderCardArt(card, 'w-10 h-10 sm:w-11 sm:h-11')}</div>
-            <div class="bang-symbol-band text-[8.5px] font-black text-amber-950 text-center truncate">${symbolTag}</div>
-            <div class="text-[8.5px] card-desc-text text-stone-800 text-center line-clamp-2 px-0.5 leading-tight">${highlightCardDesc(card.desc)}</div>
+            <div class="bang-art-frame flex items-center justify-center my-0.5">${renderCardArt(card, 'w-8 h-8 sm:w-10 sm:h-10')}</div>
+            <div class="bang-symbol-band text-[8px] font-black text-amber-950 text-center truncate">${symbolTag}</div>
+            <div class="text-[9px] card-desc-text text-stone-900 text-center line-clamp-3 px-0.5 leading-snug font-semibold">${highlightCardDesc(card.desc)}</div>
             <div class="flex items-center justify-between border-t border-stone-900/20 pt-0.5 mt-0.5">
               <span class="text-[10.5px] font-black ${isRedSuit ? 'text-red-700' : 'text-stone-950'}">${card.suit}${card.rank}</span>
               <span class="text-[8px] font-bold text-stone-700">${typeLabel}</span>
@@ -6370,6 +6389,7 @@
     }
 
     async function dispatchOrPlayCard(player, card) {
+      resetTurnTimerOnActivity();
       let effectiveCard = card;
       let finaleKey = null;
       if (card.code === 'FINALE') {
@@ -6450,6 +6470,7 @@
     async function activateGreenCard(player, card, presetTargetSeat = null) {
       if (G.isBusy || !player.isAlive) return;
       G.isBusy = true;
+      resetTurnTimerOnActivity();
       try {
         let target = presetTargetSeat !== null ? G.players[presetTargetSeat] : null;
         const needsTarget = ['DERRINGER', 'PEPPERBOX', 'BUFFALO_RIFLE', 'KNIFE', 'CAN_CAN', 'CONESTOGA'].includes(card.code);
@@ -6762,6 +6783,7 @@
       }
 
       G.isBusy = true;
+      resetTurnTimerOnActivity();
       try {
         player.hand = player.hand.filter(c => c.id !== card.id);
         renderHand();
@@ -7193,6 +7215,7 @@
         let validCount = 0;
         const finishTarget = (chosenPlayer) => {
           G._onSelectTargetSeat = null;
+          G._cancelTargetSelection = null;
           G._validTargetSeatIds = null;
           clearTargetHighlights();
           G.selectionMode = null;
@@ -7200,6 +7223,7 @@
           setCameraMode(prevCam);
           resolve(chosenPlayer);
         };
+        G._cancelTargetSelection = () => finishTarget(null);
         G._onSelectTargetSeat = (seatId) => {
           const targetP = G.players[seatId];
           if (targetP && G._validTargetSeatIds?.has(seatId)) finishTarget(targetP);
@@ -8202,6 +8226,34 @@
       if (pill) pill.classList.add('hidden');
     }
 
+    function resetTurnTimerOnActivity() {
+      const lim = G.settings?.turnTimeLimit ?? 45;
+      if (!_turnTimerInterval || lim <= 0) return;
+      _turnTimeLeft = lim;
+      const pill = document.getElementById('hud-turn-timer');
+      if (pill) {
+        pill.classList.remove('hidden');
+        pill.innerText = `${_turnTimeLeft}s`;
+        pill.className = 'px-2 py-0.5 bg-stone-950/95 border border-emerald-500/80 rounded-lg text-[11px] md:text-xs font-black text-emerald-300 whitespace-nowrap';
+      }
+    }
+
+    function abortAllPendingTurnPrompts() {
+      if (typeof G._cancelTargetSelection === 'function') {
+        try { G._cancelTargetSelection(); } catch (e) {}
+      }
+      if (typeof window._activeChoiceCancel === 'function') {
+        try { window._activeChoiceCancel(); } catch (e) {}
+      }
+      clearTargetHighlights();
+      G.selectionMode = null;
+      G.selectedHandCardId = null;
+      G.selectedCardIds.clear();
+      ['modal-choice', 'modal-card-zoom', 'modal-legends-feats', 'modal-train-station', 'modal-gold-shop', 'overview-grid-overlay'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+    }
+
     function startTurnTimer(seconds = null, enforceTimeoutOnHost = true) {
       stopTurnTimer();
       const lim = seconds !== null ? seconds : (G.settings.turnTimeLimit ?? 45);
@@ -8212,7 +8264,7 @@
       const updatePill = () => {
         if (!pill) return;
         pill.classList.remove('hidden');
-        pill.innerText = `⏱️ ${_turnTimeLeft}s`;
+        pill.innerText = `${_turnTimeLeft}s`;
         pill.className = _turnTimeLeft <= 10
           ? 'px-2 py-0.5 bg-red-950/95 border border-red-400 rounded-lg text-[11px] md:text-xs font-black text-red-200 whitespace-nowrap animate-pulse'
           : 'px-2 py-0.5 bg-stone-950/95 border border-emerald-500/80 rounded-lg text-[11px] md:text-xs font-black text-emerald-300 whitespace-nowrap';
@@ -8224,6 +8276,7 @@
         updatePill();
         if (_turnTimeLeft <= 0) {
           stopTurnTimer();
+          abortAllPendingTurnPrompts();
           if (enforceTimeoutOnHost && Net.isHost && G.turnSeq === capturedSeq) {
             const curP = G.players[G.turnIndex];
             if (curP && curP.isAlive && !curP.isAI) {
@@ -8231,7 +8284,7 @@
               while (curP.hand.length > limit) {
                 G.discardPile.push(curP.hand.pop());
               }
-              logBattle(`⏱️ ${curP.name} 턴 시간 초과(잠수)! 초과 손패 자동 정리 후 턴이 넘어갑니다.`);
+              logBattle(`${curP.name} 자리비움(시간 초과)으로 초과 손패 자동 정리 후 턴이 넘어갑니다.`);
               G.isBusy = false;
               G.isAdvancingTurn = false;
               syncAllBoards(); renderHand();
@@ -8853,6 +8906,7 @@
 
     async function runAITurn(ai) {
       G.isBusy = true;
+      resetTurnTimerOnActivity();
       try {
         await sleep(600);
         const aliveCount = G.players.filter(p => p.isAlive).length;
@@ -9780,6 +9834,48 @@
     }
 
     // --- Mobile Fullscreen Toggle (Android/Desktop) + Auto-Save Round Recovery ---
+    function inspectSelectedHandCard() {
+      const me = G.players[G.mySeatIndex];
+      if (!me || !G.selectedHandCardId) return;
+      const card = me.hand.find(c => c.id === G.selectedHandCardId);
+      if (!card) return;
+      const isBlack = !!card.isBlackEquip;
+      const isOrange = card.type === 'orange';
+      const typeCls = card.type === 'mythic' ? 'card-mythic' : (isBlack ? 'card-black' : (isOrange ? 'card-orange' : (card.type === 'blue' ? 'card-blue' : (card.type === 'green' ? 'card-green' : ''))));
+      const isRed = card.suit === '♥' || card.suit === '♦';
+      openCardZoomModal(`카드 상세 보기 — ${card.name}`, `
+        <div class="bang-card ${typeCls} w-52 min-h-[280px] shadow-2xl">
+          <div class="bang-card-inner p-3 justify-between gap-2">
+            <div class="bang-card-titlebar flex items-center justify-between">
+              <span class="text-base font-black text-stone-950">${card.name}</span>
+              ${card.range ? `<span class="px-2 py-0.5 rounded-full bg-stone-900 border border-amber-400 text-amber-200 text-xs font-black">사거리 ${card.range}</span>` : ''}
+            </div>
+            <div class="bang-art-frame flex items-center justify-center py-3">${renderCardArt(card, 'w-20 h-20')}</div>
+            <div class="text-xs text-stone-900 leading-relaxed bg-amber-900/10 p-2.5 rounded-lg font-semibold whitespace-normal break-keep">${highlightCardDesc(card.desc)}</div>
+            <div class="flex items-center justify-between border-t border-stone-900/20 pt-1.5">
+              <span class="text-sm font-black ${isRed ? 'text-red-700' : 'text-stone-950'}">${card.suit || ''}${card.rank || ''}</span>
+              <span class="text-[11px] font-bold text-stone-700">${isOrange ? '위험 카드' : (card.type === 'blue' ? '장착 장비' : (card.type === 'green' ? '초록 카드' : '액션 카드'))}</span>
+            </div>
+          </div>
+        </div>`);
+    }
+
+    function onAutoFullscreenChange(checked) {
+      Prefs.autoFullscreen = !!checked;
+      try { localStorage.setItem('bang_auto_fullscreen', checked ? '1' : '0'); } catch (e) {}
+      if (checked) tryAutoEnterFullscreen();
+    }
+
+    function tryAutoEnterFullscreen() {
+      const enabled = localStorage.getItem('bang_auto_fullscreen') !== '0';
+      if (!enabled) return;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) req.call(el).catch(() => {});
+      }
+    }
+
     function toggleAppFullscreen() {
       const docEl = document.documentElement;
       if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -10819,6 +10915,15 @@
     function openChoiceModal(title, desc, options) {
       return new Promise((resolve) => {
         const modal = document.getElementById('modal-choice');
+        let settled = false;
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          window._activeChoiceCancel = null;
+          modal.classList.add('hidden');
+          resolve(val);
+        };
+        window._activeChoiceCancel = () => finish(null);
         document.getElementById('choice-modal-title').innerText = title;
         document.getElementById('choice-modal-desc').innerText = desc;
         const wrap = document.getElementById('choice-modal-options');
@@ -10839,7 +10944,7 @@
             btn.className = 'px-4 py-3 bg-stone-800 hover:bg-amber-500 hover:text-stone-950 text-amber-200 border border-amber-600/80 rounded-xl font-bold text-xs transition shadow-md';
             btn.innerText = opt.label;
           }
-          btn.onclick = () => { modal.classList.add('hidden'); resolve(opt.value); };
+          btn.onclick = () => finish(opt.value);
           wrap.appendChild(btn);
         });
         modal.classList.remove('hidden');
@@ -11772,7 +11877,10 @@
       if (!sel) return;
       const allChars = getAllPlayableCharacters();
       const curId = Account.user?.equipped?.favCharId || 'WILLY_THE_KID';
-      sel.innerHTML = allChars.map(c => `<option value="${c.id}" ${c.id === curId ? 'selected' : ''}>${c.icon} ${c.name}</option>`).join('');
+      sel.innerHTML = allChars.map(c => {
+        const locked = !!(c.exp && !hasExpansionUnlocked(c.exp));
+        return `<option value="${c.id}" ${c.id === curId ? 'selected' : ''} ${locked ? 'disabled' : ''}>${c.name}${locked ? ' [확장판 미보유]' : ''}</option>`;
+      }).join('');
     }
 
     async function setFavoriteCharacter(charId) {
@@ -11780,10 +11888,16 @@
         showToast('로그인하면 최애 인물카드가 영구 저장됩니다.');
         return;
       }
+      const ch = getAllPlayableCharacters().find(c => c.id === charId);
+      if (ch && ch.exp && !hasExpansionUnlocked(ch.exp)) {
+        showToast('해당 확장판을 상점 [규칙 추가]에서 해금해야 최애 캐릭터로 설정할 수 있습니다.');
+        populateFavCharSelect();
+        return;
+      }
       Account.user.equipped = Account.user.equipped || { emojiSet: 'default', chatColor: 'default', avatar: 'default', frame: 'default', cardBg: 'default', cardFrame: 'default' };
       Account.user.equipped.favCharId = charId;
       await saveAccountToCloud();
-      showToast('⭐ 프로필 카드 최애 인물이 변경되었습니다!');
+      showToast('프로필 카드 최애 인물이 변경되었습니다.');
     }
 
     function syncEmotePickerWithCosmetics() {
@@ -13097,6 +13211,8 @@
 
     // Expose inline HTML onclick/oninput/onchange handlers from ES module scope
     Object.assign(window, {
+      inspectSelectedHandCard,
+      onAutoFullscreenChange,
       showLoadTokenInfo,
       openTrainStationModal,
       closeTrainStationModal,

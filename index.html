@@ -988,17 +988,27 @@
         <button onclick="clearSelectedHandCard()" class="text-stone-400 hover:text-white text-xs font-bold px-1">X</button>
       </div>
 
+      <!-- Active Character Ability Tab Drawer -->
+      <div id="char-ability-drawer" class="hidden absolute bottom-full left-2 sm:left-4 mb-2 z-[64] w-72 sm:w-80 max-w-[92vw] bg-stone-950/98 border-2 border-emerald-500 rounded-2xl p-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-stone-800 pb-2 mb-2">
+          <span class="text-xs font-black text-emerald-300">인물 능력 사용 탭</span>
+          <button type="button" onclick="closeActiveAbilityTab()" class="text-stone-400 hover:text-white text-xs font-bold px-1">X</button>
+        </div>
+        <div id="char-ability-list" class="space-y-2 max-h-56 overflow-y-auto thin-scroll"></div>
+      </div>
+
       <!-- Top Control Strip inside Dock -->
       <div class="flex items-center justify-between gap-1.5 md:gap-2">
         <div class="flex items-center gap-1.5 md:gap-2 min-w-0">
           <span class="px-2 md:px-3 py-0.5 md:py-1 bg-stone-950/85 border border-amber-800/70 rounded-full text-[11px] md:text-xs font-bold text-amber-200 whitespace-nowrap">
-            손패 <span id="my-hand-count" class="text-amber-400 font-black">0</span><span class="hidden md:inline">장</span> · 한도 <span id="my-hp-limit" class="text-emerald-400 font-black">4</span><span class="hidden md:inline">장</span><span id="my-gold-wrap" class="hidden"> · 🪙 <span id="my-gold-count" class="text-yellow-300 font-black">0</span></span>
+            손패 <span id="my-hand-count" class="text-amber-400 font-black">0</span><span class="hidden md:inline">장</span> · 한도 <span id="my-hp-limit" class="text-emerald-400 font-black">4</span><span class="hidden md:inline">장</span><span id="my-gold-wrap" class="hidden"> · 금 <span id="my-gold-count" class="text-yellow-300 font-black">0</span></span>
           </span>
-          <button id="btn-char-ability" onclick="triggerActiveCharAbility()" class="hidden px-3 py-1 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black rounded-full shadow transition whitespace-nowrap">
-            ⚡ 캐릭터 능력
+          <button id="btn-char-ability" type="button" onclick="toggleActiveAbilityTab()" class="hidden px-3 py-1 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black rounded-full shadow transition whitespace-nowrap flex items-center gap-1.5">
+            <span>능력 사용</span>
+            <span id="char-ability-badge" class="hidden px-1.5 py-0.2 bg-amber-400 text-stone-950 rounded-full text-[10px] font-black leading-tight">1</span>
           </button>
           <span id="discard-mode-hint" class="hidden px-3 py-1 bg-red-900/90 border border-red-500 text-red-100 text-xs font-black rounded-full animate-pulse">
-            🗑️ 버릴 카드를 선택하세요!
+            버릴 카드를 선택하세요
           </span>
         </div>
 
@@ -1011,7 +1021,7 @@
           </button>
           <button id="btn-end-turn" onclick="handleEndTurnClick()"
             class="px-5 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-stone-950 font-black text-sm rounded-xl shadow-lg transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap">
-            턴 종료 ⏳
+            턴 종료
           </button>
         </div>
       </div>
@@ -1823,16 +1833,17 @@
 
   <!-- Interactive Tutorial Modal -->
   <div id="modal-tutorial" class="hidden fixed inset-0 z-[74] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-stone-950 border-2 border-sky-400 rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[90dvh] flex flex-col shadow-2xl text-center">
+    <div class="bg-stone-950 border-2 border-amber-500 rounded-2xl p-5 sm:p-6 max-w-lg w-full max-h-[90dvh] flex flex-col shadow-2xl text-center">
       <div class="flex items-center justify-between border-b border-stone-800 pb-2.5 mb-3">
-        <span class="text-sm font-black text-sky-300">📘 BANG! 서부 초보자 튜토리얼</span>
-        <button onclick="closeTutorialModal()" class="text-stone-400 hover:text-white text-xs font-bold px-1">건너뛰기 ✕</button>
+        <span class="text-sm font-black text-amber-300">BANG! 서부 가이드 튜토리얼</span>
+        <button onclick="closeTutorialModal()" class="text-stone-400 hover:text-white text-xs font-bold px-2 py-0.5 border border-stone-700 rounded-lg">닫기</button>
       </div>
-      <div id="tutorial-slide-body" class="flex-1 overflow-y-auto thin-scroll py-2 space-y-3 text-left"></div>
+      <div id="tutorial-page-tabs" class="grid grid-cols-4 gap-1.5 mb-3"></div>
+      <div id="tutorial-slide-body" class="flex-1 overflow-y-auto thin-scroll py-1 space-y-3 text-left"></div>
       <div class="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-stone-800">
-        <button id="btn-tut-prev" onclick="stepTutorial(-1)" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold rounded-xl text-xs">← 이전</button>
-        <span id="tutorial-step-indicator" class="text-xs font-black text-amber-300">1 / 5</span>
-        <button id="btn-tut-next" onclick="stepTutorial(1)" class="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-stone-950 font-black rounded-xl text-xs">다음 →</button>
+        <button id="btn-tut-prev" onclick="stepTutorial(-1)" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 disabled:opacity-40 text-stone-200 font-bold rounded-xl text-xs">이전</button>
+        <span id="tutorial-step-indicator" class="text-xs font-black text-amber-300">1 / 4</span>
+        <button id="btn-tut-next" onclick="stepTutorial(1)" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black rounded-xl text-xs">다음</button>
       </div>
     </div>
   </div>
@@ -3162,6 +3173,15 @@
       return [];
     }
 
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
     function getCharacterPool(expansions = [], excludeBaseChars = false, minNeeded = 0, excludedCharIds = []) {
       const expPool = [];
       if (Array.isArray(expansions)) {
@@ -3175,7 +3195,13 @@
       const skipBase = !!excludeBaseChars && expPool.length > 0;
       const excludedSet = new Set(Array.isArray(excludedCharIds) ? excludedCharIds : []);
       const rawPool = skipBase ? [...expPool] : [...BASE_CHARACTERS, ...expPool];
-      const pool = rawPool.filter(c => !excludedSet.has(c.id));
+      const seenIds = new Set();
+      const pool = [];
+      for (const c of rawPool) {
+        if (!c || !c.id || excludedSet.has(c.id) || seenIds.has(c.id)) continue;
+        seenIds.add(c.id);
+        pool.push(c);
+      }
       if (minNeeded > 0 && pool.length < minNeeded) {
         return pool;
       }
@@ -4566,12 +4592,17 @@
 
       // Apply SUPER fixed characters for host seat (with or without duplicates depending on Doppelganger rule)
       const hostSeat = Math.max(0, activeSlots.findIndex(sl => sl.isHost));
-      const fixedChars = (s.superFixedCharIds || [])
-        .map(id => charPool.find(c => c.id === id))
-        .filter(Boolean)
-        .slice(0, dealCount);
-      const fixedIdSet = new Set(fixedChars.map(c => c.id));
-      const remainingPool = charPool.filter(c => !fixedIdSet.has(c.id)).sort(() => Math.random() - 0.5);
+      const fixedChars = [];
+      const fixedIdSet = new Set();
+      for (const id of (s.superFixedCharIds || [])) {
+        if (fixedChars.length >= dealCount || fixedIdSet.has(id)) continue;
+        const found = charPool.find(c => c.id === id);
+        if (found) {
+          fixedChars.push(found);
+          fixedIdSet.add(found.id);
+        }
+      }
+      const remainingPool = shuffleArray(charPool.filter(c => !fixedIdSet.has(c.id)));
 
       const charOptionsBySeat = {};
       const initialPicks = {};
@@ -4579,7 +4610,7 @@
       if (s.superDoppelganger) {
         const pickDoppelOpts = (initialList = []) => {
           const opts = [...initialList];
-          const shuffled = [...charPool].sort(() => Math.random() - 0.5);
+          const shuffled = shuffleArray(charPool);
           for (const c of shuffled) {
             if (opts.length >= dealCount) break;
             if (!opts.some(o => o.id === c.id) || charPool.length < dealCount) opts.push(c);
@@ -4603,22 +4634,36 @@
           }
         }
       } else {
-        // Deal host seat first (guaranteed fixed chars + random fill up to dealCount)
+        // Strict uniqueness across all seats: no two players can share a dealt character option
+        const usedCharIds = new Set(fixedIdSet);
+        const takeUniqueFromPool = () => {
+          while (remainingPool.length > 0) {
+            const cand = remainingPool.pop();
+            if (cand && !usedCharIds.has(cand.id)) {
+              usedCharIds.add(cand.id);
+              return cand;
+            }
+          }
+          return null;
+        };
         const hostOpts = [...fixedChars];
-        while (hostOpts.length < dealCount && remainingPool.length > 0) {
-          hostOpts.push(remainingPool.pop());
+        while (hostOpts.length < dealCount) {
+          const nextC = takeUniqueFromPool();
+          if (!nextC) break;
+          hostOpts.push(nextC);
         }
         charOptionsBySeat[String(hostSeat)] = hostOpts;
         if (activeSlots[hostSeat]?.isAI) {
           initialPicks[String(hostSeat)] = hostOpts.slice(0, pickCount).map(c => c.id).join(',');
         }
 
-        // Deal other seats without duplicates
         for (let i = 0; i < N; i++) {
           if (i === hostSeat) continue;
           const opts = [];
-          for (let k = 0; k < dealCount && remainingPool.length > 0; k++) {
-            opts.push(remainingPool.pop());
+          while (opts.length < dealCount) {
+            const nextC = takeUniqueFromPool();
+            if (!nextC) break;
+            opts.push(nextC);
           }
           charOptionsBySeat[String(i)] = opts;
           if (activeSlots[i].isAI) {
@@ -4904,9 +4949,22 @@
       G.glowHandCardIds.clear();
       document.getElementById('log-list').innerHTML = '';
 
+      const soloFallbackPool = shuffleArray(getCharacterPool(G.settings.expansions, G.settings.excludeBaseChars, 0, G.settings.excludedCharIds));
+      const soloAssignedIds = new Set();
       G.players = ceremony.activeSlots.map((slot, idx) => {
         const role = ceremony.roles[idx];
-        const characters = idx === 0 ? p0List : (ceremony.charOptionsBySeat[idx] || []).slice(0, pickCount);
+        let characters = idx === 0 ? [...p0List] : (ceremony.charOptionsBySeat[idx] || []).slice(0, pickCount);
+        if (!G.settings.superDoppelganger) {
+          characters = characters.map(c => {
+            if (c && !soloAssignedIds.has(c.id)) {
+              soloAssignedIds.add(c.id);
+              return c;
+            }
+            const repl = soloFallbackPool.find(cand => !soloAssignedIds.has(cand.id));
+            if (repl) { soloAssignedIds.add(repl.id); return repl; }
+            return c;
+          }).filter(Boolean);
+        }
         const character = characters[0];
         const maxHp = calcStartingMaxHp(characters, role, G.settings);
         const isLegendsMode = G.settings.expansions.includes('LEGENDS');
@@ -4991,6 +5049,8 @@
       G.isBusy = false;
 
       const charPool = getCharacterPool(G.settings.expansions, false, 0, []);
+      const onlineFallbackPool = shuffleArray(getCharacterPool(G.settings.expansions, G.settings.excludeBaseChars, 0, G.settings.excludedCharIds));
+      const onlineAssignedIds = new Set();
       const pickCount = G.settings.charPickCount || 1;
       const hostSeat = Math.max(0, cData.activeSlots.findIndex(sl => sl.isHost));
 
@@ -5000,6 +5060,17 @@
         const pickedIds = pickedRaw.split(',').filter(Boolean);
         let characters = pickedIds.map(id => charPool.find(c => c.id === id)).filter(Boolean);
         if (characters.length === 0) characters = (cData.charOptionsBySeat[idx] || []).slice(0, pickCount);
+        if (!G.settings.superDoppelganger) {
+          characters = characters.map(c => {
+            if (c && !onlineAssignedIds.has(c.id)) {
+              onlineAssignedIds.add(c.id);
+              return c;
+            }
+            const repl = onlineFallbackPool.find(cand => !onlineAssignedIds.has(cand.id));
+            if (repl) { onlineAssignedIds.add(repl.id); return repl; }
+            return c;
+          }).filter(Boolean);
+        }
         const character = characters[0];
         const maxHp = calcStartingMaxHp(characters, role, G.settings);
         const isLegendsMode = G.settings.expansions.includes('LEGENDS');
@@ -5228,7 +5299,13 @@
             const tpl = getAllCatalogCardTemplates().find(t => t.cardKey === act.finaleKey);
             if (tpl) {
               playCard = morphFinaleCard(card, tpl);
-              logBattle(`🌌 ${actor.name}이(가) [종결] 카드로 [${playCard.name}] 효과를 발동합니다!`);
+              logBattle(`${actor.name}이(가) [종결] 카드로 [${playCard.name}] 효과를 발동합니다.`);
+            }
+          } else if ((card.code === 'GR_BOTTLE' || card.code === 'GR_PARTNER') && act.grMorphCode) {
+            const tpl = getGoldRushChoiceTemplates(card.code).find(t => t.code === act.grMorphCode);
+            if (tpl) {
+              playCard = { ...card, ...tpl, id: card.id, _fromGoldRushCard: card.name };
+              logBattle(`${actor.name}이(가) [${card.name}]에서 [${playCard.name}] 효과를 선택했습니다.`);
             }
           }
           G._pendingTargetCardPick = act.targetCardPick || null;
@@ -6027,36 +6104,109 @@
       return true;
     }
 
+    function getActiveCharAbilitySpecs(me) {
+      if (!me || !me.isAlive) return [];
+      const specs = [];
+      if (hasCharOrLegend(me, 'SID_KETCHUM')) {
+        const canUse = me.hp < me.maxHp && me.hand.length >= 2;
+        const reason = me.hp >= me.maxHp ? '최대 체력' : (me.hand.length < 2 ? '손패 2장 필요' : '');
+        specs.push({ id: 'SID', charName: '시드 케첨', title: '2장 버리고 생명력 +1', desc: '손패 2장을 버려 생명력을 1 회복합니다.', canUse, reason });
+      }
+      if (hasChar(me, 'CHUCK_WENGAM')) {
+        const canUse = me.hp > 1;
+        specs.push({ id: 'CHUCK', charName: '척 웽검', title: '생명력 -1 / 카드 +2장', desc: '생명력을 1 잃고 덱에서 카드 2장을 뽑습니다.', canUse, reason: canUse ? '' : '체력 2 이상 필요' });
+      }
+      if (hasChar(me, 'JOSE_DELGADO')) {
+        const used = G.joseUsedThisTurn || 0;
+        const hasBlue = me.hand.some(c => c.type === 'blue');
+        const canUse = used < 2 && hasBlue;
+        const reason = used >= 2 ? '턴당 2회 완료' : (!hasBlue ? '파란 카드 필요' : '');
+        specs.push({ id: 'JOSE', charName: '호세 델가도', title: `파란 카드 1장 -> +2장 (${used}/2)`, desc: '손의 파란 테두리 카드 1장을 버리고 2장을 뽑습니다.', canUse, reason });
+      }
+      if (hasChar(me, 'DOC_HOLIDAY')) {
+        const canUse = !G.docUsedThisTurn && me.hand.length >= 2;
+        const reason = G.docUsedThisTurn ? '이번 턴 사용 완료' : (me.hand.length < 2 ? '손패 2장 필요' : '');
+        specs.push({ id: 'DOC', charName: '독 할리데이', title: '2장 버리고 무료 뱅!', desc: '손패 2장을 버려 사거리 내 대상에게 뱅!을 발사합니다. (턴당 1회)', canUse, reason });
+      }
+      if (hasChar(me, 'FLINT_WESTWOOD')) {
+        const hasTarget = G.players.some(p => p.id !== me.id && p.isAlive && p.hand.length > 0);
+        const canUse = !G.flintUsedThisTurn && me.hand.length >= 1 && hasTarget;
+        const reason = G.flintUsedThisTurn ? '이번 턴 사용 완료' : (me.hand.length < 1 ? '손패 1장 필요' : (!hasTarget ? '대상 손패 없음' : ''));
+        specs.push({ id: 'FLINT', charName: '플린트 웨스트우드', title: '1장 주고 2장 받기', desc: '내 손패 1장을 상대에게 주고 그 상대의 손패 2장을 무작위로 가져옵니다. (턴당 1회)', canUse, reason });
+      }
+      if (hasChar(me, 'RADDIE_SNAKE')) {
+        const used = G.raddieUsedThisTurn || 0;
+        const canUse = used < 2 && (me.gold || 0) >= 1;
+        const reason = used >= 2 ? '턴당 2회 완료' : ((me.gold || 0) < 1 ? '금덩이 1개 필요' : '');
+        specs.push({ id: 'RADDIE', charName: '래디 스네이크', title: `금덩이 1개 -> +1장 (${used}/2)`, desc: '금덩이 1개를 버리고 카드 1장을 뽑습니다. (턴당 최대 2회)', canUse, reason });
+      }
+      if (hasChar(me, 'JOSH_MCCLOUD') && G.settings.expansions.includes('GOLD_RUSH')) {
+        const canUse = (me.gold || 0) >= 2;
+        specs.push({ id: 'JOSH', charName: '조시 맥클라우드', title: '금덩이 2개 -> 상점 더미 1장', desc: '금덩이 2개를 버려 골드러쉬 상점 더미 맨 위 카드 1장을 손으로 가져옵니다.', canUse, reason: canUse ? '' : '금덩이 2개 필요' });
+      }
+      if (hasChar(me, 'LEE_VAN_KLIFF')) {
+        const hasBang = me.hand.some(c => c.code === 'BANG');
+        const canUse = !!G.lastBangUsedThisTurn && !G.leeUsedThisTurn && hasBang;
+        const reason = G.leeUsedThisTurn ? '이번 턴 사용 완료' : (!G.lastBangUsedThisTurn ? '뱅! 사용 후 활성' : (!hasBang ? '뱅! 카드 필요' : ''));
+        specs.push({ id: 'LEE', charName: '리 반 클리프', title: '방금 쓴 뱅! 재발사', desc: '이번 턴에 뱅!을 사용한 뒤, 손의 뱅! 1장을 한 번 더 발사합니다. (턴당 1회)', canUse, reason });
+      }
+      if (me.augment?.id === 'AUG_FORCE') {
+        const hasBlue = me.hand.some(c => c.type === 'blue');
+        specs.push({ id: 'TUCO_FORCE', charName: '증강: 강요하기', title: '파란 카드 버리고 무료 뱅!', desc: '손의 파란 테두리 카드 1장을 버려 원하는 대상에게 뱅! 효과를 가합니다.', canUse: hasBlue, reason: hasBlue ? '' : '파란 카드 필요' });
+      }
+      if (hasChar(me, 'LEG_WILLY_THE_KID')) {
+        const canUse = !G.legendClaimedOrWillyBang;
+        specs.push({ id: 'LEG_WILLY_BANG', charName: '[전설] 윌리 더 키드', title: '무료 뱅! 발사', desc: '이번 턴 위업 차지 대신 사거리 내 대상에게 무료 뱅!을 1회 발사합니다.', canUse, reason: canUse ? '' : '이번 턴 사용 완료' });
+      }
+      return specs;
+    }
+
     function getActiveCharAbilitySpec(me) {
-      if (!me || !me.isAlive) return null;
-      if (hasCharOrLegend(me, 'SID_KETCHUM') && me.hp < me.maxHp && me.hand.length >= 2) {
-        return { id: 'SID', label: '💉 시드 케첨: 2장 버리고 +1 HP' };
+      return getActiveCharAbilitySpecs(me).find(s => s.canUse) || null;
+    }
+
+    function toggleActiveAbilityTab() {
+      const drawer = document.getElementById('char-ability-drawer');
+      if (!drawer) return;
+      const willOpen = drawer.classList.contains('hidden');
+      if (willOpen) {
+        renderActiveAbilityDrawer();
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
       }
-      if (hasChar(me, 'CHUCK_WENGAM') && me.hp > 1) {
-        return { id: 'CHUCK', label: '🩸 척 웬검: HP -1 / +2장' };
+    }
+
+    function closeActiveAbilityTab() {
+      document.getElementById('char-ability-drawer')?.classList.add('hidden');
+    }
+
+    function renderActiveAbilityDrawer() {
+      const listEl = document.getElementById('char-ability-list');
+      const me = G.players[G.mySeatIndex];
+      if (!listEl || !me) return;
+      const isMyTurn = G.turnIndex === G.mySeatIndex && !G.isBusy && me.isAlive && !G.selectionMode;
+      const specs = getActiveCharAbilitySpecs(me);
+      if (specs.length === 0) {
+        listEl.innerHTML = '<div class="text-[11px] text-stone-400 text-center py-3">수동 발동 가능한 인물 능력이 없습니다.</div>';
+        return;
       }
-      if (hasChar(me, 'JOSE_DELGADO') && (G.joseUsedThisTurn || 0) < 2 && me.hand.some(c => c.type === 'blue')) {
-        return { id: 'JOSE', label: `🔧 호세 델가도: 파랑 1장 → +2장 (${G.joseUsedThisTurn || 0}/2)` };
-      }
-      if (hasChar(me, 'DOC_HOLIDAY') && !G.docUsedThisTurn && me.hand.length >= 2) {
-        return { id: 'DOC', label: '🩺 닥 할리데이: 2장 버리고 무료 뱅!' };
-      }
-      if (hasChar(me, 'FLINT_WESTWOOD') && !G.flintUsedThisTurn && me.hand.length >= 1 && G.players.some(p => p.id !== me.id && p.isAlive && p.hand.length > 0)) {
-        return { id: 'FLINT', label: '🃏 플린트: 1장 주고 2장 받기' };
-      }
-      if (hasChar(me, 'RADDIE_SNAKE') && (G.raddieUsedThisTurn || 0) < 2 && (me.gold || 0) >= 1) {
-        return { id: 'RADDIE', label: `🐍 래디 스네이크: 1금덩이 → +1장 (${G.raddieUsedThisTurn || 0}/2)` };
-      }
-      if (hasChar(me, 'LEE_VAN_KLIFF') && G.lastBangUsedThisTurn && !G.leeUsedThisTurn && me.hand.some(c => c.code === 'BANG')) {
-        return { id: 'LEE', label: '🔫 리 반 클리프: 방금 쓴 뱅! 재발사' };
-      }
-      if (me.augment?.id === 'AUG_FORCE' && me.hand.some(c => c.type === 'blue')) {
-        return { id: 'TUCO_FORCE', label: '⚡ 강요하기: 파랑 버리고 무료 뱅!' };
-      }
-      if (hasChar(me, 'LEG_WILLY_THE_KID') && !G.legendClaimedOrWillyBang) {
-        return { id: 'LEG_WILLY_BANG', label: '👑 전설 윌리: 무료 뱅! (위업 차지 대신)' };
-      }
-      return null;
+      listEl.innerHTML = specs.map(sp => {
+        const ready = isMyTurn && sp.canUse;
+        const statusText = !isMyTurn ? '내 턴에만 사용 가능' : (sp.canUse ? '사용하기' : (sp.reason || '조건 미충족'));
+        return `
+          <div class="bg-stone-900 border ${ready ? 'border-emerald-500/80' : 'border-stone-800'} rounded-xl p-2.5 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black text-emerald-300 truncate">${sp.charName}</span>
+              <span class="text-[10px] font-bold text-amber-200 truncate">${sp.title}</span>
+            </div>
+            <p class="text-[10px] text-stone-300 leading-snug">${sp.desc}</p>
+            <button type="button" onclick="triggerActiveCharAbility('${sp.id}')" ${ready ? '' : 'disabled'}
+              class="w-full py-1.5 rounded-lg text-[11px] font-black transition ${ready ? 'bg-emerald-500 hover:bg-emerald-400 text-stone-950' : 'bg-stone-800 text-stone-500 cursor-not-allowed'}">
+              ${statusText}
+            </button>
+          </div>`;
+      }).join('');
     }
 
     function renderHand() {
@@ -6069,14 +6219,28 @@
 
       const isMyTurn = G.turnIndex === G.mySeatIndex && !G.isBusy && me.isAlive;
       const abilityBtn = document.getElementById('btn-char-ability');
-      const abilitySpec = (isMyTurn && !G.selectionMode) ? getActiveCharAbilitySpec(me) : null;
+      const abilityBadge = document.getElementById('char-ability-badge');
+      const abilitySpecs = getActiveCharAbilitySpecs(me);
+      const readyCount = (isMyTurn && !G.selectionMode) ? abilitySpecs.filter(s => s.canUse).length : 0;
       if (abilityBtn) {
-        if (abilitySpec) {
-          abilityBtn.innerText = abilitySpec.label;
+        if (abilitySpecs.length > 0 && !G.selectionMode) {
           abilityBtn.classList.remove('hidden');
+          abilityBtn.classList.toggle('bg-emerald-600', readyCount > 0);
+          abilityBtn.classList.toggle('hover:bg-emerald-500', readyCount > 0);
+          abilityBtn.classList.toggle('bg-stone-800', readyCount === 0);
+          abilityBtn.classList.toggle('hover:bg-stone-700', readyCount === 0);
+          if (abilityBadge) {
+            abilityBadge.innerText = String(readyCount);
+            abilityBadge.classList.toggle('hidden', readyCount === 0);
+          }
         } else {
           abilityBtn.classList.add('hidden');
+          closeActiveAbilityTab();
         }
+      }
+      const drawer = document.getElementById('char-ability-drawer');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        renderActiveAbilityDrawer();
       }
 
       const inSel = G.selectionMode === 'discard' || G.selectionMode === 'sid' || G.selectionMode === 'doc';
@@ -6405,15 +6569,44 @@
       if (res) res(null);
     }
 
+    function getGoldRushChoiceTemplates(code) {
+      if (code === 'GR_BOTTLE') {
+        return [
+          { code: 'PANIC', name: '강탈!', type: 'brown', suit: '♦', rank: 'A', desc: '거리 1 이내의 대상 1명에게서 카드 1장을 가져옵니다.' },
+          { code: 'BANG', name: '뱅!', type: 'brown', suit: '♠', rank: 'A', desc: '사거리 안의 대상 1명을 공격합니다.' },
+          { code: 'BEER', name: '맥주', type: 'brown', suit: '♥', rank: 'A', desc: '당신의 생명력을 1 회복합니다.' }
+        ];
+      }
+      if (code === 'GR_PARTNER') {
+        return [
+          { code: 'GENERAL_STORE', name: '잡화점', type: 'brown', suit: '♣', rank: 'A', desc: '생존자 수만큼 카드를 공개해 1장씩 가져옵니다.' },
+          { code: 'CAT_BALOU', name: '캣 벌로우', type: 'brown', suit: '♦', rank: 'K', desc: '원하는 대상의 카드 1장을 버리게 합니다.' },
+          { code: 'DUEL', name: '결투', type: 'brown', suit: '♠', rank: 'Q', desc: '대상과 번갈아 뱅!을 버립니다.' }
+        ];
+      }
+      return [];
+    }
+
     async function dispatchOrPlayCard(player, card) {
       resetTurnTimerOnActivity();
       let effectiveCard = card;
       let finaleKey = null;
+      let grMorphCode = null;
       if (card.code === 'FINALE') {
         const pickedTpl = await openFinaleCardPicker();
         if (!pickedTpl) return;
         finaleKey = pickedTpl.cardKey;
         effectiveCard = morphFinaleCard(card, pickedTpl);
+      } else if (card.code === 'GR_BOTTLE' || card.code === 'GR_PARTNER') {
+        const templates = getGoldRushChoiceTemplates(card.code);
+        const pickedTpl = await openChoiceModal(
+          `${card.name} — 3장 중 1장 선택`,
+          '지정된 3장의 카드 중 사용할 효과 1장을 선택하십시오.',
+          templates.map(tpl => ({ card: tpl, value: tpl }))
+        );
+        if (!pickedTpl) return;
+        grMorphCode = pickedTpl.code;
+        effectiveCard = { ...card, ...pickedTpl, id: card.id, _fromGoldRushCard: card.name };
       }
 
       if (Net.online && !Net.isHost) {
@@ -6424,7 +6617,12 @@
         const needsTarget = isEffectiveBang || ['PANIC', 'CAT_BALOU', 'DUEL', 'JAIL', 'PUNCH', 'SPRINGFIELD', 'TEQUILA', 'RAG_TIME', 'TOMAHAWK', 'AIM', 'RATTLESNAKE', 'BOUNTY'].includes(effectiveCard.code);
         let targetSeat = null;
         let targetCardPick = null;
-        if (needsTarget) {
+        if (effectiveCard.code === 'GR_SHOT') {
+          const aliveTargets = G.players.filter(p => p.isAlive);
+          const pickedTarget = await openChoiceModal('독한 한 잔 — 회복 대상 선택', '자신을 포함한 생존 플레이어 1명의 생명력을 1 회복합니다.', aliveTargets.map(t => ({ label: `${t.name} (HP ${t.hp}/${t.maxHp})`, value: t })));
+          if (!pickedTarget) return;
+          targetSeat = pickedTarget.id;
+        } else if (needsTarget) {
           const target = await selectTargetPlayer(player, effectiveCard, isEffectiveBang);
           if (!target) return;
           targetSeat = target.id;
@@ -6448,13 +6646,16 @@
             cardId: card.id,
             targetSeat,
             targetCardPick,
-            finaleKey
+            finaleKey,
+            grMorphCode
           }
         });
         return;
       }
       if (finaleKey) {
-        logBattle(`🌌 ${player.name}이(가) [종결] 카드로 [${effectiveCard.name}] 효과를 발동합니다!`);
+        logBattle(`${player.name}이(가) [종결] 카드로 [${effectiveCard.name}] 효과를 발동합니다.`);
+      } else if (grMorphCode) {
+        logBattle(`${player.name}이(가) [${card.name}]에서 [${effectiveCard.name}] 효과를 선택했습니다.`);
       }
       await playCardAction(player, effectiveCard);
       broadcastGameState(true);
@@ -7006,8 +7207,8 @@
         } else if (card.code === 'GR_SHOT') {
           G.discardPile.push(card);
           const aliveTargets = G.players.filter(p => p.isAlive);
-          let target = player;
-          if (!player.isAI && player.id === G.mySeatIndex) {
+          let target = presetTargetSeat !== null ? G.players[presetTargetSeat] : player;
+          if (presetTargetSeat === null && !player.isAI && player.id === G.mySeatIndex) {
             target = await openChoiceModal('독한 한 잔 — 회복 대상 선택', '자신을 포함한 생존 플레이어 1명의 생명력을 1 회복합니다.', aliveTargets.map(t => ({ label: `${t.name} (HP ${t.hp}/${t.maxHp})`, value: t })));
           }
           if (!target) { player.hand.push(G.discardPile.pop()); return; }
@@ -7018,27 +7219,22 @@
           }
           logBattle(`${player.name}이(가) [독한 한 잔]으로 ${target.name}의 생명력을 1 회복시켰습니다.`);
         } else if (card.code === 'GR_BOTTLE' || card.code === 'GR_PARTNER') {
-          const isBottle = card.code === 'GR_BOTTLE';
-          const choices = isBottle
-            ? [
-                { label: '강탈! (거리 1 이내 카드 1장 강탈)', value: { code: 'PANIC', name: '강탈!', type: 'brown', icon: 'P', desc: '거리 1 이내의 대상 1명에게서 카드 1장을 가져옵니다.' } },
-                { label: '뱅! (사거리 내 대상 1 피해)', value: { code: 'BANG', name: '뱅!', type: 'brown', icon: 'B', desc: '사거리 안의 대상 1명을 공격합니다.' } },
-                { label: '맥주 (생명력 +1 회복)', value: { code: 'BEER', name: '맥주', type: 'brown', icon: 'R', desc: '당신의 생명력을 1 회복합니다.' } }
-              ]
-            : [
-                { label: '잡화점 (전원 카드 1장씩 획득)', value: { code: 'GENERAL_STORE', name: '잡화점', type: 'brown', icon: 'G', desc: '생존자 수만큼 카드를 공개해 1장씩 가져옵니다.' } },
-                { label: '캣 벌로우 (원하는 대상 카드 1장 제거)', value: { code: 'CAT_BALOU', name: '캣 벌로우', type: 'brown', icon: 'C', desc: '원하는 대상의 카드 1장을 버리게 합니다.' } },
-                { label: '결투 (대상과 뱅! 결투)', value: { code: 'DUEL', name: '결투', type: 'brown', icon: 'D', desc: '대상과 번갈아 뱅!을 버립니다.' } }
-              ];
-          let chosen = choices[0].value;
+          const templates = getGoldRushChoiceTemplates(card.code);
+          let chosen = templates[0];
           if (!player.isAI && player.id === G.mySeatIndex) {
-            chosen = await openChoiceModal(`${card.name} — 효과 선택`, '사용할 카드 효과 1가지를 선택하십시오.', choices);
+            chosen = await openChoiceModal(
+              `${card.name} — 3장 중 1장 선택`,
+              '지정된 3장의 카드 중 사용할 효과 1장을 선택하십시오.',
+              templates.map(tpl => ({ card: tpl, value: tpl }))
+            );
+          } else {
+            chosen = (card.code === 'GR_BOTTLE' && player.hp < player.maxHp) ? templates[2] : templates[0];
           }
           if (!chosen) { player.hand.push(card); return; }
           const morphed = { ...card, ...chosen, id: `gr_morph_${Date.now()}` };
           player.hand.push(morphed);
           G.isBusy = false;
-          await playCardAction(player, morphed);
+          await playCardAction(player, morphed, presetTargetSeat);
           return;
         } else if (card.code === 'GR_UNION_PAC') {
           G.discardPile.push(card);
@@ -9313,11 +9509,22 @@
       renderHand();
     }
 
-    async function triggerActiveCharAbility() {
+    async function triggerActiveCharAbility(requestedId = null) {
+      closeActiveAbilityTab();
       const me = G.players[G.mySeatIndex];
       if (!me || !me.isAlive || G.turnIndex !== G.mySeatIndex || G.isBusy || G.selectionMode) return;
-      const spec = getActiveCharAbilitySpec(me);
+      const specs = getActiveCharAbilitySpecs(me);
+      const spec = requestedId ? specs.find(s => s.id === requestedId && s.canUse) : specs.find(s => s.canUse);
       if (!spec) return;
+      if (spec.id === 'JOSH') {
+        if (Net.online && !Net.isHost) {
+          await patchRoom(lobby.activeRoomId, { guestAction: { id: `act_${Date.now()}`, type: 'CHAR_ABILITY', seat: G.mySeatIndex, turnSeq: G.turnSeq, abilityId: 'JOSH' } });
+          return;
+        }
+        await executeActiveCharAbilityOnHost(me, { abilityId: 'JOSH' });
+        broadcastGameState(true);
+        return;
+      }
       if (spec.id === 'SID') {
         startSidHealMode();
         return;
@@ -9503,6 +9710,31 @@
         G.isBusy = false;
         checkSuzyLafayette(actor);
         syncAllBoards(); renderHand();
+      } else if (act.abilityId === 'JOSH' && hasChar(actor, 'JOSH_MCCLOUD') && (actor.gold || 0) >= 2 && G.settings.expansions.includes('GOLD_RUSH')) {
+        actor.abilityRevealed = true;
+        actor.gold -= 2;
+        G.goldPool = Math.min(30, (G.goldPool ?? 30) + 2);
+        if (G.shopDeck.length === 0) G.shopDeck = buildGoldShopDeck();
+        const item = G.shopDeck.pop();
+        if (item) {
+          actor.hand.push({
+            id: `shop_josh_${item.uid}_${Date.now()}`,
+            code: item.id,
+            name: item.name,
+            type: item.equip ? 'blue' : 'brown',
+            isBlackEquip: !!item.equip,
+            shopCost: item.cost,
+            targetEquip: !!item.targetEquip,
+            icon: item.icon,
+            desc: item.desc,
+            suit: '♦',
+            rank: 'A'
+          });
+          SFX.playEquip();
+          FX.showFloatText(actor.id, `[${item.name}] 획득`, '#facc15');
+          logBattle(`${actor.name} 조시 맥클라우드 능력! 금덩이 2개로 상점 더미 맨 위 [${item.name}]을(를) 손으로 가져왔습니다.`);
+        }
+        updateWwsAndShopHUD(); syncAllBoards(); renderHand();
       } else if (act.abilityId === 'LEG_WILLY_BANG' && hasChar(actor, 'LEG_WILLY_THE_KID') && !G.legendClaimedOrWillyBang) {
         const target = G.players[act.targetSeat];
         if (!target || !target.isAlive) return;
@@ -12703,25 +12935,88 @@
     const FRIEND_CHATS_COL = 'bang_friend_chats_v1';
     const TUTORIAL_SLIDES = [
       {
-        isWelcome: true,
-        title: 'AI 교관과 1분 레일 가이드 실전!',
-        icon: '🤠',
-        body: '긴 설명 없이 바로 손에 카드 3장만 쥐고 시작합니다!\n\n🎯 목표: 교관 AI(체력 2)를 쓰러뜨리세요!\n• 지금 눌러야 할 카드만 반짝이며 나머지는 잠겨 실수할 일이 없습니다.\n• 완료하거나 건너뛰어도 🎁 +30P 보상이 즉시 지급됩니다!'
+        tab: '1. 기본 규칙',
+        badge: 'PAGE 1 / 4',
+        title: '기본적인 규칙: 직업과 인물카드',
+        sections: [
+          {
+            heading: '직업별 승리 조건',
+            items: [
+              '보안관 (공개): 모든 무법자와 배신자를 제거하면 승리합니다.',
+              '부관 (비공개): 보안관을 지켜내어 보안관 진영이 승리하도록 돕습니다.',
+              '무법자 (비공개): 보안관을 제거하면 즉시 무법자 진영이 승리합니다.',
+              '배신자 (비공개): 다른 모든 플레이어를 제거하고 최후의 1인으로 남으면 승리합니다.'
+            ]
+          },
+          {
+            heading: '차례 진행 순서 (3단계)',
+            items: [
+              '1단계 [카드 뽑기]: 차례 시작 시 덱에서 기본 2장을 뽑습니다.',
+              '2단계 [카드 사용]: 손패의 공격·회복·장비 카드를 원하는 만큼 사용합니다. (기본 뱅!은 턴당 1회)',
+              '3단계 [턴 종료 및 버리기]: 남은 생명력 수만큼만 손패를 남기고 초과 카드는 버립니다.'
+            ]
+          }
+        ]
       },
       {
-        title: '부가설명 1. 방 설정 & 특수 룰',
-        icon: '⚙️',
-        body: '• 인원 & 체력: 기본 2~7인 (➕ 플러스 설정 해금 시 최대 12인!), 체력 및 보안관 보너스 조절 가능\n• 캐릭터 다중 선택: 1~3명 동시 선택 시 선택한 모든 인물의 능력을 함께 사용!\n• 턴 제한 시간: 10초~120초 또는 무제한 설정 (시간 초과 시 자동 진행)\n• 연습 모드: 점수·포인트 변동 없이 자유 연습 (AI 단독 대전 시 자동 적용)\n• 직업 추리 메모 & 카드 확대: 상대 미공개 직업 클릭으로 추리 핀, 보드 카드 칸 클릭으로 확대 보기!'
+        tab: '2. 인물카드',
+        badge: 'PAGE 2 / 4',
+        title: '인물카드에 대한 기본적인 설명',
+        sections: [
+          {
+            heading: '생명력(총알)과 시작 손패',
+            items: [
+              '각 인물카드에는 고유 생명력(보통 3~4)이 적혀 있으며, 게임 시작 시 생명력 수만큼 카드를 받고 시작합니다.',
+              '보안관은 기본 생명력에 +1 보너스를 추가로 받습니다.',
+              '생명력이 모두 떨어지면 탈락하며, 탈락 시 해당 플레이어의 직업이 공개됩니다.'
+            ]
+          },
+          {
+            heading: '고유 능력 발동 방식',
+            items: [
+              '자동(패시브) 능력: 피격 시 드로우, 거리 보정, 추가 뽑기 등은 조건이 맞으면 자동으로 발동합니다.',
+              '수동(액티브) 능력: 시드 케첨, 척 웽검, 호세 델가도 등 원할 때 쓰는 능력은 내 턴에 하단의 [능력 사용] 탭을 눌러 직접 발동할 수 있습니다.'
+            ]
+          }
+        ]
       },
       {
-        title: '부가설명 2. 점수 · 포인트 · 친구 · 커스텀 사진',
-        icon: '💎',
-        body: '• 랭킹 점수 & 포인트: 게임 종료 등수에 따라 랭킹 점수와 포인트(P)를 획득합니다.\n• 일일 미션 & 업적: 매일 갱신되는 미션 3개와 업적 5종으로 추가 포인트를 모으세요.\n• 포인트 상점 & 꾸미기: 이모지·채팅색·초상화·테두리·수배서 + [➕ 플러스 기능 해금(500P)] + [📷 갤러리 사진 프로필(300P)]!\n• 친구 & 1:1 채팅: 로비 [👥 친구] 또는 방 프로필 카드에서 친구 신청을 보내고 수락 시 실시간 대화가 가능합니다.'
+        tab: '3. 장착 카드',
+        badge: 'PAGE 3 / 4',
+        title: '장착 카드 안내 (파랑 · 초록 · 검정)',
+        sections: [
+          {
+            heading: '파란 테두리 장착 카드 (즉시 지속 효과)',
+            items: [
+              '무기 (스코필드, 레밍턴, 윈체스터 등): 공격 사거리를 늘려 멀리 있는 적을 조준할 수 있습니다. (볼캐닉은 사거리 1, 뱅! 무제한)',
+              '거리 장비: 조준경은 상대를 볼 때 거리 -1, 야생마는 남이 나를 볼 때 거리 +1 효과를 줍니다.',
+              '방어·특수 장비: 술통은 피격 시 하트(♥) 판정으로 회피하며, 감옥과 다이너마이트는 상대(또는 자신) 앞에 설치해 차례 시작 시 판정합니다.'
+            ]
+          },
+          {
+            heading: '초록 · 검은 테두리 장착 카드 (확장판)',
+            items: [
+              '초록 카드 (닷지시티): 먼저 내 앞에 배치해 두고, 다음 내 차례부터 클릭해 1회성 효과를 발동합니다.',
+              '검은 장비 (골드러쉬): 금덩이로 상점에서 구매해 손으로 가져온 뒤 장착해 지속 효과를 얻습니다.'
+            ]
+          }
+        ]
       },
       {
-        title: '부가설명 3. 확장판 7종 안내',
-        icon: '📦',
-        body: '• 🌵 닷지시티: 앞에 배치 후 다음 턴 발동하는 초록 카드 & 신규 인물 15인\n• ☀️ 하이눈 & 한 줌: 매 라운드 전체 룰이 바뀌는 이벤트 덱\n• 🌑 그림자 계곡: 토마호크·조준·역화·방울뱀·현상금 등 전략 카드 12종\n• 🎪 와일드 웨스트 쇼: 역마차/웰스파고 사용 시 특수 이벤트 발동\n• 🪙 골드러쉬: 피해 시 금덩이 획득 & 상점 특수 장비 구매\n• 👑 전설적인 무법자들: 기존 인물들의 강화된 전설 버전 16인\n• ⚡ 증강 시스템: 첫 턴 시작 시 일반 6종 + 캐릭터 전용 9종 중 3택1 증강 획득!'
+        tab: '4. 응원 메시지',
+        badge: 'PAGE 4 / 4',
+        title: '서부의 전설이 될 준비가 끝났습니다',
+        isFinal: true,
+        sections: [
+          {
+            heading: '당신의 첫 결투를 응원합니다',
+            items: [
+              '누가 아군이고 누가 무법자인지 추리하는 순간이 뱅!의 진짜 재미입니다.',
+              '처음이라면 AI 연습 대전이나 방 설정에서 기본판으로 가볍게 한 판 시작해 보세요.',
+              '행운의 총알과 날카로운 추리가 늘 함께하길 바랍니다. 멋진 승부를 펼쳐 보세요!'
+            ]
+          }
+        ]
       }
     ];
     let _tutStep = 0;
@@ -12831,25 +13126,50 @@
       document.getElementById('modal-tutorial')?.classList.remove('hidden');
     }
 
+    function goToTutorialPage(pageIdx) {
+      _tutStep = Math.max(0, Math.min(TUTORIAL_SLIDES.length - 1, pageIdx));
+      renderTutorialSlide();
+    }
+
     function renderTutorialSlide() {
       const s = TUTORIAL_SLIDES[_tutStep];
+      const tabsEl = document.getElementById('tutorial-page-tabs');
       const body = document.getElementById('tutorial-slide-body');
       const ind = document.getElementById('tutorial-step-indicator');
       const prevBtn = document.getElementById('btn-tut-prev');
       const nextBtn = document.getElementById('btn-tut-next');
+      if (tabsEl) {
+        tabsEl.innerHTML = TUTORIAL_SLIDES.map((sl, i) => `
+          <button type="button" onclick="goToTutorialPage(${i})"
+            class="py-1.5 px-1 rounded-lg text-[10px] font-black transition truncate ${i === _tutStep ? 'bg-amber-500 text-stone-950 shadow' : 'bg-stone-900 text-stone-400 border border-stone-800 hover:text-amber-200'}">
+            ${sl.tab || `${i + 1}페이지`}
+          </button>`).join('');
+      }
       if (body && s) {
-        const playBtn = s.isWelcome
-          ? `<button type="button" onclick="startInteractiveTutorialMatch()" class="w-full py-3 mt-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-black rounded-xl text-sm shadow-lg transition active:scale-95">🎮 AI 교관과 실전 튜토리얼 시작하기</button>`
+        const sectionsHtml = (s.sections || []).map(sec => `
+          <div class="bg-stone-900/95 border border-stone-800 rounded-xl p-3.5 space-y-1.5">
+            <div class="text-xs font-black text-amber-300 border-b border-stone-800 pb-1">${sec.heading}</div>
+            <ul class="space-y-1.5 text-[11px] sm:text-xs text-stone-200 leading-relaxed">
+              ${sec.items.map(line => `<li class="pl-2 border-l-2 border-amber-600/70">${line}</li>`).join('')}
+            </ul>
+          </div>`).join('');
+        const finalCta = s.isFinal
+          ? `<div class="pt-1 flex flex-col gap-2">
+               <div class="text-[11px] text-emerald-300 font-bold text-center bg-emerald-950/60 border border-emerald-700/60 rounded-xl py-2 px-3">튜토리얼 확인 완료 보상: +30P (최초 1회 자동 지급)</div>
+               <button type="button" onclick="closeTutorialModal()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black rounded-xl text-xs shadow-lg transition">로비로 돌아가서 게임 시작하기</button>
+             </div>`
           : '';
         body.innerHTML = `
-          <div class="text-center text-5xl mb-2">${s.icon}</div>
-          <h4 class="text-base font-black text-amber-300 text-center">${s.title}</h4>
-          <p class="text-xs text-stone-200 leading-relaxed whitespace-pre-line bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5">${s.body}</p>
-          ${playBtn}`;
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-full bg-amber-950 border border-amber-600/70 text-[10px] font-black text-amber-300">${s.badge || `${_tutStep + 1} / ${TUTORIAL_SLIDES.length}`}</span>
+          </div>
+          <h4 class="text-base font-black text-amber-200">${s.title}</h4>
+          ${sectionsHtml}
+          ${finalCta}`;
       }
       if (ind) ind.innerText = `${_tutStep + 1} / ${TUTORIAL_SLIDES.length}`;
       if (prevBtn) prevBtn.disabled = _tutStep === 0;
-      if (nextBtn) nextBtn.innerText = _tutStep === 0 ? '부가설명 바로 보기 →' : (_tutStep === TUTORIAL_SLIDES.length - 1 ? '완료 ✓' : '다음 →');
+      if (nextBtn) nextBtn.innerText = _tutStep === TUTORIAL_SLIDES.length - 1 ? '완료' : '다음';
     }
 
     function stepTutorial(delta) {
@@ -13366,6 +13686,8 @@
     // Expose inline HTML onclick/oninput/onchange handlers from ES module scope
     Object.assign(window, {
       inspectSelectedHandCard,
+      toggleActiveAbilityTab,
+      closeActiveAbilityTab,
       onAutoFullscreenChange,
       showLoadTokenInfo,
       openTrainStationModal,
@@ -13397,6 +13719,7 @@
       copyRoomInviteLink,
       sendQuickChat,
       openTutorialModal,
+      goToTutorialPage,
       startInteractiveTutorialMatch,
       advanceTutorialCoach,
       finishInteractiveTutorial,

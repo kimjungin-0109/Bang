@@ -384,11 +384,14 @@
       #hud-status-group {
         position: fixed;
         right: 8px;
-        bottom: 174px;
+        bottom: 214px;
         z-index: 34;
         flex-direction: column;
         align-items: flex-end;
         gap: 4px;
+        pointer-events: none;
+      }
+      #hud-status-group > button {
         pointer-events: auto;
       }
       #hud-status-group > * {
@@ -502,6 +505,30 @@
     .fx-float-text { animation: floatUpFade 1.15s ease-out forwards; }
 
     /* Left -> Center -> Right 1.7s Turn Banner */
+    @keyframes elimRedFlash {
+      0% { opacity: 0; }
+      18% { opacity: 0.72; }
+      100% { opacity: 0; }
+    }
+    @keyframes elimSlashBeam {
+      0% { transform: translate(-50%, -50%) rotate(-24deg) scaleX(0); opacity: 0; }
+      22% { transform: translate(-50%, -50%) rotate(-24deg) scaleX(1.15); opacity: 1; }
+      68% { transform: translate(-50%, -50%) rotate(-24deg) scaleX(1.25); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) rotate(-24deg) scaleX(1.35); opacity: 0; }
+    }
+    @keyframes elimTearTop {
+      0%, 26% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(-44px, -38px) rotate(-14deg); opacity: 0; }
+    }
+    @keyframes elimTearBottom {
+      0%, 26% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(44px, 38px) rotate(14deg); opacity: 0; }
+    }
+    .fx-elim-flash { animation: elimRedFlash 0.65s ease-out forwards; }
+    .fx-elim-beam { animation: elimSlashBeam 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .fx-elim-tear-top { clip-path: polygon(0 0, 100% 0, 100% 34%, 0 66%); animation: elimTearTop 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .fx-elim-tear-bot { clip-path: polygon(0 66%, 100% 34%, 100% 100%, 0 100%); animation: elimTearBottom 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
     #turn-banner {
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
     }
@@ -900,8 +927,8 @@
         </div>
       </div>
 
-      <!-- Battle Log Drawer (Fixed Overlay: Easy-to-close on both PC & Mobile) -->
-      <aside id="log-drawer" class="log-drawer closed fixed right-2 bottom-4 w-80 max-w-[90vw] bg-stone-950/95 border-2 border-amber-700/90 rounded-2xl shadow-2xl z-[61] flex flex-col overflow-hidden" style="top: calc(env(safe-area-inset-top, 0px) + 64px);">
+      <!-- Battle Log Drawer (Bounded above bottom dock so it never blocks End Turn, Chat, or Hand Cards) -->
+      <aside id="log-drawer" class="log-drawer closed fixed right-2 bottom-[212px] md:bottom-[258px] w-80 max-w-[90vw] bg-stone-950/95 border-2 border-amber-700/90 rounded-2xl shadow-2xl z-[61] flex flex-col overflow-hidden" style="top: calc(env(safe-area-inset-top, 0px) + 60px);">
         <div class="px-4 py-2.5 bg-amber-950/85 border-b border-amber-800/60 flex items-center justify-between flex-shrink-0">
           <span class="text-xs font-black text-amber-300">📜 서부 대결 기록</span>
           <button type="button" onclick="toggleLogDrawer()" class="px-3 py-1 bg-stone-800 hover:bg-stone-700 text-amber-200 rounded-lg text-xs font-black border border-amber-600/60">닫기 ✕</button>
@@ -912,9 +939,9 @@
         </div>
       </aside>
 
-      <!-- Mobile Live 1-Line Battle Log Ticker (Top-left so it never blocks bottom action buttons) -->
+      <!-- Mobile Live 1-Line Battle Log Ticker (Placed below Camera Bar toggle so they never overlap) -->
       <button id="mobile-live-log" type="button" onclick="toggleLogDrawer()"
-        class="hidden md:hidden absolute top-2 left-2 z-[22] max-w-[66vw] px-2.5 py-1 bg-stone-950/90 border border-amber-700/75 rounded-xl text-[10px] font-bold text-amber-100 truncate shadow-lg text-left">
+        class="hidden md:hidden absolute top-12 left-2 z-[22] max-w-[66vw] px-2.5 py-1 bg-stone-950/90 border border-amber-700/75 rounded-xl text-[10px] font-bold text-amber-100 truncate shadow-lg text-left">
         대결 기록
       </button>
 
@@ -1596,7 +1623,7 @@
         </div>
       </div>
 
-      <div class="flex gap-2.5">
+      <div class="sticky bottom-0 z-30 flex gap-2.5 bg-stone-950 pt-3 -mx-6 px-6 pb-1 border-t border-stone-800">
         <button onclick="closeCreateRoomModal()" class="flex-1 py-2.5 bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold rounded-xl text-sm">취소</button>
         <button id="btn-create-room-submit" onclick="createRoomSubmit()" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:bg-stone-700 disabled:text-stone-400 text-stone-950 font-black rounded-xl text-sm">방 생성하기</button>
       </div>
@@ -2361,6 +2388,7 @@
       try {
         const p = evt.payload || {};
         if (evt.type === 'TURN_BANNER') await FX.playTurnBanner(p.text || '', !!p.isFast);
+        else if (evt.type === 'ELIM_SLASH') await FX.playEliminationSlash(p.victim, p.bountyTag || '');
         else if (evt.type === 'BANG_HIT') await FX.playBangHit(p.card, p.attackerIdx, p.targetIdx, !!p.isGatling);
         else if (evt.type === 'BANG_BLOCKED') await FX.playBangBlocked(p.card, p.attackerIdx, p.targetIdx);
         else if (evt.type === 'BEER') await FX.playBeer(p.card, p.playerIdx);
@@ -4688,8 +4716,7 @@
       const s = normalizeSettings(room.settings, N);
       const humanCount = activeSlots.filter(sl => !sl.isAI).length;
       if (humanCount <= 1 && !s.practiceMode) {
-        s.practiceMode = true;
-        showToast('🤖 AI 단독 대전이므로 자동으로 연습 모드로 시작합니다.');
+        showToast('AI 대전: 랭킹 점수는 변동되지 않지만 포인트는 정상 지급됩니다.');
       }
       const pickCount = s.charPickCount || 1;
       const dealCount = pickCount + 1;
@@ -5131,7 +5158,9 @@
         };
       });
 
-      const sheriffIdx = G.settings.useRoles ? G.players.findIndex(p => p.role.id === 'SHERIFF') : 0;
+      const sheriffIdx = G.settings.useRoles
+        ? G.players.findIndex(p => p.role.id === 'SHERIFF')
+        : Math.floor(Math.random() * G.players.length);
       G.turnIndex = sheriffIdx >= 0 ? sheriffIdx : 0;
       G.roundStarterIndex = G.turnIndex;
       updateEventHUD();
@@ -5237,7 +5266,9 @@
         };
       });
 
-      const sheriffIdx = G.settings.useRoles ? G.players.findIndex(p => p.role.id === 'SHERIFF') : 0;
+      const sheriffIdx = G.settings.useRoles
+        ? G.players.findIndex(p => p.role.id === 'SHERIFF')
+        : Math.floor(Math.random() * G.players.length);
       G.turnIndex = sheriffIdx >= 0 ? sheriffIdx : 0;
       G.roundStarterIndex = G.turnIndex;
       updateEventHUD();
@@ -5989,6 +6020,16 @@
       const shouldOpen = forceOpen !== null ? forceOpen : body.classList.contains('hidden');
       body.classList.toggle('hidden', !shouldOpen);
       if (arrow) arrow.innerText = shouldOpen ? '▴' : '▾';
+      if (shouldOpen && isMobileLayout()) {
+        const chatGrp = document.getElementById('chat-input-group');
+        const chatBtn = document.getElementById('btn-chat-collapse');
+        if (chatGrp && !chatGrp.classList.contains('hidden')) {
+          chatGrp.classList.add('hidden');
+          if (chatBtn) chatBtn.innerText = '◂';
+        }
+        document.getElementById('emote-picker-popup')?.classList.add('hidden');
+        document.getElementById('chat-history-popup')?.classList.add('hidden');
+      }
     }
 
     let _lastMobileState = null;
@@ -6013,9 +6054,12 @@
       syncResponsiveLayout();
       const vp = document.getElementById('table-viewport');
       if (!vp) return;
+      const mobile = isMobileLayout();
       const vw = vp.clientWidth || window.innerWidth;
-      const vh = vp.clientHeight || (window.innerHeight - 262);
-      G.fitScale = Math.min((vw - 16) / 2000, (vh - 16) / 1260);
+      const vh = vp.clientHeight || (window.innerHeight - (mobile ? 210 : 262));
+      const padX = mobile ? 28 : 130;
+      const padY = mobile ? 44 : 48;
+      G.fitScale = Math.min((vw - padX) / 2120, (vh - padY) / 1420);
       applyCameraTransform();
     }
 
@@ -6301,6 +6345,8 @@
       if (!drawer) return;
       const willOpen = drawer.classList.contains('hidden');
       if (willOpen) {
+        document.getElementById('log-drawer')?.classList.add('closed');
+        document.getElementById('emote-picker-popup')?.classList.add('hidden');
         renderActiveAbilityDrawer();
         drawer.classList.remove('hidden');
       } else {
@@ -8459,9 +8505,9 @@
     function handlePlayerDeath(victim, killer) {
       victim.isAlive = false;
       if (!G.eliminationOrder.includes(victim.id)) G.eliminationOrder.push(victim.id);
-      logBattle(`☠️ ${victim.name} 탈락! 공개된 직업: [${victim.role.name}]`);
-      const bountyTag = (G.settings.useRoles && victim.role.id === 'OUTLAW' && killer && killer.id !== victim.id) ? ' — 처치자 +3장!' : '';
-      FX.playTurnBanner(`☠️ ${victim.name} 탈락! [${victim.role.name}]${bountyTag}`, true);
+      logBattle(`${victim.name} 탈락! 공개된 직업: [${victim.role.name}]`);
+      const bountyTag = (G.settings.useRoles && victim.role.id === 'OUTLAW' && killer && killer.id !== victim.id) ? ' — 처치자 +3장' : '';
+      FX.playEliminationSlash(victim, bountyTag);
 
       // Dodge City & Legends death trigger characters
       G.players.forEach(p => {
@@ -8596,10 +8642,11 @@
     function showGameOver(title, desc) {
       stopTurnTimer();
       const practiceNow = isPracticeMatch();
+      const aiOnlyNow = !practiceNow && isSoloAiMatch();
       document.getElementById('gameover-title').innerText = title;
       document.getElementById('gameover-desc').innerText = practiceNow
-        ? `${desc} (🧪 연습 모드: 점수·보상 변동 없음)`
-        : desc;
+        ? `${desc} (연습 모드: 점수·보상 변동 없음)`
+        : (aiOnlyNow ? `${desc} (AI 대전: 랭킹 점수 변동 없음 · 포인트 정상 지급)` : desc);
 
       // 3 Match Titles (Awards)
       const awardsEl = document.getElementById('gameover-awards');
@@ -8621,11 +8668,14 @@
       const rankings = computeFinalRankings(title);
       const roster = document.getElementById('gameover-roster');
       const practiceBanner = practiceNow
-        ? `<div class="mb-2 px-2.5 py-1.5 rounded-xl bg-cyan-950/80 border border-cyan-500/60 text-cyan-200 text-[11px] font-black text-center">🧪 연습 모드 — 랭킹 점수 변동 및 포인트 보상이 적용되지 않습니다.</div>`
-        : '';
+        ? `<div class="mb-2 px-2.5 py-1.5 rounded-xl bg-cyan-950/80 border border-cyan-500/60 text-cyan-200 text-[11px] font-black text-center">연습 모드 — 랭킹 점수 변동 및 포인트 보상이 적용되지 않습니다.</div>`
+        : (aiOnlyNow
+          ? `<div class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-950/80 border border-amber-500/60 text-amber-200 text-[11px] font-black text-center">AI 대전 — 랭킹 점수는 변동되지 않지만 포인트는 정상 지급됩니다.</div>`
+          : '');
       roster.innerHTML = practiceBanner + rankings.map(({ player: p, rank, scoreDelta, pointsEarned }) => {
-        const scoreStr = practiceNow ? '변동없음' : (scoreDelta >= 0 ? `+${scoreDelta}점` : `${scoreDelta}점`);
-        const scoreCls = practiceNow ? 'text-cyan-300' : (scoreDelta > 0 ? 'text-emerald-300' : (scoreDelta < 0 ? 'text-red-400' : 'text-stone-300'));
+        const noScore = practiceNow || aiOnlyNow;
+        const scoreStr = noScore ? '점수없음' : (scoreDelta >= 0 ? `+${scoreDelta}점` : `${scoreDelta}점`);
+        const scoreCls = noScore ? 'text-cyan-300' : (scoreDelta > 0 ? 'text-emerald-300' : (scoreDelta < 0 ? 'text-red-400' : 'text-stone-300'));
         return `
         <div class="flex items-center justify-between gap-2 border-b border-stone-800 pb-1.5">
           <div class="min-w-0 truncate">
@@ -8636,7 +8686,7 @@
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <span class="font-black ${scoreCls}">${scoreStr}</span>
             ${practiceNow ? '' : `<span class="text-fuchsia-300 font-bold">+${pointsEarned}P</span>`}
-            <span class="px-1.5 py-0.5 rounded bg-amber-900/50 text-amber-300 font-bold">${p.role.icon} ${p.role.name}</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-900/50 text-amber-300 font-bold">${p.role.name}</span>
           </div>
         </div>`;
       }).join('');
@@ -11040,6 +11090,9 @@
       btn.innerText = collapsed ? '◂' : '▸';
       if (collapsed) {
         document.getElementById('emote-picker-popup')?.classList.add('hidden');
+      } else if (isMobileLayout()) {
+        toggleCameraBar(false);
+        document.getElementById('log-drawer')?.classList.add('closed');
       }
     }
 
@@ -11048,6 +11101,8 @@
       if (!popup) return;
       popup.classList.toggle('hidden');
       if (!popup.classList.contains('hidden')) {
+        if (isMobileLayout()) toggleCameraBar(false);
+        document.getElementById('log-drawer')?.classList.add('closed');
         ChatState.unread = 0;
         updateChatBadge();
         renderChatMessages();
@@ -11056,7 +11111,15 @@
 
     function toggleEmotePicker() {
       const picker = document.getElementById('emote-picker-popup');
-      if (picker) picker.classList.toggle('hidden');
+      if (picker) {
+        const opening = picker.classList.contains('hidden');
+        picker.classList.toggle('hidden');
+        if (opening) {
+          if (isMobileLayout()) toggleCameraBar(false);
+          document.getElementById('log-drawer')?.classList.add('closed');
+          closeActiveAbilityTab();
+        }
+      }
     }
 
     function updateChatBadge() {
@@ -11336,6 +11399,53 @@
         el.innerText = text;
         layer.appendChild(el);
         setTimeout(() => el.remove(), 1200);
+      },
+      async playEliminationSlash(victim, bountyTag = '') {
+        if (!victim) return;
+        const vData = {
+          name: victim.name || '플레이어',
+          character: victim.character || { id: 'WILLY_THE_KID', name: '인물', hp: 4 },
+          role: victim.role || { id: 'OUTLAW', en: 'OUTLAW', name: '무법자' }
+        };
+        broadcastFxEvent('ELIM_SLASH', { victim: vData, bountyTag });
+        const layer = document.getElementById('fx-layer');
+        if (!layer) return;
+        SFX.playExplosion();
+        this.triggerScreenShake(520);
+
+        const overlay = document.createElement('div');
+        overlay.className = 'fixed inset-0 z-[72] pointer-events-none flex flex-col items-center justify-center';
+        const cardStackHtml = `
+          <div class="relative w-44 h-56 flex items-center justify-center">
+            <div class="bang-card w-32 h-44 absolute -left-3 -top-2 -rotate-6 shadow-2xl border-2 border-red-500">
+              <div class="bang-card-inner items-center justify-between text-center py-2">
+                <div class="text-[9px] font-black text-red-900">${vData.role.en || ''}</div>
+                <div class="flex items-center justify-center">${renderRoleArt(vData.role, 'w-12 h-12')}</div>
+                <div class="text-xs font-black text-stone-950">${vData.role.name}</div>
+              </div>
+            </div>
+            <div class="bang-card card-char w-32 h-44 absolute right-0 bottom-0 rotate-3 shadow-2xl border-2 border-amber-400">
+              <div class="bang-card-inner items-center justify-between text-center py-2">
+                <div class="text-[10px] font-black text-stone-950 truncate w-full px-1">${vData.character.name}</div>
+                <div class="flex items-center justify-center">${renderCharArt(vData.character, 'w-14 h-14')}</div>
+                <div class="text-[10px] font-black text-red-800">${vData.name}</div>
+              </div>
+            </div>
+          </div>`;
+
+        overlay.innerHTML = `
+          <div class="fx-elim-flash fixed inset-0 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.65),rgba(127,29,29,0.85)_55%,transparent_85%)]"></div>
+          <div class="relative w-48 h-60 flex items-center justify-center">
+            <div class="fx-elim-tear-top absolute inset-0 flex items-center justify-center drop-shadow-[0_0_24px_rgba(239,68,68,0.95)]">${cardStackHtml}</div>
+            <div class="fx-elim-tear-bot absolute inset-0 flex items-center justify-center drop-shadow-[0_0_24px_rgba(239,68,68,0.95)]">${cardStackHtml}</div>
+            <div class="fx-elim-beam absolute left-1/2 top-1/2 w-80 h-3 rounded-full bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_30px_10px_rgba(239,68,68,0.95)]"></div>
+          </div>
+          <div class="mt-3 px-5 py-2 rounded-xl bg-stone-950/95 border-2 border-red-500 shadow-[0_0_30px_rgba(239,68,68,0.8)] text-center">
+            <div class="text-base sm:text-xl font-black text-red-300 tracking-wide">${vData.name} 처치! [${vData.role.name}]${bountyTag}</div>
+          </div>`;
+        layer.appendChild(overlay);
+        await sleep(1380);
+        overlay.remove();
       },
       async playTurnBanner(text, isFast = false) {
         const fast = isFast || Prefs.fastMode;
@@ -11636,7 +11746,26 @@
       showToast(`남은 뽑기 더미: ${G.drawPile.length}장 / 버림 더미: ${G.discardPile.length}장`);
     }
 
-    function toggleLogDrawer() { document.getElementById('log-drawer')?.classList.toggle('closed'); }
+    function toggleLogDrawer() {
+      const el = document.getElementById('log-drawer');
+      if (!el) return;
+      const willOpen = el.classList.contains('closed');
+      el.classList.toggle('closed');
+      if (willOpen) {
+        closeActiveAbilityTab();
+        document.getElementById('emote-picker-popup')?.classList.add('hidden');
+        document.getElementById('chat-history-popup')?.classList.add('hidden');
+        if (isMobileLayout()) {
+          toggleCameraBar(false);
+          const chatGrp = document.getElementById('chat-input-group');
+          const chatBtn = document.getElementById('btn-chat-collapse');
+          if (chatGrp && !chatGrp.classList.contains('hidden')) {
+            chatGrp.classList.add('hidden');
+            if (chatBtn) chatBtn.innerText = '◂';
+          }
+        }
+      }
+    }
     function toggleMute() {
       SFX.muted = !SFX.muted;
       const btn = document.getElementById('btn-mute');
@@ -12906,7 +13035,10 @@
     }
 
     function isPracticeMatch() {
-      if (G.settings.practiceMode || G.isTutorialMatch) return true;
+      return !!(G.settings.practiceMode || G.isTutorialMatch);
+    }
+
+    function isSoloAiMatch() {
       const humans = G.players.filter(p => !p.isAI).length;
       return humans <= 1;
     }
@@ -12915,6 +13047,7 @@
       if (isPracticeMatch()) {
         return;
       }
+      const aiOnly = isSoloAiMatch();
       const summary = {
         id: `mh_${Date.now()}`,
         date: new Date().toLocaleString('ko-KR'),
@@ -12923,7 +13056,7 @@
           name: r.player.name,
           role: r.player.role.name,
           rank: r.rank,
-          scoreDelta: r.scoreDelta,
+          scoreDelta: aiOnly ? 0 : r.scoreDelta,
           pointsEarned: r.pointsEarned
         })),
         logCount: G.battleLogs.length,
@@ -12937,10 +13070,12 @@
       if (Account.user && !G.isSpectator) {
         const myRankObj = rankings.find(r => r.player.id === G.mySeatIndex);
         if (myRankObj) {
-          Account.user.score = (Account.user.score || 0) + myRankObj.scoreDelta;
+          if (!aiOnly) {
+            Account.user.score = (Account.user.score || 0) + myRankObj.scoreDelta;
+            Account.user.games = (Account.user.games || 0) + 1;
+            if (myRankObj.rank === 1) Account.user.wins = (Account.user.wins || 0) + 1;
+          }
           Account.user.points = (Account.user.points || 0) + myRankObj.pointsEarned;
-          Account.user.games = (Account.user.games || 0) + 1;
-          if (myRankObj.rank === 1) Account.user.wins = (Account.user.wins || 0) + 1;
           updateMissionsAndAchievementsAfterMatch(title, myRankObj);
           await saveAccountToCloud();
         }

@@ -1210,6 +1210,45 @@
     </div>
   </div>
 
+  <!-- Game Mode Selection Modal (Shown when clicking Create Room) -->
+  <div id="modal-game-mode-select" class="hidden fixed inset-0 z-[61] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-stone-950 border-2 border-amber-500 rounded-2xl p-5 sm:p-6 max-w-md w-full shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-2.5">
+        <h3 class="text-lg font-black text-amber-300">게임 모드 선택</h3>
+        <button type="button" onclick="closeGameModeSelectModal()" class="text-stone-400 hover:text-white text-xs font-bold px-2 py-0.5 border border-stone-700 rounded-lg">닫기</button>
+      </div>
+      <div class="space-y-2.5 text-left">
+        <button type="button" onclick="selectCreateRoomMode('NORMAL')"
+          class="w-full text-left bg-stone-900 hover:bg-stone-800 border-2 border-amber-700/70 hover:border-amber-400 rounded-xl p-3.5 transition">
+          <div class="font-black text-amber-200 text-sm">일반 게임</div>
+          <div class="text-[11px] text-stone-400 mt-0.5">보안관·부관·무법자·배신자 직업과 확장판을 자유롭게 선택해 플레이합니다.</div>
+        </button>
+        <button type="button" onclick="selectCreateRoomMode('RENEGADES')"
+          class="w-full text-left bg-stone-900 hover:bg-stone-800 border-2 border-red-800/70 hover:border-red-400 rounded-xl p-3.5 transition">
+          <div class="font-black text-red-300 text-sm">배신자들 모드 (직업 없는 게임)</div>
+          <div class="text-[11px] text-stone-400 mt-0.5">직업 없이 전원이 서로를 상대하여 최후의 1인이 승리하는 자유 난투전입니다.</div>
+        </button>
+        <button type="button" onclick="selectCreateRoomMode('AUGMENT')"
+          class="w-full text-left bg-stone-900 hover:bg-stone-800 border-2 border-cyan-700/80 hover:border-cyan-400 rounded-xl p-3.5 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-cyan-300 text-sm">증강 모드 TEST</span>
+            <span class="px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-500/70 text-[10px] font-black text-cyan-200">비번 필요</span>
+          </div>
+          <div class="text-[11px] text-stone-400 mt-0.5">매 자신의 턴마다 랜덤 인물카드 3장 중 1장을 선택해 능력을 추가합니다. (확장판·+설정 불가)</div>
+        </button>
+      </div>
+      <div id="augment-pw-box" class="hidden bg-stone-900 border border-cyan-600/80 rounded-xl p-3 space-y-2">
+        <div class="text-xs font-black text-cyan-300">증강 모드 TEST 비밀번호 입력</div>
+        <div class="flex gap-2">
+          <input id="input-augment-pw" type="password" placeholder="비밀번호 입력" autocomplete="off"
+            onkeydown="if(event.key==='Enter') submitAugmentModePassword()"
+            class="flex-1 bg-stone-950 border border-stone-700 rounded-lg px-3 py-1.5 text-xs text-amber-100 focus:outline-none focus:border-cyan-400" />
+          <button type="button" onclick="submitAugmentModePassword()" class="px-3.5 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-stone-950 font-black rounded-lg text-xs">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Create Room Modal (With 6 Custom Settings + Expansion Packs) -->
   <div id="modal-create-room" class="hidden fixed inset-0 z-[62] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-stone-950 border-2 border-amber-600 rounded-2xl p-6 max-w-lg w-full shadow-2xl my-auto max-h-[92vh] overflow-y-auto thin-scroll">
@@ -1265,20 +1304,14 @@
             </div>
           </div>
 
-          <div class="text-xs">
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-stone-300 font-bold">🎭 캐릭터 선택 수 (뽑는 카드 수 + 1장 중 선택)</label>
-              <span id="char-pool-check-msg" class="text-[10px] font-bold text-emerald-400">충분함</span>
-            </div>
-            <select id="opt-char-pick-count" onchange="onExpansionSelectionChange()" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-amber-200">
-              <option value="1" selected>1명 선택 (2장 중 1명 · 기본)</option>
-              <option value="2">2명 선택 (3장 중 2명 · 2개 능력 동시 사용)</option>
-              <option value="3">3명 선택 (4장 중 3명 · 3개 능력 동시 사용)</option>
-            </select>
+          <div id="create-room-mode-banner" class="flex items-center justify-between gap-2 bg-stone-950 border border-amber-700/70 rounded-lg px-3 py-2 text-xs">
+            <span id="create-room-mode-label" class="font-black text-amber-300">선택 모드: 일반 게임</span>
+            <button type="button" onclick="closeCreateRoomModal(); openCreateRoomModal();" class="px-2.5 py-0.5 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-lg text-[10px] font-bold">모드 변경</button>
           </div>
+          <div id="char-pool-check-msg" class="hidden text-[10px] font-bold text-emerald-400">충분함</div>
 
           <div class="text-xs">
-            <label class="block text-stone-300 font-bold mb-1">⏱️ 턴 제한 시간 (멀티플레이)</label>
+            <label class="block text-stone-300 font-bold mb-1">턴 제한 시간 (멀티플레이)</label>
             <select id="opt-turn-time" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-amber-200">
               <option value="10">10초 (초스피드)</option>
               <option value="20">20초 (빠름)</option>
@@ -1292,9 +1325,13 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
-            <label class="flex items-center justify-between bg-stone-950/80 border border-stone-800 rounded-lg px-3 py-2 cursor-pointer">
-              <span class="font-bold text-stone-200">🎭 직업 사용</span>
+            <label id="lbl-opt-use-roles" class="flex items-center justify-between bg-stone-950/80 border border-stone-800 rounded-lg px-3 py-2 cursor-pointer">
+              <span class="font-bold text-stone-200">직업 사용</span>
               <input id="opt-use-roles" type="checkbox" checked class="accent-amber-500 w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between bg-stone-950/80 border border-amber-700/70 rounded-lg px-3 py-2 cursor-pointer" title="켜면 보안관 외 모든 플레이어의 직업이 전원에게 공개됩니다">
+              <span class="font-bold text-amber-200">모든 직업 공개</span>
+              <input id="opt-reveal-all-roles" type="checkbox" class="accent-amber-500 w-4 h-4" />
             </label>
             <label class="flex items-center justify-between bg-stone-950/80 border border-stone-800 rounded-lg px-3 py-2 cursor-pointer">
               <span class="font-bold text-stone-200">🛡️ 파란카드 중복장착</span>
@@ -1327,7 +1364,7 @@
         </div>
 
         <!-- Expansion Packs Panel (Multi-select enabled) -->
-        <div class="bg-stone-900/80 border border-emerald-800/60 rounded-xl p-3.5 space-y-2.5">
+        <div id="expansion-packs-panel" class="bg-stone-900/80 border border-emerald-800/60 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between border-b border-stone-800 pb-1.5">
             <span class="text-xs font-black text-emerald-400">📦 확장판 팩 (중복 선택 가능)</span>
             <span class="text-[10px] text-stone-400">다중 적용 지원</span>
@@ -1407,7 +1444,7 @@
             <div class="bg-stone-950/80 border border-amber-600/60 hover:border-amber-400 rounded-lg px-3 py-2.5 transition space-y-1.5">
               <label class="flex items-start justify-between gap-2 cursor-pointer">
                 <div>
-                  <div class="font-black text-amber-300">👑 전설적인 무법자들 (Legends) <span id="exp-lock-LEGENDS" class="hidden text-[10px] text-amber-400">🔒 상점 해금</span></div>
+                  <div class="font-black text-amber-300">전설적인 무법자들 (Legends) TEST <span id="exp-lock-LEGENDS" class="hidden text-[10px] text-amber-400">[상점 해금]</span></div>
                   <div class="text-[10px] text-stone-400 mt-0.5">명성 토큰 5개 · 미션(위업) 16종 · 전설 각성 · 추가 규칙</div>
                 </div>
                 <input id="exp-legends" type="checkbox" value="LEGENDS" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-amber-400 w-4 h-4 mt-0.5 flex-shrink-0" />
@@ -1421,7 +1458,7 @@
             <div class="bg-stone-950/80 border border-orange-600/70 hover:border-orange-400 rounded-lg px-3 py-2.5 transition space-y-1.5">
               <label class="flex items-start justify-between gap-2 cursor-pointer">
                 <div>
-                  <div class="font-black text-orange-300">무장과 위험 (Armed &amp; Dangerous) <span id="exp-lock-ARMED_DANGEROUS" class="hidden text-[10px] text-amber-400">[상점 해금]</span></div>
+                  <div class="font-black text-orange-300">무장과 위험 (Armed &amp; Dangerous) TEST <span id="exp-lock-ARMED_DANGEROUS" class="hidden text-[10px] text-amber-400">[상점 해금]</span></div>
                   <div class="text-[10px] text-stone-400 mt-0.5">장전 토큰 32개 · 주황색 위험 카드 13장 · 강화형 갈색 9장 · 인물 8인</div>
                 </div>
                 <input id="exp-armed-dangerous" type="checkbox" value="ARMED_DANGEROUS" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-orange-500 w-4 h-4 mt-0.5 flex-shrink-0" />
@@ -1435,7 +1472,7 @@
             <div class="bg-stone-950/80 border border-sky-600/70 hover:border-sky-400 rounded-lg px-3 py-2.5 transition space-y-1.5">
               <label class="flex items-start justify-between gap-2 cursor-pointer">
                 <div>
-                  <div class="font-black text-sky-300">위대한 열차 강도 (Great Train Robbery) <span id="exp-lock-TRAIN_ROBBERY" class="hidden text-[10px] text-amber-400">[상점 해금]</span></div>
+                  <div class="font-black text-sky-300">대열차 강도 (Great Train Robbery) TEST <span id="exp-lock-TRAIN_ROBBERY" class="hidden text-[10px] text-amber-400">[상점 해금]</span></div>
                   <div class="text-[10px] text-stone-400 mt-0.5">기관차 2종 · 객차 14종 · 열차 전진 및 탑승 · 추가 카드 16장 · 인물 8인</div>
                 </div>
                 <input id="exp-train-robbery" type="checkbox" value="TRAIN_ROBBERY" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-sky-500 w-4 h-4 mt-0.5 flex-shrink-0" />
@@ -1446,14 +1483,17 @@
               </div>
             </div>
 
-            <label class="flex items-start justify-between gap-2 bg-stone-950/80 border border-cyan-500/70 hover:border-cyan-400 rounded-lg px-3 py-2.5 cursor-pointer transition">
+            <label class="hidden flex items-start justify-between gap-2 bg-stone-950/80 border border-cyan-500/70 hover:border-cyan-400 rounded-lg px-3 py-2.5 cursor-pointer transition">
               <div>
-                <div class="font-black text-cyan-300">⚡ 증강 시스템 (Augments) <span id="exp-lock-AUGMENTS" class="hidden text-[10px] text-amber-400">🔒 상점 해금</span></div>
-                <div class="text-[10px] text-stone-400 mt-0.5">게임 시작 시 일반 증강 6종 + 캐릭터 전용 증강 9종 중 1개 선택</div>
+                <div class="font-black text-cyan-300">증강 시스템 (Augments) TEST <span id="exp-lock-AUGMENTS" class="hidden text-[10px] text-amber-400">[상점 해금]</span></div>
+                <div class="text-[10px] text-stone-400 mt-0.5">증강 모드 TEST에서 전용으로 활성화됩니다.</div>
               </div>
               <input id="exp-augments" type="checkbox" value="AUGMENTS" onchange="onExpansionSelectionChange(this)" class="exp-pack-checkbox accent-cyan-400 w-4 h-4 mt-0.5 flex-shrink-0" />
             </label>
           </div>
+        </div>
+        <div id="augment-mode-restriction-note" class="hidden bg-cyan-950/40 border border-cyan-600/70 rounded-xl px-3.5 py-2.5 text-[11px] text-cyan-200 font-bold">
+          증강 모드 TEST에서는 다른 확장판 및 플러스(+) 설정을 사용할 수 없습니다. 매 자신의 턴에 랜덤 인물카드 3장 중 1장을 골라 능력을 추가합니다.
         </div>
 
         <!-- PLUS (+) Settings Panel (Always visible; requires Plus Unlock from Shop or SUOER code) -->
@@ -2735,7 +2775,7 @@
       { id: 'EL_GRINGO',      name: '엘 그링고',       hp: 3, icon: '🌵', desc: '다른 플레이어에게 피해를 1 입을 때마다 그 플레이어의 손에서 카드 1장을 뽑아옵니다.' },
       { id: 'JESSE_JONES',    name: '제시 존스',       hp: 4, icon: '💰', desc: '카드 가져오기 단계의 첫 카드를 다른 플레이어의 손패에서 뽑을 수 있습니다.' },
       { id: 'JOURDONNAIS',    name: '주르도네',        hp: 4, icon: '🛢️', desc: '뱅!의 대상이 될 때마다 술통을 장착한 것처럼 카드 펼치기를 할 수 있습니다.' },
-      { id: 'KIT_CARLSON',    name: '킷 칼슨',         hp: 4, icon: '🔍', desc: '카드 가져오기 단계에서 덱 맨 위 3장을 보고 2장을 가져옵니다.' },
+      { id: 'KIT_CARLSON',    name: '키트 칼슨',         hp: 4, icon: '🔍', desc: '카드 가져오기 단계에서 덱 맨 위 3장을 보고 2장을 가져옵니다.' },
       { id: 'LUCKY_DUKE',     name: '럭키 듀크',       hp: 4, icon: '🍀', desc: '카드 펼치기를 할 때마다 2장을 펼쳐 원하는 1장을 선택합니다.' },
       { id: 'PAUL_REGRET',    name: '폴 리그레트',     hp: 3, icon: '🐎', desc: '다른 플레이어가 당신을 볼 때 거리가 1 멀어집니다.' },
       { id: 'PEDRO_RAMIREZ',  name: '페드로 라미레스', hp: 4, icon: '⚰️', desc: '카드 가져오기 단계의 첫 카드를 버린 카드 더미 맨 위에서 가져올 수 있습니다.' },
@@ -2782,7 +2822,7 @@
       { id: 'GARY_LOOTER',    name: '게리 루터',      hp: 5, icon: '🎒', exp: 'WILD_WEST_SHOW', desc: '다른 플레이어가 차례 종료 시 손패 제한을 초과해 버린 카드를 모두 가져갑니다.' },
       { id: 'GREGORY_DECK',   name: '그레고리 덱',    hp: 4, icon: '🎭', exp: 'WILD_WEST_SHOW', desc: '자신의 차례 시작 시 무작위 두 캐릭터의 능력을 조합해 자신의 능력으로 가집니다.' },
       { id: 'JOHN_PAIN',      name: '존 페인',        hp: 4, icon: '🃏', exp: 'WILD_WEST_SHOW', desc: '손패가 6장 미만일 때, 게임 중 공개되는 모든 판정 카드를 손패로 가져갑니다.' },
-      { id: 'LEE_VAN_KLIFF',  name: '리 반 클리프',   hp: 4, icon: '⚡', exp: 'WILD_WEST_SHOW', desc: '자신의 차례에 한 번, 방금 사용한 뱅! 카드를 한 번 더 뱅!으로 사용할 수 있습니다.' },
+      { id: 'LEE_VAN_KLIFF',  name: '리 반 클리프',   hp: 4, icon: '⚡', exp: 'WILD_WEST_SHOW', desc: '자신의 턴에 뱅!(BANG!) 카드를 버리고 방금 사용한 갈색 테두리 카드(다른 뱅! 카드 포함)의 효과를 한 번 더 반복합니다.' },
       { id: 'TEREN_KILL',     name: '테렌 킬',        hp: 3, icon: '💀', exp: 'WILD_WEST_SHOW', desc: '탈락할 때마다 판정하여 스페이드(♠)가 아니면 생명력 1로 부활하고 카드 1장을 뽑습니다.' },
       { id: 'YOUL_GRINNER',   name: '율 그리너',      hp: 4, icon: '😈', exp: 'WILD_WEST_SHOW', desc: '차례 시작 시 자신보다 손패가 많은 모든 플레이어로부터 카드를 1장씩 받습니다.' }
     ];
@@ -2805,7 +2845,7 @@
       { id: 'LEG_EL_GRINGO',      name: '엘 그링고',     hp: 3, icon: '🌵', exp: 'LEGENDS', isLegendCard: true, desc: '타인에게 생명력을 잃을 때마다 그 손패 1장과 피해를 준 카드도 가져옵니다. (위업 피해는 손패만)' },
       { id: 'LEG_JESSE_JONES',    name: '제시 존스',     hp: 4, icon: '💰', exp: 'LEGENDS', isLegendCard: true, desc: '카드 가져오기 단계에서 상대 손패를 모두 보고 원하는 1장을 가져온 뒤 덱에서 1장을 뽑습니다.' },
       { id: 'LEG_JOURDONNAIS',    name: '주르도네',      hp: 4, icon: '🛢️', exp: 'LEGENDS', isLegendCard: true, desc: '모든 갈색 카드의 대상이 될 때 펼치기를 할 수 있습니다. J/Q/K/A가 나오면 무효화합니다.' },
-      { id: 'LEG_KIT_CARLSON',    name: '킷 칼슨',       hp: 4, icon: '🔍', exp: 'LEGENDS', isLegendCard: true, desc: '카드 가져오기 단계에서 덱 맨 위 3장을 가져온 뒤 그중 1장을 원하는 플레이어에게 줍니다.' },
+      { id: 'LEG_KIT_CARLSON',    name: '키트 칼슨',       hp: 4, icon: '🔍', exp: 'LEGENDS', isLegendCard: true, desc: '카드 가져오기 단계에서 덱 맨 위 3장을 가져온 뒤 그중 1장을 원하는 플레이어에게 줍니다.' },
       { id: 'LEG_LUCKY_DUKE',     name: '럭키 듀크',     hp: 4, icon: '🍀', exp: 'LEGENDS', isLegendCard: true, desc: '카드 펼치기 시 2장 중 1장을 선택하며, 자신의 차례라면 효과를 해결한 뒤 그 카드를 손으로 가져옵니다.' },
       { id: 'LEG_PAUL_REGRET',    name: '폴 리그레트',   hp: 3, icon: '🐎', exp: 'LEGENDS', isLegendCard: true, desc: '다른 플레이어가 당신을 볼 때 거리가 1 멀어지며, 당신에게 뱅!을 쓰려면 카드 1장을 추가로 버려야 합니다.' },
       { id: 'LEG_PEDRO_RAMIREZ',  name: '페드로 라미레스',hp: 4, icon: '⚰️', exp: 'LEGENDS', isLegendCard: true, desc: '카드 가져오기 단계에서 버린 카드 더미 맨 위 1장과 덱에서 2장(총 3장)을 가져옵니다.' },
@@ -3433,10 +3473,10 @@
       SHADOW_VALLEY: '그림자계곡',
       WILD_WEST_SHOW: '와웨쇼',
       GOLD_RUSH: '골드러쉬',
-      LEGENDS: '전설',
-      ARMED_DANGEROUS: '무장과위험',
-      TRAIN_ROBBERY: '열차강도',
-      AUGMENTS: '증강'
+      LEGENDS: '전설적인 무법자들 TEST',
+      ARMED_DANGEROUS: '무장과 위험 TEST',
+      TRAIN_ROBBERY: '대열차 강도 TEST',
+      AUGMENTS: '증강 시스템 TEST'
     };
 
     // Wild West Show Event Deck (Official 9 Events + Finale)
@@ -3773,6 +3813,7 @@
        3. LOBBY, CUSTOM SETTINGS & REAL-TIME WAITING ROOM
        =================================================================== */
     const DEFAULT_SETTINGS = {
+      gameMode: 'NORMAL',
       bonusHp: 0,
       sheriffBonusHp: 1,
       charPickCount: 1,
@@ -3780,6 +3821,7 @@
       allowBeerAtTwo: false,
       excludeBaseChars: false,
       useRoles: true,
+      revealAllRoles: false,
       expansions: [],
       turnTimeLimit: 45,
       revealCharAbilities: true,
@@ -3807,30 +3849,47 @@
 
     function normalizeSettings(raw, playerCount = null) {
       const s = { ...DEFAULT_SETTINGS, ...(raw || {}) };
+      s.gameMode = ['NORMAL', 'RENEGADES', 'AUGMENT'].includes(raw?.gameMode) ? raw.gameMode : 'NORMAL';
       s.bonusHp = Math.max(0, Math.min(5, parseInt(s.bonusHp, 10) || 0));
       s.sheriffBonusHp = Math.max(1, Math.min(3, parseInt(s.sheriffBonusHp, 10) || 1));
-      s.charPickCount = Math.max(1, Math.min(3, parseInt(s.charPickCount, 10) || 1));
+      s.charPickCount = 1;
       s.allowDuplicateBlue = !!s.allowDuplicateBlue;
       s.allowBeerAtTwo = !!s.allowBeerAtTwo;
       const rawTime = raw && raw.turnTimeLimit !== undefined ? parseInt(raw.turnTimeLimit, 10) : 45;
       s.turnTimeLimit = Number.isFinite(rawTime) ? (rawTime <= 0 ? 0 : Math.max(10, Math.min(300, rawTime))) : 45;
       s.revealCharAbilities = raw && raw.revealCharAbilities !== undefined ? !!raw.revealCharAbilities : true;
+      s.revealAllRoles = !!raw?.revealAllRoles;
       s.allowTeamGift = !!raw?.allowTeamGift;
       s.practiceMode = !!raw?.practiceMode;
-      s.superBullyMode = !!raw?.superBullyMode;
+      s.superBullyMode = s.gameMode === 'AUGMENT' ? false : !!raw?.superBullyMode;
       const count = playerCount !== null ? parseInt(playerCount, 10) : (raw?.maxPlayers ? parseInt(raw.maxPlayers, 10) : null);
-      s.useRoles = s.superBullyMode ? true : (count === 2 ? false : (raw && raw.useRoles !== undefined ? !!raw.useRoles : true));
-      s.expansions = Array.isArray(raw?.expansions) ? [...new Set(raw.expansions)] : [];
-      s.excludeBaseChars = hasCharacterExpansion(s.expansions) ? !!s.excludeBaseChars : false;
-      s.excludedCharIds = Array.isArray(raw?.excludedCharIds) ? [...new Set(raw.excludedCharIds)] : [];
-      s.superFixedCharIds = Array.isArray(raw?.superFixedCharIds) ? [...new Set(raw.superFixedCharIds)] : [];
-      s.superAllBlueStart = !!raw?.superAllBlueStart;
-      s.superIncludeFinale = !!raw?.superIncludeFinale;
-      s.superDoppelganger = !!raw?.superDoppelganger;
-      s.superAnonymous = !!raw?.superAnonymous;
-      s.superCustomDeck = (raw?.superCustomDeck && typeof raw.superCustomDeck === 'object' && Object.keys(raw.superCustomDeck).length > 0)
-        ? { ...raw.superCustomDeck }
-        : null;
+      s.useRoles = s.gameMode === 'RENEGADES'
+        ? false
+        : (s.superBullyMode ? true : (count === 2 ? false : (raw && raw.useRoles !== undefined ? !!raw.useRoles : true)));
+      if (s.gameMode === 'AUGMENT') {
+        s.expansions = ['AUGMENTS'];
+        s.excludeBaseChars = false;
+        s.excludedCharIds = [];
+        s.superFixedCharIds = [];
+        s.superAllBlueStart = false;
+        s.superIncludeFinale = false;
+        s.superDoppelganger = false;
+        s.superAnonymous = false;
+        s.superBullyMode = false;
+        s.superCustomDeck = null;
+      } else {
+        s.expansions = Array.isArray(raw?.expansions) ? [...new Set(raw.expansions)].filter(e => e !== 'AUGMENTS') : [];
+        s.excludeBaseChars = hasCharacterExpansion(s.expansions) ? !!s.excludeBaseChars : false;
+        s.excludedCharIds = Array.isArray(raw?.excludedCharIds) ? [...new Set(raw.excludedCharIds)] : [];
+        s.superFixedCharIds = Array.isArray(raw?.superFixedCharIds) ? [...new Set(raw.superFixedCharIds)] : [];
+        s.superAllBlueStart = !!raw?.superAllBlueStart;
+        s.superIncludeFinale = !!raw?.superIncludeFinale;
+        s.superDoppelganger = !!raw?.superDoppelganger;
+        s.superAnonymous = !!raw?.superAnonymous;
+        s.superCustomDeck = (raw?.superCustomDeck && typeof raw.superCustomDeck === 'object' && Object.keys(raw.superCustomDeck).length > 0)
+          ? { ...raw.superCustomDeck }
+          : null;
+      }
       return s;
     }
 
@@ -3855,7 +3914,10 @@
       if (s.superAnonymous) tags.push('🎭익명');
       if (s.superBullyMode) tags.push('😈왕따모드');
       if (s.superCustomDeck) tags.push('🃏커스텀덱');
-      if (!s.useRoles) tags.push('🎭직업OFF');
+      if (s.gameMode === 'RENEGADES') tags.push('배신자들모드');
+      if (s.gameMode === 'AUGMENT') tags.push('증강모드 TEST');
+      if (s.revealAllRoles) tags.push('모든직업공개');
+      if (!s.useRoles) tags.push('직업OFF');
       if (s.bonusHp > 0) tags.push(`❤️기본HP+${s.bonusHp}`);
       if (s.useRoles && s.sheriffBonusHp !== 1) tags.push(`⭐보안관HP+${s.sheriffBonusHp}`);
       if (s.allowDuplicateBlue) tags.push('🛡️중복장착ON');
@@ -3948,21 +4010,86 @@
       updateCharPoolAvailabilityUI();
     }
 
+    let _selectedCreateGameMode = 'NORMAL';
+    let _augmentPwVerified = false;
+
     function openCreateRoomModal() {
       if (!requireNickname()) return;
+      document.getElementById('augment-pw-box')?.classList.add('hidden');
+      const pwInput = document.getElementById('input-augment-pw');
+      if (pwInput) pwInput.value = '';
+      document.getElementById('modal-game-mode-select')?.classList.remove('hidden');
+    }
+
+    function closeGameModeSelectModal() {
+      document.getElementById('modal-game-mode-select')?.classList.add('hidden');
+    }
+
+    function selectCreateRoomMode(mode) {
+      if (mode === 'AUGMENT' && !_augmentPwVerified) {
+        document.getElementById('augment-pw-box')?.classList.remove('hidden');
+        document.getElementById('input-augment-pw')?.focus();
+        return;
+      }
+      _selectedCreateGameMode = mode;
+      closeGameModeSelectModal();
+      openCreateRoomSettingsModal(mode);
+    }
+
+    function submitAugmentModePassword() {
+      const val = (document.getElementById('input-augment-pw')?.value || '').trim().toUpperCase();
+      if (val !== 'TOATOTO') {
+        showToast('비밀번호가 올바르지 않습니다.');
+        return;
+      }
+      _augmentPwVerified = true;
+      showToast('증강 모드 TEST 인증이 완료되었습니다.');
+      selectCreateRoomMode('AUGMENT');
+    }
+
+    function openCreateRoomSettingsModal(mode = 'NORMAL') {
+      _selectedCreateGameMode = mode;
+      const modeNames = {
+        NORMAL: '선택 모드: 일반 게임',
+        RENEGADES: '선택 모드: 배신자들 모드 (직업 없는 게임)',
+        AUGMENT: '선택 모드: 증강 모드 TEST'
+      };
+      const modeLbl = document.getElementById('create-room-mode-label');
+      if (modeLbl) modeLbl.innerText = modeNames[mode] || modeNames.NORMAL;
+
+      const isAugment = mode === 'AUGMENT';
+      const isRenegades = mode === 'RENEGADES';
+      const useRolesCb = document.getElementById('opt-use-roles');
+      const useRolesLbl = document.getElementById('lbl-opt-use-roles');
+      if (useRolesCb) {
+        useRolesCb.checked = !isRenegades;
+        useRolesCb.disabled = isRenegades;
+      }
+      if (useRolesLbl) useRolesLbl.classList.toggle('opacity-50', isRenegades);
+
+      const expPanel = document.getElementById('expansion-packs-panel');
+      const superPanel = document.getElementById('super-settings-panel');
+      const augNote = document.getElementById('augment-mode-restriction-note');
+      if (isAugment) {
+        document.querySelectorAll('.exp-pack-checkbox').forEach(cb => { cb.checked = false; });
+        const extraSel = document.getElementById('opt-plus-extra-players');
+        if (extraSel) extraSel.value = '0';
+      }
+      if (expPanel) expPanel.classList.toggle('hidden', isAugment);
+      if (superPanel) superPanel.classList.toggle('hidden', isAugment);
+      if (augNote) augNote.classList.toggle('hidden', !isAugment);
+
       onRoomMaxChange();
       onExpansionSelectionChange();
       const unlocked = hasPlusUnlocked();
-      const superPanel = document.getElementById('super-settings-panel');
-      if (superPanel) superPanel.classList.remove('hidden');
       const lockOv = document.getElementById('plus-lock-overlay');
       const lockBadge = document.getElementById('plus-panel-lock-badge');
       if (lockOv) lockOv.classList.toggle('hidden', unlocked);
       if (lockBadge) {
-        lockBadge.innerText = unlocked ? '✅ 해금됨 (영구/활성)' : '🔒 상점에서 해금';
+        lockBadge.innerText = unlocked ? '해금됨 (영구/활성)' : '상점에서 해금';
         lockBadge.className = unlocked ? 'text-[10px] font-black text-emerald-300' : 'text-[10px] font-black text-amber-200/90';
       }
-      renderSuperSettingsUI();
+      if (!isAugment) renderSuperSettingsUI();
       document.getElementById('modal-create-room').classList.remove('hidden');
     }
     function closeCreateRoomModal() { document.getElementById('modal-create-room').classList.add('hidden'); }
@@ -4003,7 +4130,7 @@
     function updateCharPoolAvailabilityUI() {
       const plusExtra = hasPlusUnlocked() ? (parseInt(document.getElementById('opt-plus-extra-players')?.value, 10) || 0) : 0;
       const maxPlayers = plusExtra >= 8 ? plusExtra : (parseInt(document.getElementById('input-room-max')?.value, 10) || 5);
-      const pickCount = parseInt(document.getElementById('opt-char-pick-count')?.value, 10) || 1;
+      const pickCount = 1;
       const exps = Array.from(document.querySelectorAll('.exp-pack-checkbox:checked')).map(el => el.value);
       const excludeBase = document.getElementById('opt-exclude-base-chars')?.checked || false;
       const banned = hasPlusUnlocked() ? [...SuperDraft.bannedIds] : [];
@@ -4065,7 +4192,7 @@
       const excludeBase = document.getElementById('opt-exclude-base-chars')?.checked || false;
       const availPool = getCharacterPool(exps, excludeBase, 0, [...SuperDraft.bannedIds]);
       const availIds = new Set(availPool.map(c => c.id));
-      const pickCount = parseInt(document.getElementById('opt-char-pick-count')?.value, 10) || 1;
+      const pickCount = 1;
       const maxFixed = pickCount + 1;
       SuperDraft.fixedIds = SuperDraft.fixedIds.filter(id => availIds.has(id)).slice(0, maxFixed);
 
@@ -4162,7 +4289,7 @@
     }
 
     function toggleSuperFixedChar(charId) {
-      const pickCount = parseInt(document.getElementById('opt-char-pick-count')?.value, 10) || 1;
+      const pickCount = 1;
       const maxFixed = pickCount + 1;
       if (SuperDraft.fixedIds.includes(charId)) {
         SuperDraft.fixedIds = SuperDraft.fixedIds.filter(id => id !== charId);
@@ -4228,27 +4355,31 @@
         customDeckPayload = builtCounts;
       }
 
+      const isAugmentMode = _selectedCreateGameMode === 'AUGMENT';
+      const effectivePlusOn = !isAugmentMode && plusOn;
       const settings = normalizeSettings({
+        gameMode: _selectedCreateGameMode,
         bonusHp: document.getElementById('opt-bonus-hp').value,
         sheriffBonusHp: document.getElementById('opt-sheriff-hp').value,
-        charPickCount: document.getElementById('opt-char-pick-count')?.value || 1,
+        charPickCount: 1,
         turnTimeLimit: document.getElementById('opt-turn-time')?.value ?? 45,
-        useRoles: document.getElementById('opt-use-roles').checked,
+        useRoles: _selectedCreateGameMode === 'RENEGADES' ? false : document.getElementById('opt-use-roles').checked,
+        revealAllRoles: document.getElementById('opt-reveal-all-roles')?.checked || false,
         allowDuplicateBlue: document.getElementById('opt-dup-blue').checked,
         allowBeerAtTwo: document.getElementById('opt-beer-two').checked,
-        excludeBaseChars: document.getElementById('opt-exclude-base-chars')?.checked || false,
+        excludeBaseChars: isAugmentMode ? false : (document.getElementById('opt-exclude-base-chars')?.checked || false),
         revealCharAbilities: document.getElementById('opt-reveal-abilities')?.checked !== false,
         allowTeamGift: document.getElementById('opt-allow-team-gift')?.checked || false,
         practiceMode: document.getElementById('opt-practice-mode')?.checked || false,
-        excludedCharIds: plusOn ? [...SuperDraft.bannedIds] : [],
-        superFixedCharIds: plusOn ? [...SuperDraft.fixedIds] : [],
-        superAllBlueStart: plusOn ? (document.getElementById('opt-super-all-blue')?.checked || false) : false,
-        superIncludeFinale: includeFinale,
-        superDoppelganger: plusOn ? (document.getElementById('opt-super-doppelganger')?.checked || false) : false,
-        superAnonymous: plusOn ? (document.getElementById('opt-super-anonymous')?.checked || false) : false,
-        superBullyMode: plusOn ? (document.getElementById('opt-super-bully')?.checked || false) : false,
-        superCustomDeck: customDeckPayload,
-        expansions
+        excludedCharIds: effectivePlusOn ? [...SuperDraft.bannedIds] : [],
+        superFixedCharIds: effectivePlusOn ? [...SuperDraft.fixedIds] : [],
+        superAllBlueStart: effectivePlusOn ? (document.getElementById('opt-super-all-blue')?.checked || false) : false,
+        superIncludeFinale: isAugmentMode ? false : includeFinale,
+        superDoppelganger: effectivePlusOn ? (document.getElementById('opt-super-doppelganger')?.checked || false) : false,
+        superAnonymous: effectivePlusOn ? (document.getElementById('opt-super-anonymous')?.checked || false) : false,
+        superBullyMode: effectivePlusOn ? (document.getElementById('opt-super-bully')?.checked || false) : false,
+        superCustomDeck: isAugmentMode ? null : customDeckPayload,
+        expansions: isAugmentMode ? ['AUGMENTS'] : expansions
       }, maxPlayers);
 
       const slots = Array(maxPlayers).fill(null);
@@ -5572,12 +5703,9 @@
 
     function canSeeRole(viewerIdx, target) {
       if (!G.settings.useRoles) return true;
+      if (G.settings.revealAllRoles) return true;
       if (G.isSpectator) return !target.isAlive || target.role.id === 'SHERIFF';
       if (!target.isAlive || target.id === viewerIdx || target.role.id === 'SHERIFF') return true;
-      const viewer = G.players[viewerIdx];
-      if (!viewer) return false;
-      if (viewer.role.team === 'LAW' && target.role.team === 'LAW') return true;
-      if (viewer.role.team === 'OUT' && target.role.team === 'OUT') return true;
       return false;
     }
 
@@ -5649,6 +5777,7 @@
 
         const teamTag = document.getElementById(`p-team-tag-${idx}`);
         const isSameTeam = G.settings.useRoles && idx !== G.mySeatIndex && p.isAlive && me &&
+          canSeeRole(G.mySeatIndex, p) &&
           ((me.role.team === 'LAW' && p.role.team === 'LAW') ||
            (me.role.team === 'OUT' && p.role.team === 'OUT'));
         teamTag.classList.toggle('hidden', !isSameTeam);
@@ -5791,6 +5920,7 @@
           ? `사거리 ${getWeaponRange(p)}`
           : `거리 ${calculateDistance(G.mySeatIndex, idx)}`;
         const isSameTeam = G.settings.useRoles && idx !== G.mySeatIndex && p.isAlive && me &&
+          canSeeRole(G.mySeatIndex, p) &&
           ((me.role.team === 'LAW' && p.role.team === 'LAW') ||
            (me.role.team === 'OUT' && p.role.team === 'OUT'));
 
@@ -6146,9 +6276,10 @@
       }
       if (hasChar(me, 'LEE_VAN_KLIFF')) {
         const hasBang = me.hand.some(c => c.code === 'BANG');
-        const canUse = !!G.lastBangUsedThisTurn && !G.leeUsedThisTurn && hasBang;
-        const reason = G.leeUsedThisTurn ? '이번 턴 사용 완료' : (!G.lastBangUsedThisTurn ? '뱅! 사용 후 활성' : (!hasBang ? '뱅! 카드 필요' : ''));
-        specs.push({ id: 'LEE', charName: '리 반 클리프', title: '방금 쓴 뱅! 재발사', desc: '이번 턴에 뱅!을 사용한 뒤, 손의 뱅! 1장을 한 번 더 발사합니다. (턴당 1회)', canUse, reason });
+        const lastBrown = G.lastBrownCardUsedThisTurn;
+        const canUse = !!lastBrown && !G.leeUsedThisTurn && hasBang;
+        const reason = G.leeUsedThisTurn ? '이번 턴 사용 완료' : (!lastBrown ? '갈색 카드 사용 후 활성' : (!hasBang ? '버릴 뱅! 카드 필요' : ''));
+        specs.push({ id: 'LEE', charName: '리 반 클리프', title: lastBrown ? `뱅! 버리고 [${lastBrown.name}] 반복` : '뱅! 버리고 갈색 카드 반복', desc: '뱅! 카드 1장을 버리고 방금 사용한 갈색 테두리 카드(다른 뱅! 포함)의 효과를 한 번 더 반복합니다.', canUse, reason });
       }
       if (me.augment?.id === 'AUG_FORCE') {
         const hasBlue = me.hand.some(c => c.type === 'blue');
@@ -6965,7 +7096,7 @@
         if (player.equipment.some(e => e.code === 'GR_BELT')) baseLimit += 1;
         if (hasChar(player, 'JACKY_MURIETA') && (player.gold || 0) >= 2) baseLimit += 1;
         const maxBangs = (player.equipment.some(e => e.volcanic) || hasChar(player, 'WILLY_THE_KID') || hasChar(player, 'LEG_WILLY_THE_KID')) ? 99 : baseLimit;
-        if (G.bangsPlayedThisTurn >= maxBangs && !isBlackFlowerBonus) {
+        if (G.bangsPlayedThisTurn >= maxBangs && !isBlackFlowerBonus && !card._isLeeRepeat) {
           if (player.id === G.mySeatIndex) showToast(`한 턴에 뱅!은 ${baseLimit}번만 사용할 수 있습니다! (볼캐닉/윌리 더 키드 제외)`);
           return;
         }
@@ -7008,6 +7139,9 @@
       resetTurnTimerOnActivity();
       try {
         player.hand = player.hand.filter(c => c.id !== card.id);
+        if (card.type === 'brown' && !card._isLeeRepeat) {
+          G.lastBrownCardUsedThisTurn = { code: card.code, name: card.name, type: 'brown', suit: card.suit, rank: card.rank, desc: card.desc, icon: card.icon };
+        }
         renderHand();
 
         // 1. Self-Equip Blue, Orange (Dangerous) & Green Cards
@@ -8769,6 +8903,7 @@
       G.luzenaDiscountUsed = false;
       G.leeUsedThisTurn = false;
       G.lastBangUsedThisTurn = false;
+      G.lastBrownCardUsedThisTurn = null;
       G.featAchievedThisTurn = false;
       G.legendClaimedOrWillyBang = false;
       G.damageDealtThisTurn = false;
@@ -8804,9 +8939,9 @@
           }
         }
 
-        // Augment Selection at start of player's first turn
-        if (G.settings.expansions.includes('AUGMENTS') && !curP.augmentPicked) {
-          await offerAugmentSelectionForPlayer(curP);
+        // Augment Mode TEST: every player turn offers 3 random character cards to add (with overlap choice)
+        if (G.settings.gameMode === 'AUGMENT' || G.settings.expansions.includes('AUGMENTS')) {
+          await offerAugmentCharacterDraftForPlayer(curP);
         }
 
         // Big Spencer Regen Augment (heals +1 HP before turn starts)
@@ -8845,7 +8980,7 @@
         }
 
         await triggerRoundEventIfNeeded(curP);
-        await FX.playTurnBanner(`${curP.name} (${curP.character.name})의 턴!`, curP.isAI || Prefs.fastMode);
+        await FX.playTurnBanner(`${curP.name}의 턴`, curP.isAI || Prefs.fastMode);
 
         // Vera Custer (Dodge City): copy another alive player's character ability for this turn
         if (hasChar(curP, 'VERA_CUSTER')) {
@@ -9075,25 +9210,25 @@
               let giveCard = top3[top3.length - 1];
               let receiver = others[0];
               if (!curP.isAI && curP.id === G.mySeatIndex) {
-                giveCard = await openChoiceModal('👑 [전설] 킷 칼슨 (1/2)', '3장 중 다른 플레이어에게 줄 1장을 선택하세요.', top3.map(c => ({ card: c, value: c })));
-                receiver = others.length === 1 ? others[0] : await openChoiceModal('👑 [전설] 킷 칼슨 (2/2)', `[${giveCard.name}]을(를) 건네줄 플레이어를 선택하세요.`, others.map(o => ({ label: o.name, value: o })));
+                giveCard = await openChoiceModal('👑 [전설] 키트 칼슨 (1/2)', '3장 중 다른 플레이어에게 줄 1장을 선택하세요.', top3.map(c => ({ card: c, value: c })));
+                receiver = others.length === 1 ? others[0] : await openChoiceModal('👑 [전설] 키트 칼슨 (2/2)', `[${giveCard.name}]을(를) 건네줄 플레이어를 선택하세요.`, others.map(o => ({ label: o.name, value: o })));
               }
               receiver.hand.push(giveCard);
               top3.filter(c => c.id !== giveCard.id).forEach(c => curP.hand.push(c));
               FX.flyCard(giveCard, curP.id, receiver.id, 300, true);
-              logBattle(`👑 [전설] 킷 칼슨! 3장을 뽑아 1장을 ${receiver.name}에게 건네주었습니다.`);
+              logBattle(`👑 [전설] 키트 칼슨! 3장을 뽑아 1장을 ${receiver.name}에게 건네주었습니다.`);
             } else {
               top3.forEach(c => curP.hand.push(c));
             }
           } else if (curP.isAI || curP.id !== G.mySeatIndex || top3.length <= 2) {
             if (top3.length === 3) G.drawPile.push(top3.pop());
             top3.forEach(c => curP.hand.push(c));
-            logBattle(`🔍 킷 칼슨 능력 발동! 3장 중 2장을 선택했습니다.`);
+            logBattle(`🔍 키트 칼슨 능력 발동! 3장 중 2장을 선택했습니다.`);
           } else {
-            const putBack = await openChoiceModal('🔍 킷 칼슨 — 덱 위로 돌려놓을 1장 선택', '선택한 1장을 덱에 돌려놓고 나머지 2장을 가져갑니다.', top3.map(c => ({ card: c, value: c })));
+            const putBack = await openChoiceModal('🔍 키트 칼슨 — 덱 위로 돌려놓을 1장 선택', '선택한 1장을 덱에 돌려놓고 나머지 2장을 가져갑니다.', top3.map(c => ({ card: c, value: c })));
             G.drawPile.push(putBack);
             top3.filter(c => c.id !== putBack.id).forEach(c => curP.hand.push(c));
-            logBattle(`🔍 킷 칼슨 능력 발동! 3장 중 2장을 선택했습니다.`);
+            logBattle(`🔍 키트 칼슨 능력 발동! 3장 중 2장을 선택했습니다.`);
           }
           SFX.playCardDraw();
         } else if (hasCharOrLegend(curP, 'PEDRO_RAMIREZ') && G.discardPile.length > 0) {
@@ -9586,17 +9721,33 @@
       }
       if (spec.id === 'LEE') {
         const bangCard = me.hand.find(c => c.code === 'BANG');
-        const targets = G.players.filter(p => p.id !== me.id && p.isAlive && isValidTargetForCard(me, p, bangCard, true));
-        if (!bangCard || targets.length === 0) { showToast('사거리 내 공격 가능한 대상이 없습니다.'); return; }
-        const target = targets.length === 1
-          ? targets[0]
-          : await openChoiceModal('🔫 리 반 클리프', '방금 사용한 뱅! 효과를 다시 발사할 대상을 선택하세요.', targets.map(t => ({ label: `${t.name} (HP ${t.hp})`, value: t })));
-        if (!target) return;
+        const lastBrown = G.lastBrownCardUsedThisTurn;
+        if (!bangCard || !lastBrown) { showToast('버릴 뱅! 카드와 방금 사용한 갈색 카드가 필요합니다.'); return; }
+        let targetSeat = null;
+        let targetCardPick = null;
         if (Net.online && !Net.isHost) {
-          await patchRoom(lobby.activeRoomId, { guestAction: { id: `act_${Date.now()}`, type: 'CHAR_ABILITY', seat: G.mySeatIndex, turnSeq: G.turnSeq, abilityId: 'LEE', cardId: bangCard.id, targetSeat: target.id } });
+          const isEffBang = lastBrown.code === 'BANG';
+          const needsTarget = isEffBang || ['PANIC', 'CAT_BALOU', 'DUEL', 'PUNCH', 'SPRINGFIELD', 'TEQUILA', 'RAG_TIME', 'TOMAHAWK', 'AIM'].includes(lastBrown.code);
+          if (needsTarget) {
+            const t = await selectTargetPlayer(me, lastBrown, isEffBang);
+            if (!t) return;
+            targetSeat = t.id;
+            if (['PANIC', 'CAT_BALOU', 'RAG_TIME'].includes(lastBrown.code) && (t.hand.length > 0 || t.equipment.length > 0)) {
+              const opts = [];
+              if (t.hand.length > 0) opts.push({ label: `손패에서 뒤집어 뽑기 (${t.hand.length}장)`, value: { from: 'hand' } });
+              t.equipment.forEach((eq, idx) => opts.push({ label: `장착 [${eq.name}]`, value: { from: 'equip', idx } }));
+              targetCardPick = await openChoiceModal(`${t.name} 대상 카드 선택`, '지정할 영역을 선택하십시오.', opts);
+              if (!targetCardPick) return;
+              if (targetCardPick.from === 'hand' && t.hand.length > 0) {
+                const hIdx = await pickFaceDownHandIndex(t, `${t.name} 손패에서 1장 뽑기`);
+                if (hIdx >= 0) targetCardPick = { from: 'hand', handIdx: hIdx };
+              }
+            }
+          }
+          await patchRoom(lobby.activeRoomId, { guestAction: { id: `act_${Date.now()}`, type: 'CHAR_ABILITY', seat: G.mySeatIndex, turnSeq: G.turnSeq, abilityId: 'LEE', cardId: bangCard.id, targetSeat, targetCardPick } });
           return;
         }
-        await executeActiveCharAbilityOnHost(me, { abilityId: 'LEE', cardId: bangCard.id, targetSeat: target.id });
+        await executeActiveCharAbilityOnHost(me, { abilityId: 'LEE', cardId: bangCard.id });
         broadcastGameState(true);
         return;
       }
@@ -9683,17 +9834,21 @@
         FX.showFloatText(actor.id, '🐍 -1🪙 / +1장', '#4ade80');
         logBattle(`🐍 ${actor.name} 래디 스네이크 능력! 금덩이 1개를 내고 1장 드로우 (${G.raddieUsedThisTurn}/2).`);
         updateWwsAndShopHUD(); syncAllBoards(); renderHand();
-      } else if (act.abilityId === 'LEE' && hasChar(actor, 'LEE_VAN_KLIFF') && G.lastBangUsedThisTurn && !G.leeUsedThisTurn) {
-        const target = G.players[act.targetSeat];
+      } else if (act.abilityId === 'LEE' && hasChar(actor, 'LEE_VAN_KLIFF') && G.lastBrownCardUsedThisTurn && !G.leeUsedThisTurn) {
         const idx = actor.hand.findIndex(c => c.id === act.cardId && c.code === 'BANG');
-        if (!target || !target.isAlive || idx < 0) return;
+        if (idx < 0) return;
         actor.abilityRevealed = true;
         G.leeUsedThisTurn = true;
-        const [bCard] = actor.hand.splice(idx, 1);
-        logBattle(`🔫 ${actor.name} 리 반 클리프 능력 발동! 방금 사용한 뱅!을 ${target.name}에게 한 번 더 발사!`);
-        G.isBusy = true;
-        await executeTargetedCard(actor, target, bCard, true, true);
-        G.isBusy = false;
+        const [discBang] = actor.hand.splice(idx, 1);
+        G.discardPile.push(discBang);
+        await FX.flyCard(discBang, actor.id, 'discard', 220);
+        const repCard = { ...G.lastBrownCardUsedThisTurn, id: `lee_rep_${Date.now()}`, _isLeeRepeat: true };
+        actor.hand.push(repCard);
+        logBattle(`${actor.name} 리 반 클리프 능력 발동! 뱅! 1장을 버리고 방금 사용한 [${repCard.name}] 효과를 반복합니다.`);
+        G._pendingTargetCardPick = act.targetCardPick || null;
+        await playCardAction(actor, repCard, act.targetSeat ?? null);
+        G._pendingTargetCardPick = null;
+        actor.hand = actor.hand.filter(c => c.id !== repCard.id);
         checkSuzyLafayette(actor);
         syncAllBoards(); renderHand();
       } else if (act.abilityId === 'TUCO_FORCE' && actor.augment?.id === 'AUG_FORCE') {
@@ -9832,6 +9987,88 @@
       logBattle(`⚡ [증강] ${player.name}이(가) [${aug.icon} ${aug.name}] 증강을 선택했습니다!`);
       syncAllBoards();
       if (player.id === G.mySeatIndex) renderHand();
+    }
+
+    const CHAR_ABILITY_CONFLICT_GROUPS = [
+      { name: '카드 뽑기 단계', ids: ['BLACK_JACK', 'KIT_CARLSON', 'JESSE_JONES', 'PEDRO_RAMIREZ', 'BILL_NOFACE', 'PIXIE_PETE', 'PAT_BRENNAN', 'TUCO_FRANZISKANER', 'EVELYN_SHEBANG', 'DUTCH_WILL'] },
+      { name: '뱅!/빗나감! 변환', ids: ['CALAMITY_JANET', 'ELENA_FUENTE', 'BLACK_FLOWER', 'DER_SPOT_BURST_RINGER'] },
+      { name: '피격 시 발동', ids: ['BART_CASSIDY', 'EL_GRINGO', 'SIMEON_PICOS'] },
+      { name: '탈락 시 발동', ids: ['VULTURE_SAM', 'GREG_DIGGER', 'HERB_HUNTER'] },
+      { name: '맥주 관련 능력', ids: ['TEQUILA_JOE', 'LEMONADE_JIM', 'MADAME_YTO'] },
+      { name: '뱅! 방어 방해', ids: ['SLAB_THE_KILLER', 'COLORADO_BILL'] },
+      { name: '손패 한도 규칙', ids: ['SEAN_MALLORY', 'BIG_SPENCER'] }
+    ];
+
+    function findConflictingCharacters(player, newChar) {
+      const owned = getPlayerCharacters(player);
+      const newGroups = CHAR_ABILITY_CONFLICT_GROUPS.filter(g => g.ids.includes(newChar.id));
+      const conflicts = [];
+      for (const ex of owned) {
+        if (!ex) continue;
+        const sameId = ex.id === newChar.id;
+        const sharedGroup = newGroups.find(g => g.ids.includes(ex.id));
+        if (sameId || sharedGroup) {
+          conflicts.push({ char: ex, groupName: sharedGroup ? sharedGroup.name : '동일 인물' });
+        }
+      }
+      return conflicts;
+    }
+
+    async function offerAugmentCharacterDraftForPlayer(player) {
+      if (!player || !player.isAlive) return;
+      const pool = shuffleArray(getAllPlayableCharacters().filter(c => c && !c.isLegendCard));
+      const offers = pool.slice(0, 3);
+      if (offers.length === 0) return;
+
+      let chosen = null;
+      if (player.isAI || player.id !== G.mySeatIndex) {
+        const nonConflicting = offers.find(c => findConflictingCharacters(player, c).length === 0);
+        chosen = nonConflicting || offers[0];
+      } else {
+        chosen = await openChoiceModal(
+          '증강 모드 TEST — 인물 능력 추가 (3장 중 1장 선택)',
+          '이번 턴에 추가할 인물카드 1장을 선택하십시오. 겹치는 능력이 있으면 1개만 남기고 나머지는 버려집니다.',
+          offers.map(c => ({ charCard: c, value: c }))
+        );
+      }
+      if (!chosen) return;
+
+      if (!Array.isArray(player.characters) || player.characters.length === 0) {
+        player.characters = player.character ? [player.character] : [];
+      }
+
+      const conflicts = findConflictingCharacters(player, chosen);
+      if (conflicts.length > 0) {
+        const conflictChars = conflicts.map(x => x.char);
+        const candidates = [...conflictChars, chosen];
+        let keepChar = chosen;
+        if (player.isAI || player.id !== G.mySeatIndex) {
+          keepChar = candidates[Math.floor(Math.random() * candidates.length)];
+        } else {
+          const pickedKeep = await openChoiceModal(
+            `겹치는 능력 선택 (${conflicts[0].groupName})`,
+            '서로 겹치는 능력입니다. 유지할 인물 1장만 선택하십시오. 선택하지 않은 카드는 버려집니다.',
+            candidates.map(c => ({
+              charCard: c,
+              badge: c.id === chosen.id ? '신규' : '보유 중',
+              value: c
+            }))
+          );
+          if (pickedKeep) keepChar = pickedKeep;
+        }
+        const removeIdSet = new Set(conflictChars.map(c => c.id));
+        player.characters = player.characters.filter(c => !removeIdSet.has(c.id));
+        player.characters.push(keepChar);
+        player.character = player.characters[0];
+        logBattle(`[증강 모드] ${player.name}이(가) 겹치는 능력 중 [${keepChar.name}]을(를) 유지하고 나머지를 버렸습니다.`);
+      } else {
+        player.characters.push(chosen);
+        player.character = player.characters[0];
+        logBattle(`[증강 모드] ${player.name}이(가) [${chosen.name}] 인물 능력을 추가했습니다. (보유 능력 ${player.characters.length}개)`);
+      }
+      syncAllBoards();
+      renderHand();
+      broadcastGameState(true);
     }
 
     async function offerAugmentSelectionForPlayer(player) {
@@ -11316,6 +11553,18 @@
                 <div class="text-[9px] text-stone-700 leading-tight">${opt.card.desc}</div>
                 <div class="text-[10px] font-black">${opt.card.suit}${opt.card.rank}</div>
               </div>`;
+          } else if (opt.charCard) {
+            const ch = opt.charCard;
+            btn.className = 'bang-card card-char w-36 sm:w-44 min-h-[168px] text-left hover:-translate-y-1.5 hover:ring-4 hover:ring-cyan-400 transition shadow-xl';
+            btn.innerHTML = `
+              <div class="bang-card-inner p-2 justify-between text-center gap-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[11px] font-black text-stone-950 truncate">${ch.name}</span>
+                  ${opt.badge ? `<span class="px-1.5 py-0.5 rounded bg-cyan-900 text-cyan-100 text-[9px] font-black shrink-0">${opt.badge}</span>` : `<span class="text-[9px] font-black text-amber-900 shrink-0">HP ${ch.hp}</span>`}
+                </div>
+                <div class="flex items-center justify-center my-0.5">${renderCharArt(ch, 'w-14 h-14')}</div>
+                <div class="text-[10px] text-stone-900 leading-snug bg-amber-900/10 p-1.5 rounded-lg text-left break-keep">${ch.desc}</div>
+              </div>`;
           } else if (opt.faceDownCard) {
             btn.className = 'bang-card card-role-back w-24 h-36 flex flex-col items-center justify-center hover:-translate-y-2 hover:ring-4 hover:ring-amber-400 transition shadow-xl';
             btn.innerHTML = `
@@ -11828,10 +12077,10 @@
         { id: 'exp_SHADOW_VALLEY', name: '🌑 그림자 계곡 확장판 해금', cost: 150, preview: '그림자 계곡 인물 8인 + 추가 전략 카드 12종 해금' },
         { id: 'exp_WILD_WEST_SHOW', name: '🎪 와일드 웨스트 쇼 해금', cost: 180, preview: '와웨쇼 인물 8인 + 와웨쇼 이벤트 카드 10종 해금' },
         { id: 'exp_GOLD_RUSH', name: '🪙 골드러쉬 확장판 해금', cost: 220, preview: '골드러쉬 인물 8인 + 아이템 상점 + 어둠의 총잡이 해금' },
-        { id: 'exp_LEGENDS', name: '전설적인 무법자들 해금', cost: 250, preview: '인물 전설 진화 + 미션(위업) 16종 + 추가 규칙 해금' },
-        { id: 'exp_ARMED_DANGEROUS', name: '무장과 위험 확장판 해금', cost: 250, preview: '장전 토큰 32개 + 주황색 위험 카드 13장 + 강화형 9장 + 인물 8인' },
-        { id: 'exp_TRAIN_ROBBERY', name: '위대한 열차 강도 해금', cost: 250, preview: '기관차 2종 + 객차 14종 + 추가 카드 16장 + 인물 8인' },
-        { id: 'exp_AUGMENTS', name: '증강 시스템 확장판 해금', cost: 250, preview: '일반 증강 6종 + 캐릭터 전용 증강 9종 해금' }
+        { id: 'exp_LEGENDS', name: '전설적인 무법자들 TEST 해금', cost: 250, preview: '인물 전설 진화 + 미션(위업) 16종 + 추가 규칙 해금' },
+        { id: 'exp_ARMED_DANGEROUS', name: '무장과 위험 TEST 확장판 해금', cost: 250, preview: '장전 토큰 32개 + 주황색 위험 카드 13장 + 강화형 9장 + 인물 8인' },
+        { id: 'exp_TRAIN_ROBBERY', name: '대열차 강도 TEST 해금', cost: 250, preview: '기관차 2종 + 객차 14종 + 추가 카드 16장 + 인물 8인' },
+        { id: 'exp_AUGMENTS', name: '증강 시스템 TEST 확장판 해금', cost: 250, preview: '일반 증강 6종 + 캐릭터 전용 증강 9종 해금' }
       ],
       emojiSet: [
         { id: 'default', name: '기본 이모지', cost: 0, preview: '🤠🔫😂😱😡🍺', emotes: [] },
@@ -13778,6 +14027,9 @@
       setOverviewStyle,
       selectFirstPlayMode,
       openCreateRoomModal,
+      closeGameModeSelectModal,
+      selectCreateRoomMode,
+      submitAugmentModePassword,
       closeCreateRoomModal,
       onRoomMaxChange,
       onExpansionSelectionChange,

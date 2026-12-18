@@ -797,7 +797,8 @@
     <header class="min-h-[44px] flex-shrink-0 bg-gradient-to-b from-[#2b160a] to-[#1a0d05] border-b-2 border-amber-800/80 px-2 md:px-4 flex items-center justify-between gap-1.5 md:gap-2 z-50 shadow-lg">
       <div class="flex items-center gap-1.5 md:gap-2 min-w-0">
         <span class="font-western text-base md:text-xl text-amber-400 whitespace-nowrap tracking-wider">BANG!</span>
-        <span id="spectator-badge" class="hidden px-2 py-0.5 bg-sky-900/95 border border-sky-400/90 text-sky-100 text-[11px] font-black rounded-full whitespace-nowrap">👁️ 관전 중</span>
+        <span id="spectator-badge" class="hidden px-2 py-0.5 bg-sky-900/95 border border-sky-400/90 text-sky-100 text-[11px] font-black rounded-full whitespace-nowrap">관전 시점</span>
+        <span id="hud-spectators-pill" class="hidden px-2 py-0.5 bg-indigo-950/95 border border-indigo-400/80 text-indigo-200 text-[10px] md:text-[11px] font-bold rounded-full whitespace-nowrap max-w-[160px] md:max-w-[240px] truncate" title="현재 관전 중인 사용자">관전 중: -</span>
         <div id="hud-status-group" class="flex items-center gap-1.5 md:gap-2 min-w-0">
           <div class="px-2.5 py-0.5 bg-stone-950/95 border border-amber-600/85 rounded-lg text-[11px] md:text-xs font-bold text-amber-100 whitespace-nowrap truncate">
             턴: <span id="hud-turn-player" class="text-amber-300">-</span>
@@ -2291,6 +2292,7 @@
         if (Array.isArray(room.chatMessages)) {
           syncChatMessages(room.chatMessages);
         }
+        syncSpectatorsUI(room);
 
         if (room.status === 'WAITING') {
           if (!document.getElementById('screen-game').classList.contains('hidden') || !document.getElementById('modal-game-over').classList.contains('hidden')) {
@@ -4467,22 +4469,71 @@
       }
     }
 
+    function syncSpectatorsUI(room) {
+      const list = Array.isArray(room?.spectators) ? room.spectators.filter(s => s && s.name) : [];
+      const pill = document.getElementById('hud-spectators-pill');
+      if (pill) {
+        if (list.length > 0) {
+          const names = list.map(s => s.name).join(', ');
+          pill.innerText = `관전 중 (${list.length}): ${names}`;
+          pill.title = `현재 관전자: ${names}`;
+          pill.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+        }
+      }
+      const notice = room?.spectatorNotice;
+      if (notice && notice.id && notice.id !== Net.lastSpectatorNoticeId) {
+        const isFirstSync = !Net.lastSpectatorNoticeId;
+        Net.lastSpectatorNoticeId = notice.id;
+        if (!isFirstSync || (Date.now() - (notice.at || 0) < 15000)) {
+          const msg = notice.type === 'LEAVE'
+            ? `[관전] ${notice.name}님이 관전을 종료했습니다.`
+            : `[관전] ${notice.name}님이 관전을 시작했습니다.`;
+          showToast(msg);
+          logBattle(msg);
+        }
+      }
+    }
+
     async function spectateRoom(roomId) {
       const room = lobby.rooms.find(r => r.id === roomId);
       if (!room) return;
+      const specNick = (document.getElementById('lobby-nickname')?.value || '').trim() || Account.user?.username || '관전자';
       G.isSpectator = true;
+      G.mySeatIndex = -1;
+      G.spectatorNick = specNick;
       Net.isHost = false;
+      Net.lastSpectatorNoticeId = '';
       lobby.activeRoomId = roomId;
       ChatState.messages = [];
       ChatState.seenIds.clear();
       ChatState.unread = 0;
       document.getElementById('spectator-badge')?.classList.remove('hidden');
       document.querySelector('#screen-game footer')?.classList.add('hidden');
+      const handEl = document.getElementById('hand-rail');
+      if (handEl) handEl.innerHTML = '';
+      document.getElementById('card-action-pill')?.classList.add('hidden');
+      closeActiveAbilityTab();
       if (Net.online && Net.db) {
+        try {
+          const roomRef = doc(Net.db, APP_COL, roomId);
+          await runTransaction(Net.db, async (tx) => {
+            const snap = await tx.get(roomRef);
+            if (!snap.exists()) return;
+            const data = snap.data() || {};
+            const prev = Array.isArray(data.spectators) ? data.spectators.filter(s => s && s.clientId !== Net.clientId) : [];
+            prev.push({ clientId: Net.clientId, name: specNick, joinedAt: Date.now() });
+            tx.update(roomRef, {
+              spectators: prev,
+              spectatorNotice: { id: `sp_in_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, type: 'JOIN', name: specNick, at: Date.now() }
+            });
+          });
+        } catch (e) {}
         subscribeActiveRoom(roomId);
         if (room.stateJson) handleRemoteGameSync(room);
       }
-      showToast(`👁️ [${room.title}] 관전을 시작합니다.`);
+      showToast(`[${room.title}] 관전자 시점으로 입장했습니다.`);
     }
     function closePwModal() { document.getElementById('modal-pw').classList.add('hidden'); lobby.pendingJoinId = null; }
     function confirmJoinWithPw() {
@@ -4553,6 +4604,24 @@
       localStorage.removeItem('bang_active_room');
       stopHostHeartbeat();
       if (Net.roomUnsub) { Net.roomUnsub(); Net.roomUnsub = null; }
+
+      if (!remoteDeleted && G.isSpectator && Net.online && Net.db && roomId) {
+        const specNick = G.spectatorNick || (document.getElementById('lobby-nickname')?.value || '').trim() || Account.user?.username || '관전자';
+        try {
+          const roomRef = doc(Net.db, APP_COL, roomId);
+          await runTransaction(Net.db, async (tx) => {
+            const snap = await tx.get(roomRef);
+            if (!snap.exists()) return;
+            const data = snap.data() || {};
+            const nextSpecs = Array.isArray(data.spectators) ? data.spectators.filter(s => s && s.clientId !== Net.clientId) : [];
+            tx.update(roomRef, {
+              spectators: nextSpecs,
+              spectatorNotice: { id: `sp_out_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, type: 'LEAVE', name: specNick, at: Date.now() }
+            });
+          });
+        } catch (e) {}
+      }
+      document.getElementById('hud-spectators-pill')?.classList.add('hidden');
 
       if (Net.online && Net.db && roomId && room) {
         if (room.hostClientId === Net.clientId) {
@@ -5319,9 +5388,14 @@
           G.isAdvancingTurn = false;
           G._seatCache = {};
           if (snap.settings) G.settings = normalizeSettings(snap.settings);
-          const myIdx = G.players.findIndex(p => p.clientId === Net.clientId);
-          G.mySeatIndex = myIdx >= 0 ? myIdx : 0;
-          G.focusPlayerIndex = G.mySeatIndex;
+          const myIdx = G.isSpectator ? -1 : G.players.findIndex(p => p.clientId === Net.clientId);
+          G.mySeatIndex = G.isSpectator ? -1 : (myIdx >= 0 ? myIdx : 0);
+          G.focusPlayerIndex = G.isSpectator ? 0 : G.mySeatIndex;
+          if (G.isSpectator) {
+            document.querySelector('#screen-game footer')?.classList.add('hidden');
+            const handEl = document.getElementById('hand-rail');
+            if (handEl) handEl.innerHTML = '';
+          }
           if (Net.isHost && G.drawPile.length === 0) {
             G.drawPile = buildOfficial80Deck(G.settings.expansions, G.settings.superCustomDeck, G.settings.superIncludeFinale).slice(0, snap.drawCount || 40);
           }
@@ -5330,7 +5404,15 @@
           buildPlayerSeatsOnce();
           initCentralDropZone();
           computeFitScale();
-          setCameraMode('auto');
+          if (G.isSpectator) {
+            G.cameraMode = 'overview';
+            G.panX = 0;
+            G.panY = 0;
+            document.getElementById('overview-grid-overlay')?.classList.add('hidden');
+            applyCameraTransform();
+          } else {
+            setCameraMode('auto');
+          }
 
           if (Net.isHost) {
             Net.lastStateJson = room.stateJson;
@@ -5514,7 +5596,8 @@
        6. RELATIVE SEATING GEOMETRY & RENDERING
        =================================================================== */
     function getVisualSlot(absIdx, total) {
-      return (absIdx - G.mySeatIndex + total) % total;
+      const baseSeat = G.isSpectator ? 0 : Math.max(0, G.mySeatIndex);
+      return (absIdx - baseSeat + total) % total;
     }
 
     function getSeatGeometry(absIdx, total) {
@@ -5768,9 +5851,11 @@
         if (!wrap || !board) return;
 
         const isActiveTurn = idx === G.turnIndex && p.isAlive;
-        const distTag = idx === G.mySeatIndex
+        const distTag = G.isSpectator
           ? `사거리 ${getWeaponRange(p)}`
-          : `거리 ${calculateDistance(G.mySeatIndex, idx)}`;
+          : (idx === G.mySeatIndex
+            ? `사거리 ${getWeaponRange(p)}`
+            : `거리 ${calculateDistance(G.mySeatIndex, idx)}`);
         const eqKey = p.equipment.map(e => `${e.id}:${e.ready ? 1 : 0}`).join(',');
         const readyMsg = isCharAbilityReady(p) || '';
         const noteTag = MyNotes[idx] || '';
@@ -5947,9 +6032,11 @@
       grid.innerHTML = '';
       G.players.forEach((p, idx) => {
         const isActiveTurn = idx === G.turnIndex && p.isAlive;
-        const distTag = idx === G.mySeatIndex
+        const distTag = G.isSpectator
           ? `사거리 ${getWeaponRange(p)}`
-          : `거리 ${calculateDistance(G.mySeatIndex, idx)}`;
+          : (idx === G.mySeatIndex
+            ? `사거리 ${getWeaponRange(p)}`
+            : `거리 ${calculateDistance(G.mySeatIndex, idx)}`);
         const isSameTeam = G.settings.useRoles && idx !== G.mySeatIndex && p.isAlive && me &&
           canSeeRole(G.mySeatIndex, p) &&
           ((me.role.team === 'LAW' && p.role.team === 'LAW') ||
@@ -6121,7 +6208,7 @@
       const mobile = isMobileLayout();
 
       if (G.cameraMode === 'overview') {
-        const minScale = mobile ? 0.56 : G.fitScale;
+        const minScale = (mobile && !G.isSpectator) ? 0.56 : G.fitScale;
         const scale = Math.max(minScale, G.fitScale * G.userZoom);
         world.style.transform = `translate(${G.panX}px, ${G.panY}px) scale(${scale})`;
         return;
@@ -6387,7 +6474,14 @@
     }
 
     function renderHand() {
-      if (G.isSpectator) return;
+      if (G.isSpectator) {
+        const handEl = document.getElementById('hand-rail');
+        if (handEl) handEl.innerHTML = '';
+        document.querySelector('#screen-game footer')?.classList.add('hidden');
+        document.getElementById('card-action-pill')?.classList.add('hidden');
+        closeActiveAbilityTab();
+        return;
+      }
       const me = G.players[G.mySeatIndex];
       if (!me) return;
       document.getElementById('my-hand-count').innerText = me.hand.length;
@@ -11167,10 +11261,39 @@
 
     function spawnChatBubble(msg) {
       if (document.getElementById('screen-game').classList.contains('hidden')) return;
-      if (msg.isSpectator || msg.seat < 0) return;
       const layer = document.getElementById('speech-bubble-layer');
       const vp = document.getElementById('table-viewport');
-      if (!layer || !vp || G.players.length === 0) return;
+      if (!layer || !vp) return;
+
+      if (msg.isSpectator || msg.seat < 0) {
+        const vpRect = vp.getBoundingClientRect();
+        const safeText = escapeHtml(msg.text || '');
+        const isEmote = !!msg.isEmote;
+        const colorStyle = msg.chatColor ? `style="color:${msg.chatColor}"` : '';
+        const rx = Math.round(vpRect.width * (0.18 + Math.random() * 0.64));
+        const ry = Math.round(vpRect.height * (0.16 + Math.random() * 0.54));
+        const bubble = document.createElement('div');
+        bubble.className = 'speech-bubble-onscreen';
+        bubble.style.position = 'absolute';
+        bubble.style.pointerEvents = 'none';
+        bubble.style.zIndex = '47';
+        bubble.style.left = `${Math.max(96, Math.min(vpRect.width - 96, rx))}px`;
+        bubble.style.top = `${Math.max(54, Math.min(vpRect.height - 64, ry))}px`;
+        bubble.innerHTML = isEmote
+          ? `<div class="px-3.5 py-2 rounded-2xl border-2 border-sky-400 bg-sky-950/95 shadow-2xl text-center">
+               <div class="text-[10px] font-black text-sky-300 leading-none mb-1">관전자</div>
+               <div class="flex items-center justify-center leading-none">${renderCustomEmoteHtml(msg.text)}</div>
+             </div>`
+          : `<div class="max-w-[220px] px-3.5 py-2 rounded-2xl border-2 border-sky-400 bg-sky-950/95 shadow-2xl">
+               <div class="text-[10px] font-black text-sky-300 mb-0.5">관전자</div>
+               <div class="text-xs font-bold text-sky-50 break-words leading-snug" ${colorStyle}>${safeText}</div>
+             </div>`;
+        layer.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 4200);
+        return;
+      }
+
+      if (G.players.length === 0) return;
 
       const seatIdx = resolveSenderSeat(msg);
       const boardEl = document.getElementById(`player-board-${seatIdx}`);
@@ -11317,7 +11440,7 @@
 
       const mePlayer = G.isSpectator ? null : G.players[G.mySeatIndex];
       const baseNick = Account.user?.username || document.getElementById('lobby-nickname')?.value.trim() || '관전자';
-      const sender = G.isSpectator ? `👁️ ${baseNick}` : (G.settings.superAnonymous ? '익명' : (mePlayer ? mePlayer.name : baseNick));
+      const sender = G.isSpectator ? '관전자' : (G.settings.superAnonymous ? '익명' : (mePlayer ? mePlayer.name : baseNick));
       const chatColor = getEquippedChatColorHex();
       const now = new Date();
       const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -11833,6 +11956,24 @@
       }
 
       if (Net.roomUnsub) { Net.roomUnsub(); Net.roomUnsub = null; }
+
+      if (!remoteDeleted && G.isSpectator && Net.online && Net.db && roomId) {
+        const specNick = G.spectatorNick || (document.getElementById('lobby-nickname')?.value || '').trim() || Account.user?.username || '관전자';
+        try {
+          const roomRef = doc(Net.db, APP_COL, roomId);
+          await runTransaction(Net.db, async (tx) => {
+            const snap = await tx.get(roomRef);
+            if (!snap.exists()) return;
+            const data = snap.data() || {};
+            const nextSpecs = Array.isArray(data.spectators) ? data.spectators.filter(s => s && s.clientId !== Net.clientId) : [];
+            tx.update(roomRef, {
+              spectators: nextSpecs,
+              spectatorNotice: { id: `sp_out_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, type: 'LEAVE', name: specNick, at: Date.now() }
+            });
+          });
+        } catch (e) {}
+      }
+      document.getElementById('hud-spectators-pill')?.classList.add('hidden');
 
       if (!remoteDeleted && !G.isSpectator && Net.online && Net.db && roomId && room) {
         const isInMatch = room.status === 'PLAYING' && G.players.length > 0;

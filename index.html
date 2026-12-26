@@ -356,8 +356,8 @@
     }
     @media (max-width: 768px) {
       .hand-card-item {
-        width: 90px;
-        height: 120px;
+        width: 96px;
+        height: 128px;
       }
       #left-camera-bar {
         width: auto;
@@ -830,9 +830,8 @@
         <!-- Right Controls (Icon-compact on Mobile, Labeled on PC) -->
       <div class="flex items-center gap-1 md:gap-1.5 flex-shrink-0">
         <button onclick="openMiniRulesModal()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-sky-200 text-xs font-bold rounded-lg border border-sky-600/70 whitespace-nowrap shadow-sm" title="빠른 룰 요약">룰</button>
-        <button onclick="openSettingsModal()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm" title="음량 및 카드 방식 설정">⚙️<span class="hidden md:inline"> 설정</span></button>
-        <button id="btn-mute" onclick="toggleMute()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm">🔊</button>
-        <button onclick="toggleLogDrawer()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm" title="대결 기록">📜<span class="hidden md:inline"> 기록</span></button>
+        <button onclick="openSettingsModal()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-100 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm" title="음량 및 카드 방식 설정">설정</button>
+        <button id="btn-mute" onclick="toggleMute()" class="px-2 md:px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-bold rounded-lg border border-amber-600/70 whitespace-nowrap shadow-sm">음량</button>
         <button onclick="openExitConfirm()" class="px-2 md:px-2.5 py-1 bg-red-900 hover:bg-red-800 text-red-50 text-[11px] md:text-xs font-bold rounded-lg border border-red-500/80 whitespace-nowrap shadow-sm">나가기</button>
       </div>
     </header>
@@ -881,7 +880,7 @@
       </div>
 
       <!-- Left-Top Vertical Camera & View Bar (PC: Always Open / Mobile: Collapsible) -->
-      <nav id="left-camera-bar" class="absolute top-2.5 left-2.5 z-[35] w-[92px] bg-stone-950/92 border border-amber-700/80 rounded-2xl p-1.5 shadow-2xl backdrop-blur-sm flex flex-col gap-1 max-h-[calc(100%-20px)] overflow-y-auto thin-scroll">
+      <nav id="left-camera-bar" class="absolute top-2.5 left-2.5 z-[35] w-[92px] bg-stone-950/95 border border-amber-700/80 rounded-2xl p-1.5 shadow-xl flex flex-col gap-1 max-h-[calc(100%-20px)] overflow-y-auto thin-scroll">
         <button id="btn-cam-bar-toggle" onclick="toggleCameraBar()" class="md:hidden w-full py-1 px-1.5 bg-amber-600/90 text-stone-950 text-[11px] font-black rounded-xl flex items-center justify-between gap-1">
           <span>🎥 화면</span>
           <span id="cam-bar-arrow">▾</span>
@@ -928,40 +927,22 @@
         </div>
       </div>
 
-      <!-- Battle Log Drawer (Bounded above bottom dock so it never blocks End Turn, Chat, or Hand Cards) -->
-      <aside id="log-drawer" class="log-drawer closed fixed right-2 bottom-[212px] md:bottom-[258px] w-80 max-w-[90vw] bg-stone-950/95 border-2 border-amber-700/90 rounded-2xl shadow-2xl z-[61] flex flex-col overflow-hidden" style="top: calc(env(safe-area-inset-top, 0px) + 60px);">
-        <div class="px-4 py-2.5 bg-amber-950/85 border-b border-amber-800/60 flex items-center justify-between flex-shrink-0">
-          <span class="text-xs font-black text-amber-300">📜 서부 대결 기록</span>
-          <button type="button" onclick="toggleLogDrawer()" class="px-3 py-1 bg-stone-800 hover:bg-stone-700 text-amber-200 rounded-lg text-xs font-black border border-amber-600/60">닫기 ✕</button>
-        </div>
-        <div id="log-list" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-1.5 text-xs text-stone-300 leading-relaxed"></div>
-        <div class="p-2 border-t border-stone-800 bg-stone-950/90 flex-shrink-0">
-          <button type="button" onclick="toggleLogDrawer()" class="w-full py-2 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black rounded-xl text-xs">기록 닫기</button>
-        </div>
-      </aside>
-
-      <!-- Mobile Live 1-Line Battle Log Ticker (Placed below Camera Bar toggle so they never overlap) -->
-      <button id="mobile-live-log" type="button" onclick="toggleLogDrawer()"
-        class="hidden md:hidden absolute top-12 left-2 z-[22] max-w-[66vw] px-2.5 py-1 bg-stone-950/90 border border-amber-700/75 rounded-xl text-[10px] font-bold text-amber-100 truncate shadow-lg text-left">
-        대결 기록
-      </button>
-
       <!-- Speech Bubbles Overlay Layer (On-Screen & Off-Screen Edge Indicators) -->
       <div id="speech-bubble-layer" class="absolute inset-0 pointer-events-none z-[45] overflow-hidden"></div>
 
       <!-- Compact Chat & Emoticon Bar (Bottom-Right to balance Left Camera Bar) -->
       <div id="dock-chat-widget" class="absolute bottom-2 right-3 z-[35] flex flex-col items-end gap-1.5 max-w-[calc(100vw-24px)]">
         <!-- Expandable Chat History Popup -->
-        <div id="chat-history-popup" class="hidden w-72 sm:w-80 h-52 bg-stone-950/95 border-2 border-emerald-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden backdrop-blur-sm">
+        <div id="chat-history-popup" class="hidden w-72 sm:w-80 h-52 bg-stone-950/98 border-2 border-emerald-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
           <div class="px-3 py-1.5 bg-emerald-950/80 border-b border-emerald-800/60 flex items-center justify-between">
-            <span class="text-[11px] font-black text-emerald-300">💬 살롱 채팅 기록</span>
-            <button onclick="toggleChatHistory()" class="text-stone-400 hover:text-emerald-200 text-xs font-bold">✕</button>
+            <span class="text-[11px] font-black text-emerald-300">살롱 채팅</span>
+            <button onclick="toggleChatHistory()" class="text-stone-400 hover:text-emerald-200 text-xs font-bold">X</button>
           </div>
           <div id="chat-messages" class="flex-1 overflow-y-auto thin-scroll p-2.5 space-y-1.5 text-xs text-stone-200"></div>
         </div>
 
         <!-- Emoticon Picker Popover -->
-        <div id="emote-picker-popup" class="hidden self-end bg-stone-950/95 border-2 border-amber-500/80 rounded-2xl p-2 shadow-2xl grid grid-cols-6 gap-1 backdrop-blur-sm">
+        <div id="emote-picker-popup" class="hidden self-end bg-stone-950/98 border-2 border-amber-500/80 rounded-2xl p-2 shadow-2xl grid grid-cols-6 gap-1">
           <button onclick="sendEmote('🤠')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">🤠</button>
           <button onclick="sendEmote('🔫')" class="w-9 h-9 text-xl hover:bg-amber-500/20 rounded-xl transition active:scale-90">🔫</button>
           <button onclick="sendEmote('SVG:sheriff')" class="w-9 h-9 p-1 hover:bg-amber-500/20 rounded-xl transition active:scale-90 flex items-center justify-center" title="보안관 별"><svg viewBox="0 0 36 36" class="w-7 h-7"><polygon points="18,3 22,12 32,13 24.5,20 26.5,30 18,25 9.5,30 11.5,20 4,13 14,12" fill="#facc15" stroke="#78350f" stroke-width="2"/><circle cx="18" cy="17" r="3" fill="#fef08a"/></svg></button>
@@ -1012,6 +993,8 @@
         <span id="pill-card-name" class="text-xs font-black text-amber-200 max-w-[110px] truncate">카드</span>
         <button id="pill-btn-view" onclick="inspectSelectedHandCard()" class="px-3 py-1 bg-stone-800 hover:bg-stone-700 border border-amber-500/70 text-amber-100 text-xs font-black rounded-full transition">카드 보기</button>
         <button id="pill-btn-play" onclick="playSelectedHandCard()" class="px-3.5 py-1 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-black rounded-full transition">사용하기</button>
+        <button id="pill-btn-sniper" onclick="playSniperDoubleBang()" class="hidden px-3 py-1 bg-red-600 hover:bg-red-500 text-white text-xs font-black rounded-full transition">저격수(2장)</button>
+        <button id="pill-btn-ricochet" onclick="playRicochetEquipShot()" class="hidden px-3 py-1 bg-orange-500 hover:bg-orange-400 text-stone-950 text-xs font-black rounded-full transition">튕겨내기</button>
         <button id="pill-btn-gift" onclick="giftSelectedHandCard()" class="hidden px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs font-black rounded-full transition">팀원 선물</button>
         <button onclick="clearSelectedHandCard()" class="text-stone-400 hover:text-white text-xs font-bold px-1">X</button>
       </div>
@@ -1025,6 +1008,17 @@
         <div id="char-ability-list" class="space-y-2 max-h-56 overflow-y-auto thin-scroll"></div>
       </div>
 
+      <!-- Floating Selection / Discard Bar (Above Dock so it NEVER pushes or covers hand cards!) -->
+      <div id="selection-action-bar" class="hidden absolute -top-14 left-1/2 -translate-x-1/2 z-[66] bg-stone-950/98 border-2 border-red-500 px-3 py-1.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap max-w-[96vw]">
+        <span id="discard-mode-hint" class="text-xs font-black text-red-200 truncate">버릴 카드를 선택하세요</span>
+        <button id="btn-confirm-selection" onclick="confirmSelectionMode()" class="px-3.5 py-1 bg-red-600 hover:bg-red-500 text-white text-xs font-black rounded-full shadow transition">
+          선택 완료
+        </button>
+        <button id="btn-cancel-selection" onclick="cancelSelectionMode()" class="px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold rounded-full transition">
+          취소
+        </button>
+      </div>
+
       <!-- Top Control Strip inside Dock -->
       <div class="flex items-center justify-between gap-1.5 md:gap-2">
         <div class="flex items-center gap-1.5 md:gap-2 min-w-0">
@@ -1035,18 +1029,9 @@
             <span>능력 사용</span>
             <span id="char-ability-badge" class="hidden px-1.5 py-0.2 bg-amber-400 text-stone-950 rounded-full text-[10px] font-black leading-tight">1</span>
           </button>
-          <span id="discard-mode-hint" class="hidden px-3 py-1 bg-red-900/90 border border-red-500 text-red-100 text-xs font-black rounded-full animate-pulse">
-            버릴 카드를 선택하세요
-          </span>
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="btn-confirm-selection" onclick="confirmSelectionMode()" class="hidden px-4 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-black rounded-xl shadow-lg">
-            선택 완료
-          </button>
-          <button id="btn-cancel-selection" onclick="cancelSelectionMode()" class="hidden px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold rounded-xl">
-            취소
-          </button>
           <button id="btn-end-turn" onclick="handleEndTurnClick()"
             class="px-5 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-stone-950 font-black text-sm rounded-xl shadow-lg transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap">
             턴 종료
@@ -1273,6 +1258,42 @@
             class="flex-1 bg-stone-950 border border-stone-700 rounded-lg px-3 py-1.5 text-xs text-amber-100 focus:outline-none focus:border-cyan-400" />
           <button type="button" onclick="submitAugmentModePassword()" class="px-3.5 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-stone-950 font-black rounded-lg text-xs">확인</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clash-Style Interactive Card Simulation Preview Modal -->
+  <div id="modal-card-demo" class="hidden fixed inset-0 z-[82] bg-black/90 flex items-center justify-center p-4">
+    <div class="bg-stone-950 border-2 border-amber-500 rounded-2xl p-5 max-w-md w-full shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-2">
+        <div>
+          <h3 id="demo-card-title" class="text-base font-black text-amber-300">카드 작동 예시</h3>
+          <p id="demo-card-sub" class="text-[11px] text-stone-300 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeCardDemoModal()" class="px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold rounded-lg">닫기</button>
+      </div>
+      <!-- Mini Duel Arena -->
+      <div id="demo-arena" class="relative h-48 rounded-2xl bg-gradient-to-b from-[#1a432d] to-[#0f291c] border-2 border-amber-700/70 overflow-hidden p-3 flex items-center justify-between">
+        <div id="demo-actor-box" class="w-28 bg-stone-950/90 border border-emerald-500/80 rounded-xl p-2 text-center z-10">
+          <div class="text-[11px] font-black text-emerald-300">나</div>
+          <div id="demo-actor-hp" class="text-xs font-black text-amber-200 mt-1">HP 3 / 4</div>
+          <div id="demo-actor-hand" class="text-[10px] text-stone-300 mt-0.5">손패 3장</div>
+          <div id="demo-actor-eq" class="text-[10px] text-sky-300 font-bold mt-0.5 truncate"></div>
+        </div>
+        <div id="demo-fx-stage" class="absolute inset-0 pointer-events-none flex items-center justify-center z-20"></div>
+        <div id="demo-target-box" class="w-28 bg-stone-950/90 border border-red-500/80 rounded-xl p-2 text-center z-10">
+          <div class="text-[11px] font-black text-red-300">상대</div>
+          <div id="demo-target-hp" class="text-xs font-black text-amber-200 mt-1">HP 4 / 4</div>
+          <div id="demo-target-hand" class="text-[10px] text-stone-300 mt-0.5">손패 3장</div>
+          <div id="demo-target-eq" class="text-[10px] text-amber-300 font-bold mt-0.5 truncate"></div>
+        </div>
+      </div>
+      <div id="demo-caption" class="bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs font-bold text-amber-100 text-center min-h-[40px] flex items-center justify-center">
+        시뮬레이션 준비 중...
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="replayCardDemo()" class="flex-1 py-2 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black rounded-xl text-xs">다시 재생</button>
+        <button type="button" onclick="closeCardDemoModal()" class="flex-1 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold rounded-xl text-xs">닫기</button>
       </div>
     </div>
   </div>
@@ -1745,14 +1766,7 @@
       <h2 id="gameover-title" class="text-2xl sm:text-3xl font-black text-amber-400 mb-1">대결 종료!</h2>
       <p id="gameover-desc" class="text-xs sm:text-sm text-stone-300 mb-3"></p>
       <div id="gameover-awards" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-1.5 mb-3 text-[11px]"></div>
-      <div id="gameover-roster" class="bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5 mb-3 space-y-2 text-xs text-left overflow-y-auto thin-scroll max-h-52"></div>
-      <div class="mb-4 text-left">
-        <button onclick="document.getElementById('gameover-log-box').classList.toggle('hidden')" class="w-full py-2 px-3 bg-stone-900 hover:bg-stone-800 border border-amber-800/70 rounded-xl text-xs font-bold text-amber-300 flex items-center justify-between">
-          <span>대결 기록</span>
-          <span>▾</span>
-        </button>
-        <div id="gameover-log-box" class="hidden mt-2 bg-stone-900/90 border border-stone-800 rounded-xl p-3 max-h-40 overflow-y-auto thin-scroll space-y-1 text-[11px] text-stone-300"></div>
-      </div>
+      <div id="gameover-roster" class="bg-stone-900/90 border border-stone-800 rounded-2xl p-3.5 mb-4 space-y-2 text-xs text-left overflow-y-auto thin-scroll max-h-60"></div>
       <div class="flex flex-col sm:flex-row gap-2">
         <button id="btn-rematch-waiting" onclick="returnToWaitingRoomForRematch()" class="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-black rounded-xl text-sm shadow-xl transition">
           다시하기
@@ -2222,6 +2236,12 @@
     function subscribeRoomList() {
       if (!Net.db) return;
       onSnapshot(collection(Net.db, APP_COL), (snap) => {
+        // Optimization: skip heavy lobby list processing & DOM rendering while actively in-game
+        const lobbyEl = document.getElementById('screen-lobby');
+        const gameEl = document.getElementById('screen-game');
+        if (lobbyEl && lobbyEl.classList.contains('hidden') && gameEl && !gameEl.classList.contains('hidden')) {
+          return;
+        }
         const list = [];
         snap.forEach(d => {
           if (d.id.startsWith('acc_') || d.id.startsWith('acc2_') || d.id.startsWith('mh_') || d.id.startsWith('fchat_') || d.id.startsWith('freq_')) return;
@@ -2346,7 +2366,6 @@
           shopDisplay: G.shopDisplay,
           goldPool: G.goldPool ?? 30,
           luzenaDiscountUsed: !!G.luzenaDiscountUsed,
-          battleLogs: G.battleLogs.slice(-80),
           eliminationOrder: G.eliminationOrder,
           roundNumber: G.roundNumber,
           generalStore: G.generalStore || null
@@ -2391,6 +2410,7 @@
         const p = evt.payload || {};
         if (evt.type === 'TURN_BANNER') await FX.playTurnBanner(p.text || '', !!p.isFast);
         else if (evt.type === 'ELIM_SLASH') await FX.playEliminationSlash(p.victim, p.bountyTag || '');
+        else if (evt.type === 'ACTION_BANNER') FX.playActionBanner(p.title || '', p.subtitle || '', p.card || null, true);
         else if (evt.type === 'BANG_HIT') await FX.playBangHit(p.card, p.attackerIdx, p.targetIdx, !!p.isGatling);
         else if (evt.type === 'BANG_BLOCKED') await FX.playBangBlocked(p.card, p.attackerIdx, p.targetIdx);
         else if (evt.type === 'BEER') await FX.playBeer(p.card, p.playerIdx);
@@ -3048,17 +3068,23 @@
       return { slug: 'revolver', color: '%231e40af' };
     }
 
+    const _CARD_ART_CACHE = new Map();
     function renderCardArt(card, sizeCls = 'w-10 h-10') {
       if (!card) return '';
+      const cacheKey = `${card.code || ''}|${card.name || ''}|${sizeCls}`;
+      const cached = _CARD_ART_CACHE.get(cacheKey);
+      if (cached !== undefined) return cached;
       const spec = card.code === 'WEAPON'
         ? getWeaponArtSpec(card)
         : (CARD_ART_MAP[card.code] || (card.name === '뱅!' ? CARD_ART_MAP.BANG : null));
-      const fallback = card.icon || '🃏';
+      const fallback = card.icon || '카드';
       const hueHash = Array.from(String(card.code || '') + String(card.name || '')).reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 0);
       const bgStyle = `background:radial-gradient(circle, hsla(${hueHash},70%,55%,0.22) 0%, transparent 72%); border-radius:9999px;`;
-      if (!spec) return `<span style="${bgStyle}" class="inline-flex items-center justify-center p-1 leading-none">${fallback}</span>`;
-      const url = `https://api.iconify.design/game-icons/${spec.slug}.svg?color=${spec.color}`;
-      return `<div style="${bgStyle}" class="inline-flex items-center justify-center p-0.5"><img src="${url}" alt="${escapeHtml(card.name || '')}" loading="lazy" class="${sizeCls} mx-auto object-contain drop-shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${fallback}</span></div>`;
+      const html = !spec
+        ? `<span style="${bgStyle}" class="inline-flex items-center justify-center p-1 leading-none text-xs font-black">${fallback}</span>`
+        : `<div style="${bgStyle}" class="inline-flex items-center justify-center p-0.5"><img src="https://api.iconify.design/game-icons/${spec.slug}.svg?color=${spec.color}" alt="${escapeHtml(card.name || '')}" loading="lazy" class="${sizeCls} mx-auto object-contain drop-shadow-sm select-none pointer-events-none" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none" class="leading-none">${fallback}</span></div>`;
+      _CARD_ART_CACHE.set(cacheKey, html);
+      return html;
     }
 
     function renderRoleArt(role, sizeCls = 'w-10 h-10') {
@@ -3209,11 +3235,17 @@
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
+    const _CHAR_ART_CACHE = new Map();
     function renderCharArt(charObj, sizeCls = 'w-9 h-9') {
       if (!charObj) return '';
       const isLegend = !!charObj.isLegendCard || String(charObj.id || '').startsWith('LEG_');
+      const cacheKey = `${charObj.id || ''}|${isLegend ? 1 : 0}|${sizeCls}`;
+      const cached = _CHAR_ART_CACHE.get(cacheKey);
+      if (cached !== undefined) return cached;
       const lBadge = isLegend ? '<span class="absolute -top-1 -left-1 px-1 rounded bg-yellow-400 text-stone-950 font-black text-[9px] leading-tight shadow border border-amber-700 z-10">L</span>' : '';
-      return `<div class="relative inline-block ${sizeCls} ${isLegend ? 'legend-gold-border rounded-md' : 'rounded-md border border-amber-900/60'} shadow-sm overflow-visible">${buildOfficialBangPortraitSvg(charObj)}${lBadge}</div>`;
+      const html = `<div class="relative inline-block ${sizeCls} ${isLegend ? 'legend-gold-border rounded-md' : 'rounded-md border border-amber-900/60'} shadow-sm overflow-visible">${buildOfficialBangPortraitSvg(charObj)}${lBadge}</div>`;
+      _CHAR_ART_CACHE.set(cacheKey, html);
+      return html;
     }
 
     function renderPlayerCharArt(player, sizeCls = 'w-8 h-8') {
@@ -3377,7 +3409,7 @@
           { code: 'WEAPON',      name: '산탄총',     type: 'blue', range: 1, shotgun: true, icon: '🔫', desc: '사거리 1입니다. 뱅!이 명중할 때마다 대상의 카드 1장을 버리게 합니다.', sr: '♠K' },
           { code: 'WEAPON',      name: '레마트',     type: 'blue', range: 1, lemat: true, icon: '🔫', desc: '사거리 1입니다. 당신의 차례에 다른 카드를 뱅!으로 사용할 수 있습니다.', sr: '♦4' },
           { code: 'RATTLESNAKE', name: '방울뱀',     type: 'blue', icon: '🐍', desc: '대상 앞에 놓습니다. 차례 시작 시 펼치기에서 ♠가 나오면 생명력을 1 잃습니다.', sr: '♥7' },
-          { code: 'BOUNTY',      name: '현상금',     type: 'blue', icon: '💰', desc: '대상 앞에 놓습니다. 이 대상이 뱅!에 명중하면 공격자가 카드 1장을 뽑습니다.', sr: '♣7' }
+          { code: 'BOUNTY',      name: '포상금',     type: 'blue', icon: '💰', desc: '대상 앞에 놓습니다. 이 대상이 뱅!에 명중하면 공격자가 카드 1장을 뽑습니다.', sr: '♣7' }
         );
       }
 
@@ -5163,6 +5195,7 @@
       G.isAdvancingTurn = false;
       G._seatCache = {};
       G.bangsPlayedThisTurn = 0;
+      G.cardsPlayedThisTurn = 0;
       G.isBusy = false;
       G.cameraMode = 'auto';
       G.focusPlayerIndex = 0;
@@ -5174,7 +5207,6 @@
       G.selectionMode = null;
       G.selectedCardIds.clear();
       G.glowHandCardIds.clear();
-      document.getElementById('log-list').innerHTML = '';
 
       const soloFallbackPool = shuffleArray(getCharacterPool(G.settings.expansions, G.settings.excludeBaseChars, 0, G.settings.excludedCharIds));
       const soloAssignedIds = new Set();
@@ -5275,6 +5307,7 @@
       G.isAdvancingTurn = false;
       G._seatCache = {};
       G.bangsPlayedThisTurn = 0;
+      G.cardsPlayedThisTurn = 0;
       G.isBusy = false;
 
       const charPool = getCharacterPool(G.settings.expansions, false, 0, []);
@@ -5803,13 +5836,20 @@
       } else if (slotType === 'front') {
         const fronts = p.equipment.filter(e => e.code !== 'WEAPON');
         if (fronts.length === 0) { showToast(`${p.name} 앞에 놓인 특수 카드가 없습니다.`); return; }
-        openCardZoomModal(`🛡️ ${p.name} — 전면 특수 카드 (${fronts.length}장)`, fronts.map(c => {
-          const tCls = c.type === 'green' ? 'card-green' : 'card-blue';
-          return `<div class="bang-card ${tCls} w-44 h-60"><div class="bang-card-inner p-2.5 items-center justify-between text-center">
+        openCardZoomModal(`${p.name} — 전면 특수 카드 (${fronts.length}장)`, fronts.map(c => {
+          const tCls = c.type === 'green' ? 'card-green' : (c.isBlackEquip ? 'card-black' : (c.type === 'orange' ? 'card-orange' : 'card-blue'));
+          const isGreen = c.type === 'green';
+          const canActivateGreen = isGreen && c.ready && seatIdx === G.mySeatIndex && !G.isSpectator && G.turnIndex === G.mySeatIndex && !G.isBusy && !isGreenDefenseCard(c.code);
+          const actionFooter = canActivateGreen
+            ? `<button type="button" onclick="closeCardZoomModal(); onClickGreenEquip('${c.id}')" class="w-full py-1.5 mt-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-lg shadow transition">사용하기</button>`
+            : (isGreen && !c.ready
+                ? `<div class="text-[10px] font-bold text-amber-900 bg-amber-200/80 rounded px-2 py-0.5">다음 턴 발동 가능</div>`
+                : `<div class="text-xs font-black text-stone-800">${c.suit || ''}${c.rank || ''}</div>`);
+          return `<div class="bang-card ${tCls} w-48 min-h-[256px]"><div class="bang-card-inner p-2.5 items-center justify-between text-center gap-1.5">
             <div class="text-sm font-black text-stone-950">${c.name}</div>
             <div>${renderCardArt(c, 'w-16 h-16')}</div>
-            <div class="text-xs text-stone-800 bg-white/60 p-1.5 rounded-lg leading-snug">${c.desc}</div>
-            <div class="text-xs font-black text-stone-700">${c.suit || ''}${c.rank || ''}</div>
+            <div class="text-xs text-stone-900 bg-white/75 p-2 rounded-lg leading-snug">${c.desc}</div>
+            ${actionFooter}
           </div></div>`;
         }).join(''));
       }
@@ -5872,12 +5912,12 @@
         const turnTag = document.getElementById(`p-turn-tag-${idx}`);
         if (turnTag) turnTag.classList.toggle('hidden', !isActiveTurn);
 
-        // Under-Board Moving Brass Bullet Card
+        // Under-Board Moving Brass Bullet Card (capped height so HP 5+ never covers character name)
         const maxBullets = Math.max(5, p.maxHp);
         const clampedHp = Math.max(0, Math.min(maxBullets, p.hp));
         const bulletCard = document.getElementById(`p-bullet-card-${idx}`);
         if (bulletCard) {
-          const slideY = clampedHp === 0 ? 0 : -(clampedHp * 18 + 2);
+          const slideY = clampedHp === 0 ? 0 : -Math.min(68, clampedHp * 13 + 2);
           bulletCard.style.transform = `translateY(${slideY}px)`;
         }
 
@@ -5929,13 +5969,13 @@
           <div class="bang-card card-char w-full h-full">
             <div class="bang-card-inner justify-between p-1">
               <div class="flex items-center justify-between gap-0.5">
-                <span class="text-[8.5px] font-black leading-none truncate" title="${getCharDisplayName(p)}">${getCharDisplayName(p)}</span>
-                <span class="text-[8px] font-black text-amber-700 flex-shrink-0">${p.maxHp}🔫</span>
+                <span class="text-[10px] font-black text-stone-950 leading-none truncate" title="${getCharDisplayName(p)}">${getCharDisplayName(p)}</span>
+                <span class="text-[9.5px] font-black text-amber-950 flex-shrink-0">HP ${p.maxHp}</span>
               </div>
               <div class="flex items-center justify-center my-0.5">${renderPlayerCharArt(p, 'w-9 h-9')}</div>
               ${showReady
-                ? `<div class="text-[7px] font-black text-emerald-950 bg-emerald-300/95 rounded px-1 py-0.5 text-center truncate" title="${getCharDisplayDesc(p)}">${readyMsg}</div>`
-                : `<div class="text-[7.5px] leading-tight text-stone-800 line-clamp-3 text-center card-desc-text" title="${showAbility ? getCharDisplayDesc(p) : '능력 미공개'}">${showAbility ? getCharDisplayDesc(p) : '🔒 능력 미공개'}</div>`}
+                ? `<div class="text-[9px] font-black text-emerald-950 bg-emerald-300 rounded px-1 py-0.5 text-center truncate" title="${getCharDisplayDesc(p)}">${readyMsg}</div>`
+                : `<div class="text-[9px] leading-tight text-stone-950 line-clamp-2 text-center card-desc-text" title="${showAbility ? getCharDisplayDesc(p) : '능력 미공개'}">${showAbility ? getCharDisplayDesc(p) : '능력 미공개'}</div>`}
             </div>
           </div>`;
 
@@ -5946,9 +5986,9 @@
           weaponSlot.innerHTML = `
             <div class="bang-card card-blue w-full h-full">
               <div class="bang-card-inner items-center justify-between text-center py-1">
-                <div class="text-[9px] font-black text-blue-950 truncate w-full">${weapon.name}</div>
+                <div class="text-[10px] font-black text-blue-950 truncate w-full">${weapon.name}</div>
                 <div class="flex items-center justify-center">${renderCardArt(weapon, 'w-9 h-9')}</div>
-                <div class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[8px] font-black">사거리 ${weapon.range}</div>
+                <div class="px-1.5 py-0.5 rounded-full bg-blue-700 text-white text-[9.5px] font-black">사거리 ${weapon.range}</div>
               </div>
             </div>`;
         } else {
@@ -5976,12 +6016,15 @@
                     ? 'text-white bg-red-600 animate-pulse'
                     : (isGreen
                         ? (canActivateGreen
-                            ? 'text-emerald-950 bg-emerald-300 green-ready-chip'
-                            : 'text-emerald-950 bg-emerald-200/80')
-                        : 'text-blue-950 bg-blue-200/80');
-                  const clickAttr = canActivateGreen ? `onclick="onClickGreenEquip('${eq.id}')"` : '';
-                  const tag = isGreen ? (eq.ready ? '⚡' : '⏳') : '';
-                  return `<div ${clickAttr} title="${eq.desc}" class="text-[8.5px] font-black ${chipCls} rounded px-1 py-0.5 truncate">${tag}${eq.icon} ${eq.name}</div>`;
+                            ? 'text-emerald-950 bg-emerald-300 border border-emerald-700 green-ready-chip'
+                            : 'text-emerald-950 bg-emerald-200/90 border border-emerald-600/60')
+                        : (eq.isBlackEquip
+                            ? 'text-amber-100 bg-stone-900 border border-amber-500/70'
+                            : (eq.type === 'orange'
+                                ? 'text-orange-950 bg-orange-300 border border-orange-700/70'
+                                : 'text-blue-950 bg-blue-200/95 border border-blue-600/60')));
+                  const tag = isGreen ? (eq.ready ? '[사용] ' : '[대기] ') : '';
+                  return `<div title="${eq.desc}" class="text-[10px] font-black ${chipCls} rounded px-1.5 py-0.5 truncate leading-tight">${tag}${eq.name}</div>`;
                 }).join('')}
               </div>
             </div>`;
@@ -6345,6 +6388,18 @@
         || (hasLemat && ['MISSED', 'DODGE', 'BACKFIRE', 'ESCAPE'].includes(card.code))
         || isBlackFlowerBonus;
       if (['MISSED', 'DODGE', 'BACKFIRE', 'ESCAPE'].includes(card.code) && !isEffectiveBang) return false;
+      if (isEffectiveBang && G.activeEvent?.id === 'SERMON') {
+        if (player.id === G.mySeatIndex) showToast('[설교] 이번 라운드에는 자기 차례에 뱅!을 사용할 수 없습니다.');
+        return;
+      }
+      if (card.code === 'BEER' && G.activeEvent?.id === 'REVEREND') {
+        if (player.id === G.mySeatIndex) showToast('[목사] 이번 라운드에는 맥주를 사용할 수 없습니다.');
+        return;
+      }
+      if ((isSelfEquipCard(card) || ['JAIL', 'RATTLESNAKE', 'BOUNTY'].includes(card.code) || card.type === 'orange') && G.activeEvent?.id === 'JUDGE') {
+        if (player.id === G.mySeatIndex) showToast('[판사] 이번 라운드에는 플레이어 앞에 카드를 내려놓을 수 없습니다.');
+        return;
+      }
       if (isEffectiveBang) {
         let baseLimit = (G.activeEvent?.id === 'SHOOTOUT' || G.activeWwsEvent?.id === 'WWS_SHOWDOWN') ? 2 : 1;
         if (player.equipment.some(e => e.code === 'GR_BELT')) baseLimit += 1;
@@ -6432,7 +6487,6 @@
       if (!drawer) return;
       const willOpen = drawer.classList.contains('hidden');
       if (willOpen) {
-        document.getElementById('log-drawer')?.classList.add('closed');
         document.getElementById('emote-picker-popup')?.classList.add('hidden');
         renderActiveAbilityDrawer();
         drawer.classList.remove('hidden');
@@ -6515,20 +6569,24 @@
       }
 
       const inSel = G.selectionMode === 'discard' || G.selectionMode === 'sid' || G.selectionMode === 'doc';
-      document.getElementById('discard-mode-hint').classList.toggle('hidden', !inSel);
-      document.getElementById('btn-confirm-selection').classList.toggle('hidden', !inSel);
-      document.getElementById('btn-cancel-selection').classList.toggle('hidden', !inSel);
+      document.getElementById('selection-action-bar')?.classList.toggle('hidden', !inSel);
+      if (isMobileLayout()) {
+        document.getElementById('hud-status-group')?.classList.toggle('hidden', !!inSel);
+      } else {
+        document.getElementById('hud-status-group')?.classList.remove('hidden');
+      }
       if (G.selectionMode === 'discard') {
         const need = Math.max(0, me.hand.length - getHandEndTurnLimit(me));
-        document.getElementById('discard-mode-hint').innerText = `🗑️ 초과분 ${need}장을 버리세요 (${G.selectedCardIds.size}/${need})`;
+        document.getElementById('discard-mode-hint').innerText = `초과분 ${need}장 버리기 (${G.selectedCardIds.size}/${need})`;
       } else if (G.selectionMode === 'sid') {
-        document.getElementById('discard-mode-hint').innerText = `💉 시드 케첨: 버릴 카드 2장 선택 (${G.selectedCardIds.size}/2)`;
+        document.getElementById('discard-mode-hint').innerText = `시드 케첨: 버릴 카드 2장 (${G.selectedCardIds.size}/2)`;
       } else if (G.selectionMode === 'doc') {
-        document.getElementById('discard-mode-hint').innerText = `🩺 닥 할리데이: 무료 뱅!용 버릴 카드 2장 선택 (${G.selectedCardIds.size}/2)`;
+        document.getElementById('discard-mode-hint').innerText = `독 할리데이: 무료 뱅! 2장 버리기 (${G.selectedCardIds.size}/2)`;
       }
 
       const endBtn = document.getElementById('btn-end-turn');
       endBtn.disabled = !isMyTurn || !!G.selectionMode;
+      endBtn.classList.toggle('hidden', !!inSel);
 
       const pill = document.getElementById('card-action-pill');
       const selCard = me.hand.find(c => c.id === G.selectedHandCardId);
@@ -6545,6 +6603,10 @@
         );
         const canGift = G.settings.allowTeamGift && !me.hasGiftedCard && hasAliveTeammate;
         document.getElementById('pill-btn-gift')?.classList.toggle('hidden', !canGift);
+        const canSniper = G.activeEvent?.id === 'SNIPER' && selCard.code === 'BANG' && me.hand.filter(c => c.code === 'BANG').length >= 2;
+        const canRicochet = G.activeEvent?.id === 'RICOCHET' && selCard.code === 'BANG' && G.players.some(op => op.isAlive && op.id !== me.id && op.equipment.length > 0);
+        document.getElementById('pill-btn-sniper')?.classList.toggle('hidden', !canSniper);
+        document.getElementById('pill-btn-ricochet')?.classList.toggle('hidden', !canRicochet);
         pill.classList.remove('hidden');
       }
 
@@ -6770,6 +6832,71 @@
     }
 
     function clearSelectedHandCard() { G.selectedHandCardId = null; renderHand(); }
+    async function playSniperDoubleBang() {
+      const me = G.players[G.mySeatIndex];
+      if (!me || G.turnIndex !== G.mySeatIndex || G.isBusy || G.activeEvent?.id !== 'SNIPER') return;
+      const bangs = me.hand.filter(c => c.code === 'BANG');
+      if (bangs.length < 2) { showToast('저격수 발사에는 뱅! 카드 2장이 필요합니다.'); return; }
+      const primary = me.hand.find(c => c.id === G.selectedHandCardId && c.code === 'BANG') || bangs[0];
+      const second = bangs.find(c => c.id !== primary.id);
+      if (!primary || !second) return;
+      const target = await selectTargetPlayer(me, primary, true);
+      if (!target) return;
+      clearSelectedHandCard();
+      G.isBusy = true;
+      me.hand = me.hand.filter(c => c.id !== primary.id && c.id !== second.id);
+      G.discardPile.push(primary, second);
+      G.bangsPlayedThisTurn = (G.bangsPlayedThisTurn || 0) + 1;
+      G.cardsPlayedThisTurn = (G.cardsPlayedThisTurn || 0) + 2;
+      FX.playActionBanner('저격수 (뱅! 2장 묶음)', `${me.name} -> ${target.name} (빗나감! 2장 필요)`, primary);
+      await FX.flyCard(primary, me.id, target.id, 300);
+      SFX.playGunshot();
+      const defended = await resolveDefense(me, target, 'MISSED', 2, true, primary);
+      if (!defended) {
+        applyDamage(target, 1, me, primary);
+      }
+      G.isBusy = false;
+      checkSuzyLafayette(me);
+      syncAllBoards(); renderHand(); broadcastGameState(true);
+    }
+
+    async function playRicochetEquipShot() {
+      const me = G.players[G.mySeatIndex];
+      if (!me || G.turnIndex !== G.mySeatIndex || G.isBusy || G.activeEvent?.id !== 'RICOCHET') return;
+      const bang = me.hand.find(c => c.id === G.selectedHandCardId && c.code === 'BANG');
+      if (!bang) return;
+      const eqOpts = [];
+      G.players.forEach(op => {
+        if (op.isAlive && op.id !== me.id) {
+          op.equipment.forEach((eq, idx) => eqOpts.push({ label: `${op.name} — [${eq.name}]`, value: { target: op, eqIdx: idx, eq } }));
+        }
+      });
+      if (eqOpts.length === 0) { showToast('공격할 수 있는 상대 앞 장비가 없습니다.'); return; }
+      const pick = await openChoiceModal('튕겨내기 — 공격할 장비 선택', '뱅!을 쏠 상대 앞 카드를 선택하세요. 빗나감!을 내지 못하면 파괴됩니다.', eqOpts);
+      if (!pick) return;
+      clearSelectedHandCard();
+      G.isBusy = true;
+      me.hand = me.hand.filter(c => c.id !== bang.id);
+      G.discardPile.push(bang);
+      G.cardsPlayedThisTurn = (G.cardsPlayedThisTurn || 0) + 1;
+      await FX.flyCard(bang, me.id, pick.target.id, 280);
+      SFX.playGunshot();
+      const defended = await resolveDefense(me, pick.target, 'MISSED', 1, false, bang);
+      if (!defended) {
+        const curIdx = pick.target.equipment.findIndex(e => e.id === pick.eq.id);
+        if (curIdx >= 0) {
+          const destroyed = pick.target.equipment.splice(curIdx, 1)[0];
+          G.discardPile.push(destroyed);
+          FX.playActionBanner('튕겨내기 명중', `${me.name}이(가) ${pick.target.name}의 [${destroyed.name}]을(를) 파괴했습니다`, destroyed);
+        }
+      } else {
+        FX.playActionBanner('튕겨내기 방어', `${pick.target.name}이(가) 빗나감!으로 [${pick.eq.name}]을(를) 지켰습니다`, pick.eq);
+      }
+      G.isBusy = false;
+      checkSuzyLafayette(me);
+      syncAllBoards(); renderHand(); broadcastGameState(true);
+    }
+
     function playSelectedHandCard() {
       const me = G.players[G.mySeatIndex];
       const card = me?.hand.find(c => c.id === G.selectedHandCardId);
@@ -7047,6 +7174,7 @@
        9. RULES: DISTANCE, RANGE, CARD PLAY, TARGETING & CHARACTERS
        =================================================================== */
     function isEquipmentNegatedByBelleStar(owner) {
+      if (G.activeEvent?.id === 'LASSO') return true;
       const activeP = G.players[G.turnIndex];
       return !!(activeP && activeP.isAlive && hasChar(activeP, 'BELLE_STAR') && activeP.id !== owner.id);
     }
@@ -7083,15 +7211,15 @@
       if (hasChar(attacker, 'ROSE_DOOLAN')) dist -= 1;
       if (G.activeWwsEvent?.id === 'WWS_SACAGAWEYA') dist -= 1;
       if (!isEquipmentNegatedByBelleStar(attacker)) {
-        const scopes = attacker.equipment.filter(e => e.code === 'SCOPE' || e.code === 'BINOCULARS' || e.code === 'GR_SHOTGUN_A').length;
+        const scopes = attacker.equipment.filter(e => e.code === 'SCOPE' || e.code === 'BINOCULARS' || e.code === 'APPALOOSA').length;
         dist -= scopes;
       }
       if (hasChar(defender, 'PAUL_REGRET') || hasChar(defender, 'LEG_PAUL_REGRET')) dist += 1;
       if (hasChar(defender, 'SERGENT')) dist += Math.min(2, defender.equipment.filter(e => e.isTrainCar).length);
-      if (attacker.equipment.some(e => e.code === 'CAR_OBSERVATION')) dist -= 1;
-      if (defender.equipment.some(e => e.code === 'CAR_OBSERVATION')) dist += 1;
+      if (!isEquipmentNegatedByBelleStar(attacker) && attacker.equipment.some(e => e.code === 'CAR_OBSERVATION')) dist -= 1;
+      if (!isEquipmentNegatedByBelleStar(defender) && defender.equipment.some(e => e.code === 'CAR_OBSERVATION')) dist += 1;
       if (!isEquipmentNegatedByBelleStar(defender)) {
-        const mustangs = defender.equipment.filter(e => e.code === 'MUSTANG' || e.code === 'HIDEOUT' || e.code === 'GR_HORSESHOE').length;
+        const mustangs = defender.equipment.filter(e => e.code === 'MUSTANG' || e.code === 'HIDEOUT' || e.code === 'SILVER').length;
         dist += mustangs;
       }
       return Math.max(1, dist);
@@ -7118,7 +7246,8 @@
     async function performDrawCheck(player, label, successFn) {
       const isLegLucky = hasChar(player, 'LEG_LUCKY_DUKE');
       const isLucky = isLegLucky || hasChar(player, 'LUCKY_DUKE');
-      const count = isLucky ? 2 : 1;
+      const hasHorseshoe = !isEquipmentNegatedByBelleStar(player) && player.equipment.some(e => e.code === 'GR_HORSESHOE');
+      const count = (isLucky ? 2 : 1) + (hasHorseshoe ? 1 : 0);
       const drawn = [];
       for (let i = 0; i < count; i++) {
         if (G.drawPile.length === 0 && G.discardPile.length > 0) {
@@ -7129,17 +7258,17 @@
       }
       if (drawn.length === 0) return { success: false, card: null };
       let chosen = drawn[0];
-      if (isLucky && drawn.length >= 2) {
-        player.abilityRevealed = true;
+      if ((isLucky || hasHorseshoe) && drawn.length >= 2) {
+        if (isLucky) player.abilityRevealed = true;
         if (player.isAI || player.id !== G.mySeatIndex) chosen = drawn.find(c => successFn(c)) || drawn[0];
         else {
+          const titleTag = isLucky ? '럭키 듀크 판정' : '말발굽 판정';
           chosen = await openChoiceModal(
-            `🍀 럭키 듀크 판정 (${label})`,
-            `${drawn.length}장의 판정 카드 중 적용할 1장을 선택하세요!${isLegLucky ? ' (전설: 선택한 카드를 손으로 가져옵니다!)' : ''}`,
+            `${titleTag} (${label})`,
+            `${drawn.length}장의 판정 카드 중 적용할 1장을 선택하세요.${isLegLucky ? ' (전설: 선택한 카드를 손으로 가져옵니다)' : ''}`,
             drawn.map(c => ({ card: c, value: c }))
-          );
+          ) || drawn[0];
         }
-        logBattle(`🍀 럭키 듀크 능력 발동! [${drawn.map(c => c.suit + c.rank).join(', ')}] 중 [${chosen.suit}${chosen.rank}] 선택!`);
       }
       // John Pain (WWS) or Legend Lucky Duke takes the chosen check card into hand
       const johnPain = G.players.find(p => p.isAlive && hasChar(p, 'JOHN_PAIN') && p.hand.length < 6);
@@ -7231,6 +7360,18 @@
         if (player.id === G.mySeatIndex) showToast(`[${card.name}]은 공격받을 때 방어용으로만 사용할 수 있습니다.`);
         return;
       }
+      if (isEffectiveBang && G.activeEvent?.id === 'SERMON') {
+        if (player.id === G.mySeatIndex) showToast('[설교] 이번 라운드에는 자기 차례에 뱅!을 사용할 수 없습니다.');
+        return;
+      }
+      if (card.code === 'BEER' && G.activeEvent?.id === 'REVEREND') {
+        if (player.id === G.mySeatIndex) showToast('[목사] 이번 라운드에는 맥주를 사용할 수 없습니다.');
+        return;
+      }
+      if ((isSelfEquipCard(card) || ['JAIL', 'RATTLESNAKE', 'BOUNTY'].includes(card.code) || card.type === 'orange') && G.activeEvent?.id === 'JUDGE') {
+        if (player.id === G.mySeatIndex) showToast('[판사] 이번 라운드에는 플레이어 앞에 카드를 내려놓을 수 없습니다.');
+        return;
+      }
       if (isEffectiveBang) {
         let baseLimit = (G.activeEvent?.id === 'SHOOTOUT' || G.activeWwsEvent?.id === 'WWS_SHOWDOWN') ? 2 : 1;
         if (player.equipment.some(e => e.code === 'GR_BELT')) baseLimit += 1;
@@ -7279,6 +7420,7 @@
       resetTurnTimerOnActivity();
       try {
         player.hand = player.hand.filter(c => c.id !== card.id);
+        G.cardsPlayedThisTurn = (G.cardsPlayedThisTurn || 0) + 1;
         if (card.type === 'brown' && !card._isLeeRepeat) {
           G.lastBrownCardUsedThisTurn = { code: card.code, name: card.name, type: 'brown', suit: card.suit, rank: card.rank, desc: card.desc, icon: card.icon };
         }
@@ -7536,6 +7678,7 @@
           G.discardPile.push(card);
           player.hp = player.maxHp;
           G.bangsPlayedThisTurn = 0;
+      G.cardsPlayedThisTurn = 0;
           SFX.playGulp();
           FX.showFloatText(player.id, '체력 전부 회복 + 새 차례!', '#facc15');
           logBattle(`${player.name}이(가) [골드러쉬]를 사용해 생명력을 모두 회복하고 새 차례를 진행합니다.`);
@@ -8785,11 +8928,6 @@
         </div>`;
       }).join('');
 
-      const logBox = document.getElementById('gameover-log-box');
-      if (logBox) {
-        logBox.innerHTML = (G.battleLogs.length > 0 ? G.battleLogs : ['기록 없음'])
-          .map(line => `<div class="border-b border-stone-800/60 pb-0.5">${escapeHtml(line)}</div>`).join('');
-      }
       document.getElementById('modal-game-over').classList.remove('hidden');
 
       if (!G.gameOverRecorded) {
@@ -8947,10 +9085,53 @@
       if (G.settings?.expansions?.includes('LEGENDS') && endingP && endingP.isAlive && !endingP.isLegend && !G.featAchievedThisTurn) {
         await offerOrPerformLegendBoast(endingP);
       }
+      // WWS: Miss Susanna (played < 3 cards -> lose 1 HP)
+      if (G.activeWwsEvent?.id === 'WWS_MISS_SUSANNA' && endingP && endingP.isAlive && (G.cardsPlayedThisTurn || 0) < 3) {
+        FX.playActionBanner('미스 수잔나', `${endingP.name}이(가) 카드를 3장 미만 사용해 생명력 1을 잃습니다.`);
+        applyDamage(endingP, 1);
+      }
+      // High Noon: Ghost Town — end ghost turn and return to dead
+      if (endingP && endingP._isGhostTurn) {
+        endingP._isGhostTurn = false;
+        endingP.isAlive = false;
+        endingP.hp = 0;
+        if (endingP.hand.length > 0) {
+          G.discardPile.push(...endingP.hand);
+          endingP.hand = [];
+        }
+        syncAllBoards();
+      }
+      // Fistful: Vendetta — flip ♥ at end of turn for 1 extra turn (non-consecutive)
+      if (G.activeEvent?.id === 'VENDETTA' && endingP && endingP.isAlive && !endingP._vendettaExtra) {
+        const vRes = await performDrawCheck(endingP, '피의 복수 판정', c => c.suit === '♥');
+        if (vRes.success) {
+          endingP._vendettaExtra = true;
+          FX.playActionBanner('피의 복수 성공', `${endingP.name}이(가) ♥ 판정으로 한 차례 더 진행합니다!`);
+          G.turnSeq++;
+          startTurnPhase();
+          return;
+        }
+      }
+      if (endingP) endingP._vendettaExtra = false;
+
       G.turnSeq++;
-      let next = (G.turnIndex + 1) % G.players.length;
+      const dir = G.activeEvent?.id === 'HN_GOLDRUSH' ? -1 : 1;
+      const N = G.players.length;
+      let next = (G.turnIndex + dir + N) % N;
       let guard = 0;
-      while (!G.players[next].isAlive && guard++ < G.players.length) next = (next + 1) % G.players.length;
+      while (guard++ < N) {
+        const cand = G.players[next];
+        if (cand.isAlive) break;
+        if (G.activeEvent?.id === 'GHOST_TOWN' && cand._ghostDoneRound !== G.roundNumber) {
+          cand.isAlive = true;
+          cand._isGhostTurn = true;
+          cand._ghostDoneRound = G.roundNumber;
+          cand.hp = 0;
+          FX.playActionBanner('유령 마을', `${cand.name}이(가) 유령으로 부활해 이번 차례를 진행합니다!`);
+          break;
+        }
+        next = (next + dir + N) % N;
+      }
       G.turnIndex = next;
       startTurnPhase();
     }
@@ -8961,22 +9142,30 @@
       G.activeWwsEvent = G.wwsEventDeck.pop();
       updateWwsAndShopHUD();
       broadcastGameState(true);
-      logBattle(`🎪 [와일드 웨스트 쇼: ${G.activeWwsEvent.name}] ${G.activeWwsEvent.desc}`);
-      await FX.playTurnBanner(`${G.activeWwsEvent.icon} ${G.activeWwsEvent.name}!`);
+      await FX.playTurnBanner(`${G.activeWwsEvent.name}`);
 
       const alive = G.players.filter(p => p.isAlive);
-      if (G.activeWwsEvent.id === 'WWS_DARLING') {
-        alive.forEach(p => { if (p.hp < p.maxHp) { p.hp++; FX.showFloatText(p.id, '💘 +1 HP!', '#4ade80'); } });
-      } else if (G.activeWwsEvent.id === 'WWS_HELENA') {
-        alive.forEach(p => drawCards(p, 1, true));
-      } else if (G.activeWwsEvent.id === 'WWS_DOROTHY') {
-        alive.forEach(p => {
-          if (p.hand.length > 0) G.discardPile.push(p.hand.pop());
-          drawCards(p, 2, true);
+      if (G.activeWwsEvent.id === 'WWS_BONE_ORCHARD') {
+        const dead = G.players.filter(p => !p.isAlive);
+        dead.forEach(p => {
+          p.isAlive = true;
+          p.hp = 1;
+          p.hand = [];
         });
-      } else if (G.activeWwsEvent.id === 'WWS_BONE_ORCHARD' && alive.length < G.players.length) {
-        const minHp = Math.min(...alive.map(p => p.hp));
-        alive.filter(p => p.hp === minHp).forEach(p => drawCards(p, 2, true));
+        if (dead.length > 0) {
+          FX.playActionBanner('공동묘지', `탈락했던 ${dead.map(p => p.name).join(', ')}이(가) 생명력 1로 부활했습니다!`);
+        }
+      } else if (G.activeWwsEvent.id === 'WWS_HELENA') {
+        const actor = G.players[G.turnIndex] || alive[0];
+        if (actor) {
+          const hRes = await performDrawCheck(actor, '헬레나 존테로 판정', c => c.suit === '♥' || c.suit === '♦');
+          if (hRes.success && G.settings.useRoles) {
+            const nonSheriffs = alive.filter(p => p.role.id !== 'SHERIFF');
+            const shuffledRoles = shuffleArray(nonSheriffs.map(p => p.role));
+            nonSheriffs.forEach((p, i) => { p.role = shuffledRoles[i]; });
+            FX.playActionBanner('헬레나 존테로', '♥/♦ 판정 성공! 보안관 외 모든 플레이어의 직업이 다시 섞였습니다!');
+          }
+        }
       }
       syncAllBoards();
       renderHand();
@@ -9023,10 +9212,39 @@
           if (blueIdx >= 0) {
             const dropped = p.equipment.splice(blueIdx, 1)[0];
             G.discardPile.push(dropped);
-            FX.showFloatText(p.id, `🤠 ${dropped.name} 분실`, '#f87171');
-            logBattle(`🤠 달튼 형제 이벤트! ${p.name}이(가) [${dropped.name}]을 잃었습니다.`);
+            FX.showFloatText(p.id, `${dropped.name} 분실`, '#f87171');
+            FX.playActionBanner('댈턴 갱단', `${p.name}이(가) [${dropped.name}]을(를) 잃었습니다.`, dropped);
           }
         });
+        syncAllBoards();
+      } else if (G.activeEvent.id === 'DEAD_MAN') {
+        const toRevive = (G.eliminationOrder || []).slice(0, 2).map(id => G.players[id]).filter(p => p && !p.isAlive);
+        toRevive.forEach(p => {
+          p.isAlive = true;
+          p.hp = Math.min(2, p.maxHp);
+          drawCards(p, 2, true);
+        });
+        if (toRevive.length > 0) {
+          FX.playActionBanner('돌아온 망자', `${toRevive.map(p => p.name).join(', ')}이(가) 생명력 2, 카드 2장으로 부활했습니다!`);
+          syncAllBoards();
+        }
+      } else if (G.activeEvent.id === 'RUSSIAN_ROUL') {
+        const shIdx = Math.max(0, G.players.findIndex(p => p.isAlive && p.role.id === 'SHERIFF'));
+        for (let step = 0; step < G.players.length; step++) {
+          const p = G.players[(shIdx + step) % G.players.length];
+          if (!p || !p.isAlive) continue;
+          const mIdx = p.hand.findIndex(c => c.code === 'MISSED');
+          if (mIdx >= 0) {
+            const mCard = p.hand.splice(mIdx, 1)[0];
+            G.discardPile.push(mCard);
+            await FX.flyCard(mCard, p.id, 'discard', 220);
+            FX.playActionBanner('러시안 룰렛 통과', `${p.name}이(가) 빗나감! 1장을 버리고 통과했습니다.`, mCard);
+          } else {
+            FX.playActionBanner('러시안 룰렛 피격', `${p.name}이(가) 빗나감!을 내지 못해 생명력 2를 잃고 종료됩니다!`);
+            applyDamage(p, 2);
+            break;
+          }
+        }
         syncAllBoards();
       }
       broadcastGameState(true);
@@ -9038,6 +9256,7 @@
       if (!curP || !curP.isAlive) { nextTurn(); return; }
 
       G.bangsPlayedThisTurn = 0;
+      G.cardsPlayedThisTurn = 0;
       G.blackFlowerUsedThisTurn = false;
       G.derSpotUsedThisTurn = false;
       G.joseUsedThisTurn = 0;
@@ -9149,25 +9368,26 @@
         }
 
         // Ongoing Start-of-Turn Event Effects
-        if (G.activeWwsEvent?.id === 'WWS_LADY_ROSA' && curP.hp <= 2 && curP.hp < curP.maxHp) {
-          curP.hp++;
-          FX.showFloatText(curP.id, '🌹 +1 HP!', '#4ade80');
-          logBattle(`🌹 레이디 로사 효과! ${curP.name} 체력 +1 회복.`);
+        if (G.activeWwsEvent?.id === 'WWS_DARLING' && curP.hand.length > 0) {
+          const cnt = curP.hand.length;
+          G.discardPile.push(...curP.hand);
+          curP.hand = [];
+          drawCards(curP, cnt, true);
+          FX.playActionBanner('내 사랑 발렌타인', `${curP.name}이(가) 손패 ${cnt}장을 모두 새로 교체했습니다.`);
         }
         if (G.settings.expansions.includes('GOLD_RUSH')) {
           if (hasChar(curP, 'DUTCH_WILL') || curP.equipment.some(e => e.code === 'GR_PICKAXE')) {
             curP.gold = (curP.gold || 0) + 1;
-            FX.showFloatText(curP.id, '+1 🪙', '#facc15');
+            FX.showFloatText(curP.id, '+1 금덩이', '#facc15');
           }
           if (hasChar(curP, 'DON_BELL')) {
             const maxTries = curP.augment?.id === 'AUG_MONEY_KING' ? 2 : 1;
             for (let t = 0; t < maxTries; t++) {
-              const dbRes = await performDrawCheck(curP, t === 0 ? '돈 벨 판정' : '💰 돈이 최고야! 추가 판정', c => c.suit === '♥' || c.suit === '♦');
+              const dbRes = await performDrawCheck(curP, t === 0 ? '돈 벨 판정' : '돈이 최고야 추가 판정', c => c.suit === '♥' || c.suit === '♦');
               if (dbRes.success) {
                 curP.abilityRevealed = true;
                 curP.gold = (curP.gold || 0) + 1;
                 drawCards(curP, 1, true);
-                logBattle(`🔔 돈 벨 능력 성공${t > 0 ? ' (돈이 최고야!)' : ''}! 금덩이 +1 & 1장 드로우.`);
               } else break;
             }
           }
@@ -9182,21 +9402,42 @@
             }
           });
         }
-        if (curP.equipment.some(e => e.code === 'GR_GOLD_WATCH') || G.activeWwsEvent?.id === 'WWS_MISS_SUSANNA') {
+        if (curP.equipment.some(e => e.code === 'GR_GOLD_WATCH')) {
           drawCards(curP, 1, true);
         }
-        if (G.activeEvent?.id === 'RANCH' && curP.hp < curP.maxHp) {
-          curP.hp = Math.min(curP.maxHp, curP.hp + 1);
-          FX.showFloatText(curP.id, '🏡 +1 HP!', '#4ade80');
-          logBattle(`🏡 목장 이벤트! ${curP.name}이(가) 체력을 1 회복했습니다.`);
-          syncAllBoards();
-        } else if (G.activeEvent?.id === 'HIGH_NOON') {
-          logBattle(`☀️ 하이눈 이벤트! ${curP.name}이(가) 턴 시작 피해 1을 입습니다.`);
+        if (G.activeEvent?.id === 'BLOOD_BRO' && curP.hp >= 2) {
+          const injured = G.players.filter(p => p.isAlive && p.id !== curP.id && p.hp < p.maxHp);
+          if (injured.length > 0 && !curP.isAI && curP.id === G.mySeatIndex) {
+            const giftTarget = await openChoiceModal(
+              '피를 나눈 형제',
+              '자신의 생명력 1을 다른 플레이어에게 선물하시겠습니까?',
+              [
+                ...injured.map(t => ({ label: `${t.name}에게 생명력 1 선물 (HP ${t.hp}/${t.maxHp})`, value: t })),
+                { label: '선물하지 않고 넘어가기', value: null }
+              ]
+            );
+            if (giftTarget) {
+              curP.hp -= 1;
+              giftTarget.hp = Math.min(giftTarget.maxHp, giftTarget.hp + 1);
+              SFX.playGulp();
+              FX.showFloatText(curP.id, '-1 HP', '#f87171');
+              FX.showFloatText(giftTarget.id, '+1 HP', '#4ade80');
+              FX.playActionBanner('피를 나눈 형제', `${curP.name}님이 ${giftTarget.name}님에게 피를 선물했습니다.`);
+              syncAllBoards();
+            }
+          }
+        }
+        if (G.activeEvent?.id === 'HIGH_NOON') {
+          FX.playActionBanner('하이 눈', `${curP.name}이(가) 차례 시작 피해 1을 입습니다.`);
           applyDamage(curP, 1);
           if (!curP.isAlive) { G.isBusy = false; nextTurn(); return; }
-        } else if (G.activeEvent?.id === 'FISTFUL_OF_CARDS' && curP.hand.length >= 4) {
-          logBattle(`🃏 한 줌의 카드 이벤트! 손패(${curP.hand.length}장)가 4장 이상이라 1 피해를 입습니다.`);
-          applyDamage(curP, 1);
+        } else if (G.activeEvent?.id === 'FISTFUL_OF_CARDS' && curP.hand.length > 0) {
+          const shots = curP.hand.length;
+          FX.playActionBanner('한 줌의 카드', `${curP.name}이(가) 손패 ${shots}장만큼 뱅! 공격을 받습니다.`);
+          for (let fi = 0; fi < shots && curP.isAlive; fi++) {
+            const def = await resolveDefense(null, curP, 'MISSED', 1, true, { code: 'BANG', name: '한 줌의 카드', type: 'brown' });
+            if (!def) applyDamage(curP, 1);
+          }
           if (!curP.isAlive) { G.isBusy = false; nextTurn(); return; }
         }
 
@@ -9320,9 +9561,64 @@
           }
         }
 
-        // Turn Start Draw
-        if (patBrennanUsed) {
-          // Already took 1 equipped card via Pat Brennan
+        // Turn Start Draw (including Ghost Town 3, Liquor skip-to-heal, Peyote Red/Black, Abandoned Mine)
+        let eventDrawHandled = false;
+        if (curP._isGhostTurn) {
+          drawCards(curP, 3, true);
+          eventDrawHandled = true;
+        } else if (G.activeEvent?.id === 'LIQUOR' && curP.hp < curP.maxHp && !curP.isAI && curP.id === G.mySeatIndex) {
+          const skipDraw = await openChoiceModal('증류주 — 선택', '카드 가져오기를 생략하고 생명력을 1 회복하시겠습니까?', [
+            { label: '증류주: 뽑기 생략하고 생명력 +1 회복', value: true },
+            { label: '평소대로 카드 뽑기', value: false }
+          ]);
+          if (skipDraw) {
+            curP.hp = Math.min(curP.maxHp, curP.hp + 1);
+            SFX.playGulp();
+            FX.showFloatText(curP.id, '+1 HP', '#4ade80');
+            FX.playActionBanner('증류주', `${curP.name}이(가) 뽑기를 생략하고 생명력을 1 회복했습니다.`);
+            eventDrawHandled = true;
+          }
+        } else if (G.activeEvent?.id === 'PEYOTE') {
+          let peyoteGuard = 0;
+          let gained = 0;
+          while (peyoteGuard++ < 12) {
+            let guessRed = Math.random() < 0.5;
+            if (!curP.isAI && curP.id === G.mySeatIndex) {
+              guessRed = await openChoiceModal('피요테 선인장 — 색 맞추기', '다음 카드의 문양 색을 선택하세요. 맞히면 손패로 가져가고 계속 도전합니다!', [
+                { label: '빨강 (♥ / ♦)', value: true },
+                { label: '검정 (♠ / ♣)', value: false }
+              ]);
+              if (guessRed === null) break;
+            }
+            if (G.drawPile.length === 0 && G.discardPile.length > 0) { G.drawPile = shuffleArray(G.discardPile); G.discardPile = []; }
+            if (G.drawPile.length === 0) break;
+            const c = G.drawPile.pop();
+            const isRed = c.suit === '♥' || c.suit === '♦';
+            const hit = (isRed === !!guessRed);
+            FX.playActionBanner(`피요테 ${hit ? '적중!' : '실패'}`, `${curP.name}: [${c.name} ${c.suit}${c.rank}] — ${hit ? '획득 후 재도전!' : '도전 종료'}`, c);
+            await sleep(650);
+            if (hit) {
+              curP.hand.push(c);
+              gained++;
+            } else {
+              G.discardPile.push(c);
+              break;
+            }
+          }
+          eventDrawHandled = true;
+        } else if (G.activeEvent?.id === 'ABANDONED' && G.discardPile.length > 0) {
+          const takeCnt = Math.min(2, G.discardPile.length);
+          for (let ai = 0; ai < takeCnt; ai++) {
+            const c = G.discardPile.pop();
+            curP.hand.push(c);
+            FX.flyCard(c, 'discard', curP.id, 240, true);
+          }
+          FX.playActionBanner('폐광', `${curP.name}이(가) 버림 더미에서 ${takeCnt}장을 가져왔습니다.`);
+          eventDrawHandled = true;
+        }
+
+        if (eventDrawHandled || patBrennanUsed) {
+          // Already handled draw phase
         } else if (hasChar(curP, 'LEG_BLACK_JACK')) {
           // Official Legend Black Jack: reveal cards one by one until sum > 21, take ALL revealed cards!
           curP.abilityRevealed = true;
@@ -11126,7 +11422,8 @@
         FX.flyCard(stolen, victim.id, thief.id, 300, true);
         FX.showFloatText(victim.id, `[${stolen.name}] 강탈당함`, '#f97316');
         FX.showFloatText(thief.id, `[${stolen.name}] 획득`, '#4ade80');
-        logBattle(`${thief.name}이(가) ${victim.name}에게서 [${stolen.name}] 카드를 강탈했습니다.`);
+        const showStolenCard = (thief.id === G.mySeatIndex || victim.id === G.mySeatIndex) ? stolen : null;
+        FX.playActionBanner('카드 강탈', `${thief.name}이(가) ${victim.name}의 카드 1장을 가져갔습니다`, showStolenCard);
         checkSuzyLafayette(victim);
       }
     }
@@ -11157,8 +11454,8 @@
       if (disc) {
         G.discardPile.push(disc);
         FX.flyCard(disc, victim.id, 'discard', 300);
-        FX.showFloatText(victim.id, `🔥 [${disc.name}] 제거됨!`, '#ef4444');
-        logBattle(`🔥 ${victim.name}의 [${disc.name}] 카드가 제거되었습니다!`);
+        FX.showFloatText(victim.id, `[${disc.name}] 제거됨`, '#ef4444');
+        FX.playActionBanner('카드 제거', `${victim.name}의 [${disc.name}] 카드가 제거되었습니다`, disc);
         checkSuzyLafayette(victim);
       }
     }
@@ -11186,7 +11483,6 @@
         document.getElementById('emote-picker-popup')?.classList.add('hidden');
       } else if (isMobileLayout()) {
         toggleCameraBar(false);
-        document.getElementById('log-drawer')?.classList.add('closed');
       }
     }
 
@@ -11196,7 +11492,6 @@
       popup.classList.toggle('hidden');
       if (!popup.classList.contains('hidden')) {
         if (isMobileLayout()) toggleCameraBar(false);
-        document.getElementById('log-drawer')?.classList.add('closed');
         ChatState.unread = 0;
         updateChatBadge();
         renderChatMessages();
@@ -11210,7 +11505,6 @@
         picker.classList.toggle('hidden');
         if (opening) {
           if (isMobileLayout()) toggleCameraBar(false);
-          document.getElementById('log-drawer')?.classList.add('closed');
           closeActiveAbilityTab();
         }
       }
@@ -11523,6 +11817,25 @@
         layer.appendChild(el);
         setTimeout(() => el.remove(), 1200);
       },
+      playActionBanner(title, subtitle, card = null, fromRemote = false) {
+        if (!fromRemote) {
+          broadcastFxEvent('ACTION_BANNER', {
+            title,
+            subtitle,
+            card: card ? { code: card.code, name: card.name, type: card.type, suit: card.suit, rank: card.rank, desc: card.desc } : null
+          });
+        }
+        const layer = document.getElementById('fx-layer');
+        if (!layer) return;
+        const old = layer.querySelector('.fx-action-banner-toast');
+        if (old) old.remove();
+        const el = document.createElement('div');
+        el.className = 'fx-action-banner-toast fixed left-1/2 top-16 sm:top-20 -translate-x-1/2 z-[68] pointer-events-none max-w-[92vw] bg-stone-950/95 border-2 border-amber-400 rounded-2xl px-4 py-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.85)] flex items-center gap-3';
+        const artHtml = card ? `<div class="w-10 h-10 flex-shrink-0 flex items-center justify-center bg-amber-950/60 rounded-xl border border-amber-600/60">${renderCardArt(card, 'w-8 h-8')}</div>` : '';
+        el.innerHTML = `${artHtml}<div class="min-w-0 text-left"><div class="text-xs font-black text-amber-300 leading-tight">${escapeHtml(title)}</div><div class="text-xs font-bold text-stone-100 leading-snug mt-0.5 break-keep">${escapeHtml(subtitle)}</div></div>`;
+        layer.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 260); }, 2100);
+      },
       async playEliminationSlash(victim, bountyTag = '') {
         if (!victim) return;
         const vData = {
@@ -11827,68 +12140,16 @@
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    let _mobileLogHideTimer = null;
-    function flashMobileLiveLog(msg) {
-      const mTicker = document.getElementById('mobile-live-log');
-      if (!mTicker || !msg) return;
-      mTicker.innerText = `📜 ${msg}`;
-      mTicker.classList.remove('hidden');
-      if (_mobileLogHideTimer) clearTimeout(_mobileLogHideTimer);
-      _mobileLogHideTimer = setTimeout(() => {
-        mTicker.classList.add('hidden');
-      }, 4500);
-    }
-
-    function renderBattleLogList() {
-      const list = document.getElementById('log-list');
-      if (list) {
-        list.innerHTML = G.battleLogs.map(m => `<div class="border-b border-stone-800/70 pb-1">${escapeHtml(m)}</div>`).join('');
-        list.scrollTop = list.scrollHeight;
-      }
-      if (G.battleLogs.length > 0) {
-        flashMobileLiveLog(G.battleLogs[G.battleLogs.length - 1]);
-      }
-    }
-
-    function logBattle(msg) {
-      G.battleLogs.push(msg);
-      if (G.battleLogs.length > 100) G.battleLogs.shift();
-      const list = document.getElementById('log-list');
-      if (list) {
-        const item = document.createElement('div');
-        item.className = 'border-b border-stone-800/70 pb-1';
-        item.innerText = msg;
-        list.appendChild(item);
-        list.scrollTop = list.scrollHeight;
-      }
-      flashMobileLiveLog(msg);
-    }
+    function flashMobileLiveLog() {}
+    function renderBattleLogList() {}
+    function logBattle() {}
 
     function handleDeckClick() {
       SFX.playCardDraw();
       showToast(`남은 뽑기 더미: ${G.drawPile.length}장 / 버림 더미: ${G.discardPile.length}장`);
     }
 
-    function toggleLogDrawer() {
-      const el = document.getElementById('log-drawer');
-      if (!el) return;
-      const willOpen = el.classList.contains('closed');
-      el.classList.toggle('closed');
-      if (willOpen) {
-        closeActiveAbilityTab();
-        document.getElementById('emote-picker-popup')?.classList.add('hidden');
-        document.getElementById('chat-history-popup')?.classList.add('hidden');
-        if (isMobileLayout()) {
-          toggleCameraBar(false);
-          const chatGrp = document.getElementById('chat-input-group');
-          const chatBtn = document.getElementById('btn-chat-collapse');
-          if (chatGrp && !chatGrp.classList.contains('hidden')) {
-            chatGrp.classList.add('hidden');
-            if (chatBtn) chatBtn.innerText = '◂';
-          }
-        }
-      }
-    }
+    function toggleLogDrawer() {}
     function toggleMute() {
       SFX.muted = !SFX.muted;
       const btn = document.getElementById('btn-mute');
@@ -12002,6 +12263,7 @@
               G.turnIndex = nextIdx;
               G.turnSeq = (G.turnSeq || 0) + 1;
               G.bangsPlayedThisTurn = 0;
+      G.cardsPlayedThisTurn = 0;
               needsTurnResume = true;
             }
             const nextHost = remainingHumans[0];
@@ -12276,60 +12538,136 @@
 
       if (cat === 'CARDS') {
         if (exp === 'HIGH_NOON_SET') {
-          const allEv = [...HIGH_NOON_FISTFUL_EVENTS, ...HIGH_NOON_FINALE_EVENTS];
+          const allEv = [...HIGH_NOON_EVENTS, ...FISTFUL_EVENTS, ...HIGH_NOON_FINALE_EVENTS];
           body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${allEv.map(ev => `
-            <div class="bg-orange-950/35 border border-orange-700/60 rounded-2xl p-3 flex items-start gap-2.5">
-              <div class="text-2xl">${ev.icon}</div>
-              <div>
-                <div class="text-xs font-black text-orange-300">${ev.name}</div>
-                <p class="text-[11px] text-stone-200 mt-0.5 card-desc-text">${ev.desc}</p>
+            <button type="button" onclick="openCardDemoPreview(${escapeHtml(JSON.stringify({ code: ev.id, name: ev.name, type: 'event', desc: ev.desc }))})" class="text-left bg-orange-950/40 hover:bg-orange-950/70 border border-orange-600/70 hover:border-amber-400 rounded-2xl p-3 flex flex-col gap-1 transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-black text-orange-200">${ev.name}</div>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-900/80 text-orange-200 font-bold">${ev.pack === 'HN' ? '하이눈' : '한 줌'} · 예시</span>
               </div>
-            </div>`).join('')}</div>`;
+              <p class="text-xs text-stone-200 leading-snug card-desc-text">${ev.desc}</p>
+            </button>`).join('')}</div>`;
           return;
         }
         if (exp === 'WILD_WEST_SHOW') {
           const allWws = [...WWS_EVENTS, WWS_FINALE];
           body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${allWws.map(ev => `
-            <div class="bg-fuchsia-950/35 border border-fuchsia-700/60 rounded-2xl p-3 flex items-start gap-2.5">
-              <div class="text-2xl">${ev.icon}</div>
-              <div>
-                <div class="text-xs font-black text-fuchsia-300">${ev.name}</div>
-                <p class="text-[11px] text-stone-200 mt-0.5 card-desc-text">${ev.desc}</p>
+            <button type="button" onclick="openCardDemoPreview(${escapeHtml(JSON.stringify({ code: ev.id, name: ev.name, type: 'event', desc: ev.desc }))})" class="text-left bg-fuchsia-950/40 hover:bg-fuchsia-950/70 border border-fuchsia-600/70 hover:border-amber-400 rounded-2xl p-3 flex flex-col gap-1 transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-black text-fuchsia-200">${ev.name}</div>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-900/80 text-fuchsia-200 font-bold">예시 보기</span>
               </div>
-            </div>`).join('')}</div>`;
+              <p class="text-xs text-stone-200 leading-snug card-desc-text">${ev.desc}</p>
+            </button>`).join('')}</div>`;
           return;
         }
         if (exp === 'GOLD_RUSH') {
           body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${GOLD_RUSH_SHOP_ITEMS.map(it => `
-            <div class="bg-yellow-950/35 border border-yellow-700/60 rounded-2xl p-3 flex items-start gap-2.5">
-              <div class="text-2xl">${it.icon}</div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-black text-yellow-200 truncate">${it.name}</span>
-                  <span class="text-[10px] font-black text-yellow-400">🪙 ${it.cost}</span>
-                </div>
-                <p class="text-[11px] text-stone-200 mt-0.5 card-desc-text">${it.desc}</p>
+            <button type="button" onclick="openCardDemoPreview(${escapeHtml(JSON.stringify({ code: it.id, name: it.name, type: it.equip ? 'black' : 'brown', desc: it.desc }))})" class="text-left bg-yellow-950/40 hover:bg-yellow-950/70 border border-yellow-600/70 hover:border-amber-400 rounded-2xl p-3 flex flex-col gap-1 transition cursor-pointer">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-black text-yellow-200 truncate">${it.name}</span>
+                <span class="text-[10px] font-black text-yellow-300 shrink-0">금 ${it.cost} · 예시</span>
               </div>
-            </div>`).join('')}</div>`;
+              <p class="text-xs text-stone-200 leading-snug card-desc-text">${it.desc}</p>
+            </button>`).join('')}</div>`;
           return;
         }
         const cards = getUniqueDeckCardsByExp(exp);
         body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${cards.map(c => {
-          const bdr = c.type === 'blue' ? 'border-blue-600/70 bg-blue-950/25' : (c.type === 'green' ? 'border-emerald-600/70 bg-emerald-950/25' : 'border-amber-800/70 bg-stone-900/90');
-          const badge = c.type === 'blue' ? '파란 장비' : (c.type === 'green' ? '초록 카드' : '갈색 액션');
+          const bdr = c.type === 'blue' ? 'border-blue-600/70 bg-blue-950/30' : (c.type === 'green' ? 'border-emerald-600/70 bg-emerald-950/30' : (c.type === 'orange' ? 'border-orange-600/70 bg-orange-950/30' : 'border-amber-800/70 bg-stone-900/95'));
+          const badge = c.type === 'blue' ? '파란 장비' : (c.type === 'green' ? '초록 카드' : (c.type === 'orange' ? '위험 카드' : '갈색 액션'));
           return `
-            <div class="border ${bdr} rounded-2xl p-3 flex items-start gap-2.5">
-              <div class="text-2xl flex-shrink-0">${c.icon}</div>
+            <button type="button" onclick="openCardDemoPreview(${escapeHtml(JSON.stringify({ code: c.code, name: c.name, type: c.type, desc: c.desc }))})" class="text-left border ${bdr} hover:border-amber-400 rounded-2xl p-3 flex items-start gap-2.5 transition cursor-pointer">
+              <div class="w-10 h-10 flex-shrink-0 flex items-center justify-center">${renderCardArt(c, 'w-9 h-9')}</div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-xs font-black text-amber-100 truncate">${c.name}</span>
-                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 font-bold flex-shrink-0">${badge}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-amber-200 font-bold flex-shrink-0">${badge}</span>
                 </div>
-                <p class="text-[11px] text-stone-300 mt-1 card-desc-text">${highlightCardDesc(c.desc)}</p>
+                <p class="text-xs text-stone-200 mt-1 card-desc-text">${highlightCardDesc(c.desc)}</p>
+                <div class="text-[10px] text-amber-400 font-bold mt-1">클릭해 작동 예시 재생</div>
               </div>
-            </div>`;
+            </button>`;
         }).join('')}</div>`;
       }
+    }
+
+    let _demoCardMeta = null;
+    let _demoTimers = [];
+    function clearDemoTimers() {
+      _demoTimers.forEach(t => clearTimeout(t));
+      _demoTimers = [];
+    }
+    function closeCardDemoModal() {
+      clearDemoTimers();
+      document.getElementById('modal-card-demo')?.classList.add('hidden');
+    }
+    function openCardDemoPreview(meta) {
+      _demoCardMeta = meta;
+      document.getElementById('modal-card-demo')?.classList.remove('hidden');
+      replayCardDemo();
+    }
+    function replayCardDemo() {
+      clearDemoTimers();
+      const m = _demoCardMeta;
+      if (!m) return;
+      document.getElementById('demo-card-title').innerText = `${m.name} — 작동 예시`;
+      document.getElementById('demo-card-sub').innerText = m.desc || '';
+      const aHp = document.getElementById('demo-actor-hp');
+      const aHand = document.getElementById('demo-actor-hand');
+      const aEq = document.getElementById('demo-actor-eq');
+      const tHp = document.getElementById('demo-target-hp');
+      const tHand = document.getElementById('demo-target-hand');
+      const tEq = document.getElementById('demo-target-eq');
+      const stage = document.getElementById('demo-fx-stage');
+      const cap = document.getElementById('demo-caption');
+      aHp.innerText = 'HP 3 / 4'; aHand.innerText = '손패 3장'; aEq.innerText = '';
+      tHp.innerText = 'HP 4 / 4'; tHand.innerText = '손패 3장'; tEq.innerText = '';
+      stage.innerHTML = `<div class="px-3 py-1.5 rounded-xl bg-stone-950/95 border-2 border-amber-400 text-xs font-black text-amber-200 shadow-xl">[${escapeHtml(m.name)}] 발동 준비</div>`;
+      cap.innerText = `[${m.name}] 카드를 사용합니다...`;
+
+      const code = String(m.code || '');
+      const isHeal = ['BEER', 'SALOON', 'TEQUILA', 'WHISKY', 'CANTEEN', 'LAST_CALL', 'GR_SHOT', 'GR_RUM', 'GR_GOLD_RUSH'].includes(code);
+      const isDef = ['MISSED', 'DODGE', 'ESCAPE', 'BACKFIRE', 'BARREL', 'SOMBRERO', 'TEN_GALLON_HAT', 'IRON_PLATE', 'BIBLE'].includes(code);
+      const isSteal = ['PANIC', 'RAG_TIME', 'CONESTOGA'].includes(code);
+      const isDisc = ['CAT_BALOU', 'CAN_CAN', 'BRAWL'].includes(code);
+      const isDraw = ['STAGECOACH', 'WELLS_FARGO', 'GENERAL_STORE', 'PONY_EXPRESS', 'GR_UNION_PAC'].includes(code);
+      const isEquip = ['blue', 'green', 'black', 'orange'].includes(m.type) && !isDef;
+
+      _demoTimers.push(setTimeout(() => {
+        if (isHeal) {
+          stage.innerHTML = `<div class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-black shadow-2xl animate-bounce">체력 +1 회복!</div>`;
+          aHp.innerText = 'HP 4 / 4'; aHand.innerText = '손패 2장';
+          cap.innerText = '생명력이 회복되어 생존력이 높아집니다.';
+        } else if (isDef) {
+          stage.innerHTML = `<div class="px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-black shadow-2xl">공격 회피 성공!</div>`;
+          aHand.innerText = '손패 2장';
+          cap.innerText = '상대의 뱅! 공격을 막아내어 피해를 입지 않습니다.';
+        } else if (isSteal) {
+          stage.innerHTML = `<div class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 text-sm font-black shadow-2xl">상대 카드 1장 강탈 -> 나</div>`;
+          aHand.innerText = '손패 3장'; tHand.innerText = '손패 2장';
+          cap.innerText = '상대의 손패 또는 앞의 장비 1장을 내 손으로 가져옵니다.';
+        } else if (isDisc) {
+          stage.innerHTML = `<div class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-black shadow-2xl">상대 카드 1장 제거!</div>`;
+          aHand.innerText = '손패 2장'; tHand.innerText = '손패 2장';
+          cap.innerText = '상대의 손패 또는 장착 카드 1장을 버림 더미로 보냅니다.';
+        } else if (isDraw) {
+          stage.innerHTML = `<div class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-black shadow-2xl">덱에서 카드 추가 획득!</div>`;
+          aHand.innerText = '손패 4장';
+          cap.innerText = '덱에서 카드를 추가로 뽑아 선택지를 넓힙니다.';
+        } else if (isEquip) {
+          stage.innerHTML = `<div class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-black shadow-2xl">[${escapeHtml(m.name)}] 장착!</div>`;
+          aHand.innerText = '손패 2장'; aEq.innerText = `장착: ${m.name}`;
+          cap.innerText = m.type === 'green' ? '앞에 배치해 두고 다음 내 차례부터 발동합니다.' : '앞에 장착해 지속 효과(사거리·거리·특수 효과)를 얻습니다.';
+        } else if (m.type === 'event') {
+          stage.innerHTML = `<div class="px-4 py-2 rounded-xl bg-fuchsia-600 text-white text-sm font-black shadow-2xl">전원 이벤트 발동!</div>`;
+          cap.innerText = m.desc || '이번 라운드 전체 규칙이 변경됩니다.';
+        } else {
+          stage.innerHTML = `<div class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-black shadow-2xl">명중! -1 HP</div>`;
+          aHand.innerText = '손패 2장'; tHp.innerText = 'HP 3 / 4';
+          cap.innerText = '상대가 빗나감!으로 막지 못하면 생명력이 1 감소합니다.';
+        }
+      }, 650));
     }
 
     /* ===================================================================
@@ -14211,6 +14549,8 @@
     // Expose inline HTML onclick/oninput/onchange handlers from ES module scope
     Object.assign(window, {
       inspectSelectedHandCard,
+      playSniperDoubleBang,
+      playRicochetEquipShot,
       toggleActiveAbilityTab,
       closeActiveAbilityTab,
       onAutoFullscreenChange,
@@ -14232,6 +14572,9 @@
       handleCustomAvatarUpload,
       openCardZoomModal,
       closeCardZoomModal,
+      openCardDemoPreview,
+      replayCardDemo,
+      closeCardDemoModal,
       zoomPlayerSlot,
       openMiniRulesModal,
       closeMiniRulesModal,
